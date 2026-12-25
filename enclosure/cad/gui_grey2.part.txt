@@ -1,0 +1,33 @@
+partdown 3
+part "Dash GUI layer: grey (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#aab2bc"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.14 mm) {
+    lab3 = text("SOC", height: 1.99 mm, font: sans, at: [-73.18 mm, 25.36 mm], align: left)
+    unit4 = text("%", height: 1.99 mm, font: sans, at: [-39.88 mm, 25.36 mm], align: right)
+    lab8 = text("PACK V", height: 1.99 mm, font: sans, at: [-73.18 mm, 6.93 mm], align: left)
+    unit9 = text("V", height: 1.99 mm, font: sans, at: [-39.88 mm, 6.93 mm], align: right)
+    lab13 = text("PACK A", height: 1.99 mm, font: sans, at: [-73.18 mm, -11.50 mm], align: left)
+    unit14 = text("A", height: 1.99 mm, font: sans, at: [-39.88 mm, -11.50 mm], align: right)
+    lab18 = text("MOTOR", height: 1.99 mm, font: sans, at: [40.66 mm, 25.36 mm], align: left)
+    unit19 = text("°C", height: 1.99 mm, font: sans, at: [73.96 mm, 25.36 mm], align: right)
+    lab23 = text("INVERTER", height: 1.99 mm, font: sans, at: [40.66 mm, 6.93 mm], align: left)
+    unit24 = text("°C", height: 1.99 mm, font: sans, at: [73.96 mm, 6.93 mm], align: right)
+    lab28 = text("CELL T MAX", height: 1.99 mm, font: sans, at: [40.66 mm, -11.50 mm], align: left)
+    unit29 = text("°C", height: 1.99 mm, font: sans, at: [73.96 mm, -11.50 mm], align: right)
+    lab33 = text("CELL V MIN", height: 1.99 mm, font: sans, at: [-73.18 mm, -29.93 mm], align: left)
+    unit34 = text("V", height: 1.81 mm, font: sans, at: [-73.18 mm, -36.43 mm], align: left)
+    lab38 = text("MOTOR RPM", height: 1.99 mm, font: sans, at: [-34.85 mm, -29.93 mm], align: left)
+    unit39 = text("rpm", height: 1.81 mm, font: sans, at: [-34.85 mm, -36.43 mm], align: left)
+    lab43 = text("12V", height: 1.99 mm, font: sans, at: [3.48 mm, -29.93 mm], align: left)
+    unit44 = text("V", height: 1.81 mm, font: sans, at: [3.48 mm, -36.43 mm], align: left)
+    lab48 = text("MODE", height: 1.99 mm, font: sans, at: [41.82 mm, -29.93 mm], align: left)
+    sp_lab = text("SPEED", height: 2.71 mm, font: sans, at: [0.00 mm, 23.55 mm], align: center)
+    sp_unit = text("kph", height: 2.71 mm, font: sans, at: [0.00 mm, -22.34 mm], align: center)
+    page = text("DRIVE  1/3", height: 1.99 mm, font: sans, at: [75.50 mm, -42.93 mm], align: right)
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

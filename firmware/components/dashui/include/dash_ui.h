@@ -1,0 +1,44 @@
+// Motorsport-style dash UI (LVGL 8.4, 800x480). Platform independent: the ESP32 firmware and
+// the desktop simulator both drive it through UiHost.
+#pragma once
+#include <cstdint>
+
+#include "dash_config.h"
+#include "signal_store.h"
+#include "zv_sdo.h"
+
+namespace dash {
+
+struct UiDiag {
+    LinkState link = LinkState::Idle;
+    SdoStats sdo;
+    uint32_t rxFrames = 0;
+    uint32_t txBlocked = 0;     // frames refused by the read-only TX gate (should stay 0)
+    const char* bus = "?";      // "RUN", "BUS-OFF", "LISTEN", ...
+};
+
+class UiHost {
+public:
+    virtual ~UiHost() = default;
+    virtual uint32_t nowMs() = 0;
+    virtual void lockData() {}
+    virtual void unlockData() {}
+    // Layout or settings changed: persist it and rebuild the poll list for `page`.
+    virtual void configChanged(const DashConfig& cfg, int page) = 0;
+    virtual UiDiag diag() = 0;
+};
+
+// Call once after lv_init() and display/touch registration.
+void uiInit(DashConfig* cfg, SignalStore* store, UiHost* host);
+// Call every ~50 ms from the LVGL task (it only updates labels; no allocation).
+void uiRefresh();
+int uiCurrentPage();
+void uiShowPage(int page);
+
+// Simulator/test hooks.
+void uiOpenEditor(int page, int slot);
+void uiOpenSettings();
+void uiCloseOverlays();
+void uiEditorSetSearch(const char* text);  // types into the editor's search box
+
+}  // namespace dash

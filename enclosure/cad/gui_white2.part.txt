@@ -1,0 +1,24 @@
+partdown 3
+part "Dash GUI layer: white (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#f2f4f6"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.14 mm) {
+    val5 = text("68", height: 7.59 mm, font: bold, at: [-39.88 mm, 13.43 mm], align: right)
+    val10 = text("343", height: 7.59 mm, font: bold, at: [-39.88 mm, -4.99 mm], align: right)
+    val15 = text("-22", height: 7.59 mm, font: bold, at: [-39.88 mm, -23.42 mm], align: right)
+    val20 = text("74", height: 7.59 mm, font: bold, at: [73.96 mm, 13.43 mm], align: right)
+    val25 = text("48", height: 7.59 mm, font: bold, at: [73.96 mm, -4.99 mm], align: right)
+    val30 = text("33", height: 7.59 mm, font: bold, at: [73.96 mm, -23.42 mm], align: right)
+    val35 = text("3.72", height: 4.16 mm, font: bold, at: [-41.04 mm, -34.26 mm], align: right)
+    val40 = text("9398", height: 4.16 mm, font: bold, at: [-2.71 mm, -34.26 mm], align: right)
+    val45 = text("13.8", height: 4.16 mm, font: bold, at: [35.62 mm, -34.26 mm], align: right)
+    val49 = text("Run", height: 4.16 mm, font: bold, at: [73.96 mm, -34.26 mm], align: right)
+    sp_val = text("99", height: 21.68 mm, font: bold, at: [0.00 mm, -11.86 mm], align: center)
+    pw_lab = text("POWER", height: 2.53 mm, font: sans, at: [-75.50 mm, 38.73 mm], align: left)
+    pw_val = text("-10 kW", height: 2.53 mm, font: sans, at: [75.50 mm, 38.73 mm], align: right)
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

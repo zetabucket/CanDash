@@ -1,0 +1,23 @@
+partdown 3
+part "12 V to 5 V USB-C buck, 10 W class (5 V 2 A), potted inline module" {
+  bought
+  mass 25 g
+  color "#1b1b1b"
+  // why: the owner asked for a smaller 10 W buck in place of the 25 W JRBLVL unit
+  // Generic envelope for the common potted 5 V 2 A Type-C modules: about 40 x 25 x 12 mm, input leads out one end, USB-C lead out the other. Measure the one you buy.
+  // Placed in pod/world coordinates: flat on the pod back wall (inner face y = 24), held by one zip tie through two wall windows, with foam tape under it
+  param body_l = 40 mm
+  param body_w = 25 mm
+  param body_t = 12 mm
+  let cx = 20 mm
+  let yb = 24 mm
+
+  sketch body_plan on xz(-yb) { body = rect(body_l, body_w, center: [cx, 0], corner: 2 mm) }
+  body = extrude(body_plan, body_t)
+  // Strain-relief boots: input pair at -X, USB-C cable at +X
+  sketch in_boot_plan on yz(cx - body_l / 2) { boot = rect(6 mm, 5 mm, center: [yb - 6 mm, 0]) }
+  in_boot = extrude(in_boot_plan, 0.5 mm, down: true)
+  sketch out_boot_plan on yz(cx + body_l / 2) { boot = circle(d: 5.5 mm, center: [yb - 6 mm, 0]) }
+  out_boot = extrude(out_boot_plan, 4 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

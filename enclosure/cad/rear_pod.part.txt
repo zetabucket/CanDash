@@ -1,0 +1,76 @@
+partdown 3
+part "Rear pod" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#26282b"
+  made by print(walls: 3, infill: 30)
+
+  // why: the owner asked to package the pod tightly around the connector, buck and harness (132 x 66 x 24 mm)
+  // why: the owner asked for no undercuts anywhere (printing or moulding). Every feature runs front-to-back (Y): one core from the open front, one cavity from the back.
+  // why: about 2 mm walls, 3 deg draft, M3 / M5 plastite with counterbored heads (the owner's rules)
+  param pod_w = 132 mm in 126..150 mm "Pod width"
+  param pod_h = 66 mm in 62..90 mm "Pod height"
+  param pod_d = 24 mm in 22..60 mm "Pod depth"
+  param wall = 2 mm in 1.6..3 mm "Wall"
+  param draft_a = 3 deg in 0.5..5 deg "Draft"
+  param m3_pilot = 2.5 mm in 2.2..2.8 mm "M3 plastite pilot hole"
+  param m5_pilot = 4.2 mm in 3.8..4.6 mm "M5 plastite pilot hole"
+
+  let y0 = 2 mm
+  let y1 = y0 + pod_d
+  let yi = y1 - wall
+  // Pod screws: M3 plastite through full-depth tubes into the housing; outside the driver board and clear of the USB-C plug
+  let tube_pts = [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]
+  // Mini-Fit Jr panel-mount connector on the back wall, mating face pointing straight back
+  // 10 W converter flat on the back wall between the AMPS bosses, strapped with one zip tie
+  let conv_x = 20 mm
+
+  // Box, open toward the housing, narrowing toward the back
+  sketch box_plan on xz(-y0) { outline = rect(pod_w, pod_h, corner: 6 mm) }
+  box = extrude(box_plan, pod_d, down: true, draft: draft_a)
+  back_round = fillet(edges(box.end, box.sides), 4 mm)
+  hollow = shell(open: box.start, wall: wall)
+
+  // Screw tubes, full depth; M3 x 25 plastite heads sit 16 mm down a 6 mm counterbore from the back (keeps the drafted tube wall over 1.2 mm)
+  sketch tube_plan on xz(-yi) { tubes = repeat(circle(d: 10.2 mm), at: [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]) }
+  tubes = extrude(tube_plan, pod_d - wall, draft: draft_a)
+  frame back_face = place(origin: [0, y1, 0], z: [0, 1, 0], x: [1, 0, 0])
+  tube_holes = hole(back_face, at: [[58.5 mm, -16 mm], [58.5 mm, 16 mm], [-58.5 mm, -16 mm], [-58.5 mm, 16 mm]], d: 3.4 mm, counterbore_d: 6 mm, counterbore_depth: pod_d - 18 mm)
+
+  // AMPS 30 x 38 mm pattern, M5 plastite bosses inside the back wall
+  sketch amps_boss_plan on xz(-yi) { posts = repeat(circle(d: 11 mm), at: [[conv_x - 15 mm, 19 mm], [conv_x + 15 mm, 19 mm], [conv_x - 15 mm, -19 mm], [conv_x + 15 mm, -19 mm]]) }
+  amps_bosses = extrude(amps_boss_plan, 9 mm, draft: draft_a)
+  amps_pilots = hole(back_face, at: [[conv_x - 15 mm, 19 mm], [conv_x + 15 mm, 19 mm], [conv_x - 15 mm, -19 mm], [conv_x + 15 mm, -19 mm]], d: m5_pilot, depth: 10 mm)
+
+  // Mini-Fit Jr 4-circuit panel-mount plug (39-01-2046) in the floor, mating face down
+  // why: the owner asked for the connector to point down (drip protection, smaller pod)
+  // The slot runs front-to-back and is open at the housing face, so it is moulded by the same core and cavity (no side action). The housing closes the open end.
+  let mf_x = -30 mm
+  let mf_y = 10 mm
+  sketch mf_slot_plan on xz(-(y0 - 1 mm)) { slot = rect(11.4 mm, 7 mm, center: [mf_x, -pod_h / 2]) }
+  mf_slot = cut(mf_slot_plan, depth: mf_y + 5.3 mm - y0 + 1 mm, draft: draft_a)
+
+  // Converter strap: one zip tie through two windows in the back wall, around the converter body (foam tape under it)
+  // why: the 10 W module has no mounting tabs
+  sketch strap_plan on xz(-(yi - 1 mm)) { windows = repeat(rect(5.5 mm, 2.5 mm), at: [[conv_x, 14.3 mm], [conv_x, -14.3 mm]]) }
+  strap_windows = cut(strap_plan, depth: wall + 2 mm)
+
+  // Zip tie anchors: 12 V in (top left), CAN (bottom left), buck output (bottom right), USB-C coil (top right)
+  // why: each tie channel opens through the back wall so there is no undercut (the owner's ask)
+  sketch tie_plan on xz(-yi) { blocks = repeat(rect(8 mm, 10 mm, corner: 1 mm), at: [[-10 mm, 25.5 mm], [-10 mm, -25.5 mm], [conv_x, -25.5 mm], [conv_x, 25.5 mm]]) }
+  tie_blocks = extrude(tie_plan, 5 mm, draft: draft_a)
+  // back-face sketch: x is mirrored
+  sketch tie_window_plan on box.end { windows = repeat(rect(5 mm, 10.5 mm), at: [[10 mm, 25.5 mm], [10 mm, -25.5 mm], [-conv_x, -25.5 mm], [-conv_x, 25.5 mm]]) }
+  tie_windows = cut(tie_window_plan, depth: wall + 2.5 mm, draft: draft_a)
+
+  // Ribs inside the back wall on the free left half, 3 mm tall
+  // why: the owner asked for ribs so no mode falls below 20 Hz
+  sketch rib_plan on xz(-yi) {
+    v1 = rect(1.4 mm, 50 mm, center: [-45 mm, 0])
+    v2 = rect(1.4 mm, 50 mm, center: [-25 mm, 0])
+    h1 = rect(21.4 mm, 1.4 mm, center: [-35 mm, 0])
+  }
+  ribs = extrude(rib_plan, 3 mm, draft: draft_a)
+
+  frame print_bed = place(origin: [0, y1, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
