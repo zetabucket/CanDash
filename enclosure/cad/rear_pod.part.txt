@@ -12,7 +12,7 @@ part "Rear pod" {
   param pod_d = 24 mm in 22..60 mm "Pod depth"
   param wall = 2 mm in 1.6..3 mm "Wall"
   param draft_a = 3 deg in 0.5..5 deg "Draft"
-  param m3_pilot = 2.5 mm in 2.2..2.8 mm "M3 plastite pilot hole"
+  param m3_pilot = 2.65 mm in 2.2..2.8 mm "M3 plastite pilot hole (McMaster 99397A M3.12: No. 37 drill, 2.64 mm)"
   param m5_pilot = 4.2 mm in 3.8..4.6 mm "M5 plastite pilot hole"
 
   let y0 = 2 mm
@@ -77,13 +77,13 @@ part "Rear pod" {
   ribs = extrude(ribs_plan, 3 mm, draft: draft_a)
 
 
-  // Screw tubes, full depth; M3 x 25 plastite heads sit 16 mm down a 6 mm counterbore from the back (keeps the drafted tube wall over 1.2 mm)
+  // Screw tubes, full depth; McMaster 99397A M3.12 tri-lobe (5.6 mm pan head, 6 mm counterbore gives 0.2 mm per side) heads sit 16 mm down a 6 mm counterbore from the back (keeps the drafted tube wall over 1.2 mm)
   sketch tube_plan on xz(-yi) { tubes = repeat(circle(d: 10.2 mm), at: [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]) }
   tubes = extrude(tube_plan, pod_d - wall, draft: draft_a)
   frame back_face = place(origin: [0, y1, 0], z: [0, 1, 0], x: [1, 0, 0])
-  tube_holes = hole(back_face, at: [[58.5 mm, -16 mm], [58.5 mm, 16 mm], [-58.5 mm, -16 mm], [-58.5 mm, 16 mm]], d: 3.4 mm, counterbore_d: 6 mm, counterbore_depth: pod_d - 18 mm)
+  tube_holes = hole(back_face, at: [[58.5 mm, -16 mm], [58.5 mm, 16 mm], [-58.5 mm, -16 mm], [-58.5 mm, 16 mm]], d: 3.3 mm, counterbore_d: 6 mm, counterbore_depth: pod_d - 18 mm)
 
-  // AMPS 30 x 38 mm pattern, M5 plastite bosses inside the back wall
+  // AMPS 30 x 38 mm pattern, M5 plastite-style bosses inside the back wall (pilot to be confirmed against the McMaster M5 part chosen)
   sketch amps_boss_plan on xz(-yi) { posts = repeat(circle(d: 11 mm), at: [[conv_x - 15 mm, 19 mm], [conv_x + 15 mm, 19 mm], [conv_x - 15 mm, -19 mm], [conv_x + 15 mm, -19 mm]]) }
   amps_bosses = extrude(amps_boss_plan, 9 mm, draft: draft_a)
   amps_pilots = hole(back_face, at: [[conv_x - 15 mm, 19 mm], [conv_x + 15 mm, 19 mm], [conv_x - 15 mm, -19 mm], [conv_x + 15 mm, -19 mm]], d: m5_pilot, depth: 10 mm)

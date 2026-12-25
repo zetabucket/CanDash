@@ -7,14 +7,14 @@ part "Housing" {
   use display = part("display.part")
 
   // why: the owner asked for about 2 mm walls, 3 deg draft on everything, no vents, and plastite screws with counterbored heads for internal joints
-  // why: the owner asked for 4 corner flanged brass M5 heat-set inserts to mount the unit, and ribs so no mode falls below 20 Hz
+  // why: the owner asked for 4 corner brass M5 heat-set inserts (McMaster 94180A363) to mount the unit, and ribs so no mode falls below 20 Hz
   param wall = 2 mm in 1.6..3 mm "Wall"
   param draft_a = 3 deg in 0.5..5 deg "Draft"
   param clear = 4 mm in 2..10 mm "Gap from the tallest board part to the back wall"
   param fit = 0.5 mm in 0.2..1.5 mm "Gap around the glass edge"
   param rim = 1 mm in 0..3 mm "Rim stands proud of the glass"
-  // M3 plastite (thread-forming for plastic): 2.5 mm pilot, 7 mm boss
-  param m3_pilot = 2.5 mm in 2.2..2.8 mm "M3 plastite pilot hole"
+  // M3 plastite-style (McMaster 99397A, M3.12 x 1.27 tri-lobe, Torx Plus T10 pan head 5.6 x 2.4 mm): 2.65 mm pilot, 7 mm boss
+  param m3_pilot = 2.65 mm in 2.2..2.8 mm "M3 plastite pilot hole (McMaster 99397A M3.12: No. 37 drill, 2.64 mm)"
 
   // why: the display hangs on its own 4 rear M3 brass inserts (the owner's choice); M3 machine screws from behind
   let m3_x = 63.1 mm
@@ -113,7 +113,7 @@ part "Housing" {
     h6 = c48 + c49 + c50 + c51 + c52 + c53 + c54 + c55
     h7 = c56 + c57 + c58 + c59 + c60 + c61 + c62 + c63
     h8 = c64 + c65 + c66
-    raw = rect(193.2 mm, 110.8 mm, corner: 6 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - h8 - rect(110 mm, 60 mm, corner: 5 mm) - repeat(circle(d: 12 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) - rect(16 mm, 18 mm, center: [-62 mm, 0]) - rect(16 mm, 18 mm, center: [72 mm, -30 mm]) - rect(14 mm, 12 mm, center: [57 mm, -28 mm])
+    raw = rect(193.2 mm, 110.8 mm, corner: 6 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - h8 - rect(110 mm, 60 mm, corner: 5 mm) - repeat(circle(d: 14 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) - rect(16 mm, 18 mm, center: [-62 mm, 0]) - rect(16 mm, 18 mm, center: [72 mm, -30 mm]) - rect(14 mm, 12 mm, center: [57 mm, -28 mm])
     // drop slivers under 1 mm wide, which the draft would close up
     grid = offset(offset(raw, -0.5 mm), 0.5 mm)
   }
@@ -144,14 +144,17 @@ part "Housing" {
   sketch tie_window_plan on body.end { windows = repeat(rect(5 mm, 10.5 mm), at: [[62 mm, 0 mm], [-72 mm, -30 mm]]) }
   tie_windows = cut(tie_window_plan, depth: wall + 2.5 mm, draft: draft_a)
 
-  // Mounting: 4 corner bosses for flanged brass M5 heat-set inserts, installed from the back (insert axis = pull direction)
-  // Typical flanged M5 insert: 6.4 mm hole, about 9.5 mm long, flange about 9.5 mm; check the chosen insert's datasheet
-  param ins_hole = 6.4 mm in 6..7 mm "M5 heat-set insert hole"
-  param ins_flange_d = 10 mm in 9..12 mm "Insert flange recess diameter"
-  // kept 1.6 mm off the side walls: their draft runs the other way to the bosses'
-  sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 12 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  ins_bosses = extrude(ins_boss_plan, 12 mm, draft: draft_a)
-  ins_holes = hole(back_face, at: [[88 mm, -47 mm], [-88 mm, -47 mm], [88 mm, 47 mm], [-88 mm, 47 mm]], d: ins_hole, counterbore_d: ins_flange_d, counterbore_depth: 1 mm, depth: 11 mm)
+  // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
+  // 8.33 mm knurl OD, 7.19 mm pilot), installed flush from the back (insert axis = pull direction).
+  // McMaster hole: 0.278 in (7.06 mm) max at the top, 8 deg included taper, 11.9 mm min material thickness.
+  // why: the owner chose this insert; pattern moved in 1 mm per side so the bigger 14 mm bosses keep 3 mm off the side walls
+  param ins_hole = 7.06 mm in 6.8..7.2 mm "Insert hole, top diameter (McMaster max 0.278 in)"
+  param ins_depth = 12 mm in 11.9..13 mm "Insert hole depth (>= 11.9 mm min material)"
+  sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 14 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  ins_bosses = extrude(ins_boss_plan, 13 mm, draft: draft_a)
+  // back-face sketch: x is mirrored; pattern is symmetric so it doesn't matter
+  sketch ins_hole_plan on body.end { holes = repeat(circle(d: ins_hole), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  ins_holes = cut(ins_hole_plan, depth: ins_depth, draft: 4 deg)
 
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame print_bed = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])

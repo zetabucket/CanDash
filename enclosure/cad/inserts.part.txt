@@ -1,23 +1,19 @@
 partdown 3
-part "Flanged brass heat-set inserts, M5, x4 (mounting corners)" {
+part "Brass tapered heat-set inserts, McMaster 94180A363, M5, x4 (mounting corners)" {
   bought
   material "360 brass"
   color "#c9a227"
-  // why: the owner asked to model the 4 corner M5 heat-set inserts
-  // Typical flanged M5 insert: body about 6.4 mm (knurl drawn plain at the hole size), 9.5 mm long, flange 9.5 x 1 mm, M5 thread.
-  // Sits flush in the housing's 10 x 1 mm flange recess at the back corners. Check against the insert you buy.
-  let pts = [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]
-  sketch flange_plan on xz(-2 mm) { flanges = repeat(circle(d: 9.5 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  flanges = extrude(flange_plan, 1 mm)
-  sketch body_plan on xz(-1 mm) { bodies = repeat(circle(d: 6.4 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  bodies = extrude(body_plan, 8.5 mm)
-  // knurl hint: two grooves on each body
-  sketch groove_plan on xz(3.5 mm) { grooves = repeat(circle(d: 6.4 mm) - circle(d: 5.8 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  grooves = cut(groove_plan, depth: 0.8 mm)
-  sketch groove2_plan on xz(6.5 mm) { grooves = repeat(circle(d: 6.4 mm) - circle(d: 5.8 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  grooves2 = cut(groove2_plan, depth: 0.8 mm)
-  // M5 thread bore (minor diameter)
-  sketch bore_plan on xz(7.5 mm) { bores = repeat(circle(d: 4.2 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
-  bores = cut(bore_plan, depth: 9.5 mm)
+  // why: the owner chose McMaster 94180A363 for the 4 corner mounting inserts
+  // From the McMaster drawing: 11.13 mm long, knurl OD 8.33 mm, pilot OD 7.19 mm, M5 x 0.8 thread.
+  // Installed flush with the housing back face (y = 2 mm). Knurls drawn plain.
+  sketch knurl_plan on xz(-2 mm) { k = repeat(circle(d: 8.33 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  knurls = extrude(knurl_plan, 7 mm)
+  sketch pilot_plan on xz(5 mm) { p = repeat(circle(d: 7.19 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  pilots = extrude(pilot_plan, 4.13 mm)
+  // groove between the two knurl bands
+  sketch groove_plan on xz(1.2 mm) { g = repeat(circle(d: 8.33 mm) - circle(d: 7.19 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  grooves = cut(groove_plan, depth: 1.2 mm)
+  sketch bore_plan on xz(9.2 mm) { b = repeat(circle(d: 4.2 mm), at: [[87 mm, 46 mm], [-87 mm, 46 mm], [87 mm, -46 mm], [-87 mm, -46 mm]]) }
+  bores = cut(bore_plan, depth: 11.2 mm)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
