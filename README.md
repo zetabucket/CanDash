@@ -34,3 +34,18 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 - [Frame rate](docs/frame-rate.md)
 
 Alarm limits are placeholders. Set them to your motor, inverter and cell limits before use.
+
+## Enclosure views
+
+| | | |
+|---|---|---|
+| ![Front](enclosure/images/views/01_front.png) | ![Iso front](enclosure/images/views/02_iso_front.png) | ![Back](enclosure/images/views/03_back.png) |
+| Front | Iso front | Back |
+| ![Right side](enclosure/images/views/04_right_side.png) | ![Bottom connector](enclosure/images/views/05_bottom_connector.png) | ![Internals iso](enclosure/images/views/06_internals_iso.png) |
+| Right side | Bottom connector | Internals iso |
+| ![Harness only](enclosure/images/views/07_harness_only.png) | ![Housing ribs](enclosure/images/views/08_housing_ribs.png) | ![Pod interior](enclosure/images/views/09_pod_interior.png) |
+| Harness only | Housing ribs | Pod interior |
+| ![Section connector](enclosure/images/views/10_section_connector.png) | ![Section buck](enclosure/images/views/11_section_buck.png) | ![Housing back inserts](enclosure/images/views/12_housing_back_inserts.png) |
+| Section connector | Section buck | Housing back inserts |
+| ![Section insert](enclosure/images/views/13_section_insert.png) |  |  |
+| Section insert |  |  |
