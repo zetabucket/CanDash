@@ -26,11 +26,13 @@ CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
 # Brown-out: reset cleanly on a weak 5 V supply during cranking / load dump recovery
 CONFIG_ESP_BROWNOUT_DET=y
 # LVGL 8.4 (must match sim/lv_conf.h)
+# 16 bpp for this board's RGB565 panel. For a QSPI panel that accepts RGB332, use
+# CONFIG_LV_COLOR_DEPTH_8=y instead (the UI palette is RGB332-exact) to halve the bus bytes.
 CONFIG_LV_COLOR_DEPTH_16=y
 CONFIG_LV_MEM_CUSTOM=y
 CONFIG_LV_MEMCPY_MEMSET_STD=y
 CONFIG_LV_ATTRIBUTE_FAST_MEM_USE_IRAM=y
 CONFIG_LV_FONT_MONTSERRAT_14=y
 CONFIG_LV_FONT_MONTSERRAT_22=y
-CONFIG_LV_DISP_DEF_REFR_PERIOD=20
+CONFIG_LV_DISP_DEF_REFR_PERIOD=12
 CONFIG_LV_USE_PERF_MONITOR=n

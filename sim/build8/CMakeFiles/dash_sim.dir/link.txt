@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/dash_sim.dir/main.cpp.o -o dash_sim  libdashui.a libdashcore.a liblvgl.a 

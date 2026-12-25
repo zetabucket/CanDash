@@ -1,6 +1,17 @@
 # Dash display enclosure (first model)
 
-![enclosure](images/rev7_overview.png)
+![front](images/views/01_front.png)
+
+| | |
+|---|---|
+| ![iso](images/views/02_iso_front.png) | ![connector](images/views/05_bottom_connector.png) |
+| Iso front | Bottom: Mini-Fit Jr pointing down |
+| ![internals](images/views/06_internals_iso.png) | ![ribs](images/views/08_housing_ribs.png) |
+| Internals, display and housing hidden | Housing interior, hex ribs |
+| ![section](images/views/10_section_connector.png) | |
+| Section through the connector | |
+
+More views (back, side, harness, pod interior, buck section) are in [images/views](images/views). The 3D page also has three saved views: Exploded, Connector cut and See-through.
 
 `cad/` holds the design sources (Partdown text: one `.part.txt` per part, assembled by `main.asm.txt`). The `gui_*` and `wire_*` parts are for illustration only. Export STEP or STL from the 3D design page.
 
@@ -8,9 +19,9 @@
 
 Have someone qualified check this design before it goes in the car.
 
-## Parts (rev 7: 3 deg draft, ribs, M5 mounting inserts, 10 W buck, pod 24 mm deep)
+## Parts (rev 8: 3 deg draft, hex ribs, flanged brass M5 inserts, 10 W buck, pod 24 mm deep)
 Display sizes are from Waveshare's official drawing (touch version). The display hangs on its own 4 rear M3 brass inserts (126.20 x 65.65 mm pattern).
-Design rules: one pull direction for every feature (front to back, so a front core and a back cavity would mould it, and both parts print back-down with no supports). About 2 mm walls, 3 deg draft everywhere, no vents, plastite thread-forming screws with counterbored heads, no heat-set inserts. Zip-tie channels open through the wall behind them (shut-off), so they have no undercut.
+Design rules: one pull direction for every feature (front to back, so a front core and a back cavity would mould it, and both parts print back-down with no supports). About 2 mm walls, 3 deg draft everywhere, no vents, plastite thread-forming screws with counterbored heads, no heat-set inserts except the 4 brass M5 mounting inserts. Zip-tie channels open through the wall behind them (shut-off), so they have no undercut.
 
 | Part | Print | Notes |
 |---|---|---|
@@ -70,3 +81,8 @@ Yellow/green are a twisted pair, about 1 twist per inch (25 mm lay), untwisted o
   - Pod swaying on its 4 tubes: about 290 Hz or higher.
   - The largest unribbed panel is well above 1 kHz.
   - All of these are above 20 Hz. In the car, the lowest mode will probably be set by your dash bracket, so make the bracket stiffer than the unit.
+
+## Rev 8 notes
+- Ribs are now a hex grid: 22 mm cells, 1.4 mm thick, 3 mm tall, on the inside of the housing back wall and the pod back wall. The grid runs out to the side walls and merges into them at the floor, but does not climb the walls, so nothing undercuts the front-to-back pull. The grid stops around the display opening, the insert bosses, the screw bosses, the tie points, the buck and the USB-C lead path.
+- The 4 corner M5 inserts are modelled as flanged brass heat-set inserts (body 6.4 mm, flange 9.5 mm, 8.5 mm long, M5 thread). They sit in 12 mm bosses at (88, 47 mm), with a 10 x 1 mm flange recess so the flange ends flush. Check the dimensions against the insert you buy.
+- Checks in the model: no undercuts on the housing or pod, both print back-down with no supports, no parts overlap in the assembly. These are model checks, not a substitute for a qualified review.

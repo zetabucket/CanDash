@@ -35,6 +35,91 @@ part "Housing" {
   front_round = fillet(edges(body.start, body.sides), 1 mm)
   hollow = shell(open: body.start, wall: wall)
 
+  // Hexagonal ribs, wall to wall on the inside of the back wall (the owner's ask): 22 mm cells, 1.4 mm at the root, 3 mm tall (the driver board sits about 4 mm off the wall). Clear of the pod opening, the two tie anchors and the USB-C lead
+  sketch ribs_plan on xz(0) {
+    c0 = polygon([[-99.00 mm, -45.27 mm], [-109.30 mm, -51.21 mm], [-109.30 mm, -63.11 mm], [-99.00 mm, -69.05 mm], [-88.70 mm, -63.11 mm], [-88.70 mm, -51.21 mm]])
+    c1 = polygon([[-77.00 mm, -45.27 mm], [-87.30 mm, -51.21 mm], [-87.30 mm, -63.11 mm], [-77.00 mm, -69.05 mm], [-66.70 mm, -63.11 mm], [-66.70 mm, -51.21 mm]])
+    c2 = polygon([[-55.00 mm, -45.27 mm], [-65.30 mm, -51.21 mm], [-65.30 mm, -63.11 mm], [-55.00 mm, -69.05 mm], [-44.70 mm, -63.11 mm], [-44.70 mm, -51.21 mm]])
+    c3 = polygon([[-33.00 mm, -45.27 mm], [-43.30 mm, -51.21 mm], [-43.30 mm, -63.11 mm], [-33.00 mm, -69.05 mm], [-22.70 mm, -63.11 mm], [-22.70 mm, -51.21 mm]])
+    c4 = polygon([[-11.00 mm, -45.27 mm], [-21.30 mm, -51.21 mm], [-21.30 mm, -63.11 mm], [-11.00 mm, -69.05 mm], [-0.70 mm, -63.11 mm], [-0.70 mm, -51.21 mm]])
+    c5 = polygon([[11.00 mm, -45.27 mm], [0.70 mm, -51.21 mm], [0.70 mm, -63.11 mm], [11.00 mm, -69.05 mm], [21.30 mm, -63.11 mm], [21.30 mm, -51.21 mm]])
+    c6 = polygon([[33.00 mm, -45.27 mm], [22.70 mm, -51.21 mm], [22.70 mm, -63.11 mm], [33.00 mm, -69.05 mm], [43.30 mm, -63.11 mm], [43.30 mm, -51.21 mm]])
+    c7 = polygon([[55.00 mm, -45.27 mm], [44.70 mm, -51.21 mm], [44.70 mm, -63.11 mm], [55.00 mm, -69.05 mm], [65.30 mm, -63.11 mm], [65.30 mm, -51.21 mm]])
+    c8 = polygon([[77.00 mm, -45.27 mm], [66.70 mm, -51.21 mm], [66.70 mm, -63.11 mm], [77.00 mm, -69.05 mm], [87.30 mm, -63.11 mm], [87.30 mm, -51.21 mm]])
+    c9 = polygon([[99.00 mm, -45.27 mm], [88.70 mm, -51.21 mm], [88.70 mm, -63.11 mm], [99.00 mm, -69.05 mm], [109.30 mm, -63.11 mm], [109.30 mm, -51.21 mm]])
+    c10 = polygon([[-88.00 mm, -26.22 mm], [-98.30 mm, -32.16 mm], [-98.30 mm, -44.06 mm], [-88.00 mm, -50.00 mm], [-77.70 mm, -44.06 mm], [-77.70 mm, -32.16 mm]])
+    c11 = polygon([[-66.00 mm, -26.22 mm], [-76.30 mm, -32.16 mm], [-76.30 mm, -44.06 mm], [-66.00 mm, -50.00 mm], [-55.70 mm, -44.06 mm], [-55.70 mm, -32.16 mm]])
+    c12 = polygon([[-44.00 mm, -26.22 mm], [-54.30 mm, -32.16 mm], [-54.30 mm, -44.06 mm], [-44.00 mm, -50.00 mm], [-33.70 mm, -44.06 mm], [-33.70 mm, -32.16 mm]])
+    c13 = polygon([[-22.00 mm, -26.22 mm], [-32.30 mm, -32.16 mm], [-32.30 mm, -44.06 mm], [-22.00 mm, -50.00 mm], [-11.70 mm, -44.06 mm], [-11.70 mm, -32.16 mm]])
+    c14 = polygon([[0.00 mm, -26.22 mm], [-10.30 mm, -32.16 mm], [-10.30 mm, -44.06 mm], [-0.00 mm, -50.00 mm], [10.30 mm, -44.06 mm], [10.30 mm, -32.16 mm]])
+    c15 = polygon([[22.00 mm, -26.22 mm], [11.70 mm, -32.16 mm], [11.70 mm, -44.06 mm], [22.00 mm, -50.00 mm], [32.30 mm, -44.06 mm], [32.30 mm, -32.16 mm]])
+    c16 = polygon([[44.00 mm, -26.22 mm], [33.70 mm, -32.16 mm], [33.70 mm, -44.06 mm], [44.00 mm, -50.00 mm], [54.30 mm, -44.06 mm], [54.30 mm, -32.16 mm]])
+    c17 = polygon([[66.00 mm, -26.22 mm], [55.70 mm, -32.16 mm], [55.70 mm, -44.06 mm], [66.00 mm, -50.00 mm], [76.30 mm, -44.06 mm], [76.30 mm, -32.16 mm]])
+    c18 = polygon([[88.00 mm, -26.22 mm], [77.70 mm, -32.16 mm], [77.70 mm, -44.06 mm], [88.00 mm, -50.00 mm], [98.30 mm, -44.06 mm], [98.30 mm, -32.16 mm]])
+    c19 = polygon([[-99.00 mm, -7.16 mm], [-109.30 mm, -13.10 mm], [-109.30 mm, -25.00 mm], [-99.00 mm, -30.94 mm], [-88.70 mm, -25.00 mm], [-88.70 mm, -13.10 mm]])
+    c20 = polygon([[-77.00 mm, -7.16 mm], [-87.30 mm, -13.10 mm], [-87.30 mm, -25.00 mm], [-77.00 mm, -30.94 mm], [-66.70 mm, -25.00 mm], [-66.70 mm, -13.10 mm]])
+    c21 = polygon([[-55.00 mm, -7.16 mm], [-65.30 mm, -13.10 mm], [-65.30 mm, -25.00 mm], [-55.00 mm, -30.94 mm], [-44.70 mm, -25.00 mm], [-44.70 mm, -13.10 mm]])
+    c22 = polygon([[-33.00 mm, -7.16 mm], [-43.30 mm, -13.10 mm], [-43.30 mm, -25.00 mm], [-33.00 mm, -30.94 mm], [-22.70 mm, -25.00 mm], [-22.70 mm, -13.10 mm]])
+    c23 = polygon([[-11.00 mm, -7.16 mm], [-21.30 mm, -13.10 mm], [-21.30 mm, -25.00 mm], [-11.00 mm, -30.94 mm], [-0.70 mm, -25.00 mm], [-0.70 mm, -13.10 mm]])
+    c24 = polygon([[11.00 mm, -7.16 mm], [0.70 mm, -13.10 mm], [0.70 mm, -25.00 mm], [11.00 mm, -30.94 mm], [21.30 mm, -25.00 mm], [21.30 mm, -13.10 mm]])
+    c25 = polygon([[33.00 mm, -7.16 mm], [22.70 mm, -13.10 mm], [22.70 mm, -25.00 mm], [33.00 mm, -30.94 mm], [43.30 mm, -25.00 mm], [43.30 mm, -13.10 mm]])
+    c26 = polygon([[55.00 mm, -7.16 mm], [44.70 mm, -13.10 mm], [44.70 mm, -25.00 mm], [55.00 mm, -30.94 mm], [65.30 mm, -25.00 mm], [65.30 mm, -13.10 mm]])
+    c27 = polygon([[77.00 mm, -7.16 mm], [66.70 mm, -13.10 mm], [66.70 mm, -25.00 mm], [77.00 mm, -30.94 mm], [87.30 mm, -25.00 mm], [87.30 mm, -13.10 mm]])
+    c28 = polygon([[99.00 mm, -7.16 mm], [88.70 mm, -13.10 mm], [88.70 mm, -25.00 mm], [99.00 mm, -30.94 mm], [109.30 mm, -25.00 mm], [109.30 mm, -13.10 mm]])
+    c29 = polygon([[-88.00 mm, 11.89 mm], [-98.30 mm, 5.95 mm], [-98.30 mm, -5.95 mm], [-88.00 mm, -11.89 mm], [-77.70 mm, -5.95 mm], [-77.70 mm, 5.95 mm]])
+    c30 = polygon([[-66.00 mm, 11.89 mm], [-76.30 mm, 5.95 mm], [-76.30 mm, -5.95 mm], [-66.00 mm, -11.89 mm], [-55.70 mm, -5.95 mm], [-55.70 mm, 5.95 mm]])
+    c31 = polygon([[-44.00 mm, 11.89 mm], [-54.30 mm, 5.95 mm], [-54.30 mm, -5.95 mm], [-44.00 mm, -11.89 mm], [-33.70 mm, -5.95 mm], [-33.70 mm, 5.95 mm]])
+    c32 = polygon([[-22.00 mm, 11.89 mm], [-32.30 mm, 5.95 mm], [-32.30 mm, -5.95 mm], [-22.00 mm, -11.89 mm], [-11.70 mm, -5.95 mm], [-11.70 mm, 5.95 mm]])
+    c33 = polygon([[0.00 mm, 11.89 mm], [-10.30 mm, 5.95 mm], [-10.30 mm, -5.95 mm], [-0.00 mm, -11.89 mm], [10.30 mm, -5.95 mm], [10.30 mm, 5.95 mm]])
+    c34 = polygon([[22.00 mm, 11.89 mm], [11.70 mm, 5.95 mm], [11.70 mm, -5.95 mm], [22.00 mm, -11.89 mm], [32.30 mm, -5.95 mm], [32.30 mm, 5.95 mm]])
+    c35 = polygon([[44.00 mm, 11.89 mm], [33.70 mm, 5.95 mm], [33.70 mm, -5.95 mm], [44.00 mm, -11.89 mm], [54.30 mm, -5.95 mm], [54.30 mm, 5.95 mm]])
+    c36 = polygon([[66.00 mm, 11.89 mm], [55.70 mm, 5.95 mm], [55.70 mm, -5.95 mm], [66.00 mm, -11.89 mm], [76.30 mm, -5.95 mm], [76.30 mm, 5.95 mm]])
+    c37 = polygon([[88.00 mm, 11.89 mm], [77.70 mm, 5.95 mm], [77.70 mm, -5.95 mm], [88.00 mm, -11.89 mm], [98.30 mm, -5.95 mm], [98.30 mm, 5.95 mm]])
+    c38 = polygon([[-99.00 mm, 30.94 mm], [-109.30 mm, 25.00 mm], [-109.30 mm, 13.10 mm], [-99.00 mm, 7.16 mm], [-88.70 mm, 13.10 mm], [-88.70 mm, 25.00 mm]])
+    c39 = polygon([[-77.00 mm, 30.94 mm], [-87.30 mm, 25.00 mm], [-87.30 mm, 13.10 mm], [-77.00 mm, 7.16 mm], [-66.70 mm, 13.10 mm], [-66.70 mm, 25.00 mm]])
+    c40 = polygon([[-55.00 mm, 30.94 mm], [-65.30 mm, 25.00 mm], [-65.30 mm, 13.10 mm], [-55.00 mm, 7.16 mm], [-44.70 mm, 13.10 mm], [-44.70 mm, 25.00 mm]])
+    c41 = polygon([[-33.00 mm, 30.94 mm], [-43.30 mm, 25.00 mm], [-43.30 mm, 13.10 mm], [-33.00 mm, 7.16 mm], [-22.70 mm, 13.10 mm], [-22.70 mm, 25.00 mm]])
+    c42 = polygon([[-11.00 mm, 30.94 mm], [-21.30 mm, 25.00 mm], [-21.30 mm, 13.10 mm], [-11.00 mm, 7.16 mm], [-0.70 mm, 13.10 mm], [-0.70 mm, 25.00 mm]])
+    c43 = polygon([[11.00 mm, 30.94 mm], [0.70 mm, 25.00 mm], [0.70 mm, 13.10 mm], [11.00 mm, 7.16 mm], [21.30 mm, 13.10 mm], [21.30 mm, 25.00 mm]])
+    c44 = polygon([[33.00 mm, 30.94 mm], [22.70 mm, 25.00 mm], [22.70 mm, 13.10 mm], [33.00 mm, 7.16 mm], [43.30 mm, 13.10 mm], [43.30 mm, 25.00 mm]])
+    c45 = polygon([[55.00 mm, 30.94 mm], [44.70 mm, 25.00 mm], [44.70 mm, 13.10 mm], [55.00 mm, 7.16 mm], [65.30 mm, 13.10 mm], [65.30 mm, 25.00 mm]])
+    c46 = polygon([[77.00 mm, 30.94 mm], [66.70 mm, 25.00 mm], [66.70 mm, 13.10 mm], [77.00 mm, 7.16 mm], [87.30 mm, 13.10 mm], [87.30 mm, 25.00 mm]])
+    c47 = polygon([[99.00 mm, 30.94 mm], [88.70 mm, 25.00 mm], [88.70 mm, 13.10 mm], [99.00 mm, 7.16 mm], [109.30 mm, 13.10 mm], [109.30 mm, 25.00 mm]])
+    c48 = polygon([[-88.00 mm, 50.00 mm], [-98.30 mm, 44.06 mm], [-98.30 mm, 32.16 mm], [-88.00 mm, 26.22 mm], [-77.70 mm, 32.16 mm], [-77.70 mm, 44.06 mm]])
+    c49 = polygon([[-66.00 mm, 50.00 mm], [-76.30 mm, 44.06 mm], [-76.30 mm, 32.16 mm], [-66.00 mm, 26.22 mm], [-55.70 mm, 32.16 mm], [-55.70 mm, 44.06 mm]])
+    c50 = polygon([[-44.00 mm, 50.00 mm], [-54.30 mm, 44.06 mm], [-54.30 mm, 32.16 mm], [-44.00 mm, 26.22 mm], [-33.70 mm, 32.16 mm], [-33.70 mm, 44.06 mm]])
+    c51 = polygon([[-22.00 mm, 50.00 mm], [-32.30 mm, 44.06 mm], [-32.30 mm, 32.16 mm], [-22.00 mm, 26.22 mm], [-11.70 mm, 32.16 mm], [-11.70 mm, 44.06 mm]])
+    c52 = polygon([[0.00 mm, 50.00 mm], [-10.30 mm, 44.06 mm], [-10.30 mm, 32.16 mm], [-0.00 mm, 26.22 mm], [10.30 mm, 32.16 mm], [10.30 mm, 44.06 mm]])
+    c53 = polygon([[22.00 mm, 50.00 mm], [11.70 mm, 44.06 mm], [11.70 mm, 32.16 mm], [22.00 mm, 26.22 mm], [32.30 mm, 32.16 mm], [32.30 mm, 44.06 mm]])
+    c54 = polygon([[44.00 mm, 50.00 mm], [33.70 mm, 44.06 mm], [33.70 mm, 32.16 mm], [44.00 mm, 26.22 mm], [54.30 mm, 32.16 mm], [54.30 mm, 44.06 mm]])
+    c55 = polygon([[66.00 mm, 50.00 mm], [55.70 mm, 44.06 mm], [55.70 mm, 32.16 mm], [66.00 mm, 26.22 mm], [76.30 mm, 32.16 mm], [76.30 mm, 44.06 mm]])
+    c56 = polygon([[88.00 mm, 50.00 mm], [77.70 mm, 44.06 mm], [77.70 mm, 32.16 mm], [88.00 mm, 26.22 mm], [98.30 mm, 32.16 mm], [98.30 mm, 44.06 mm]])
+    c57 = polygon([[-99.00 mm, 69.05 mm], [-109.30 mm, 63.11 mm], [-109.30 mm, 51.21 mm], [-99.00 mm, 45.27 mm], [-88.70 mm, 51.21 mm], [-88.70 mm, 63.11 mm]])
+    c58 = polygon([[-77.00 mm, 69.05 mm], [-87.30 mm, 63.11 mm], [-87.30 mm, 51.21 mm], [-77.00 mm, 45.27 mm], [-66.70 mm, 51.21 mm], [-66.70 mm, 63.11 mm]])
+    c59 = polygon([[-55.00 mm, 69.05 mm], [-65.30 mm, 63.11 mm], [-65.30 mm, 51.21 mm], [-55.00 mm, 45.27 mm], [-44.70 mm, 51.21 mm], [-44.70 mm, 63.11 mm]])
+    c60 = polygon([[-33.00 mm, 69.05 mm], [-43.30 mm, 63.11 mm], [-43.30 mm, 51.21 mm], [-33.00 mm, 45.27 mm], [-22.70 mm, 51.21 mm], [-22.70 mm, 63.11 mm]])
+    c61 = polygon([[-11.00 mm, 69.05 mm], [-21.30 mm, 63.11 mm], [-21.30 mm, 51.21 mm], [-11.00 mm, 45.27 mm], [-0.70 mm, 51.21 mm], [-0.70 mm, 63.11 mm]])
+    c62 = polygon([[11.00 mm, 69.05 mm], [0.70 mm, 63.11 mm], [0.70 mm, 51.21 mm], [11.00 mm, 45.27 mm], [21.30 mm, 51.21 mm], [21.30 mm, 63.11 mm]])
+    c63 = polygon([[33.00 mm, 69.05 mm], [22.70 mm, 63.11 mm], [22.70 mm, 51.21 mm], [33.00 mm, 45.27 mm], [43.30 mm, 51.21 mm], [43.30 mm, 63.11 mm]])
+    c64 = polygon([[55.00 mm, 69.05 mm], [44.70 mm, 63.11 mm], [44.70 mm, 51.21 mm], [55.00 mm, 45.27 mm], [65.30 mm, 51.21 mm], [65.30 mm, 63.11 mm]])
+    c65 = polygon([[77.00 mm, 69.05 mm], [66.70 mm, 63.11 mm], [66.70 mm, 51.21 mm], [77.00 mm, 45.27 mm], [87.30 mm, 51.21 mm], [87.30 mm, 63.11 mm]])
+    c66 = polygon([[99.00 mm, 69.05 mm], [88.70 mm, 63.11 mm], [88.70 mm, 51.21 mm], [99.00 mm, 45.27 mm], [109.30 mm, 51.21 mm], [109.30 mm, 63.11 mm]])
+    h0 = c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7
+    h1 = c8 + c9 + c10 + c11 + c12 + c13 + c14 + c15
+    h2 = c16 + c17 + c18 + c19 + c20 + c21 + c22 + c23
+    h3 = c24 + c25 + c26 + c27 + c28 + c29 + c30 + c31
+    h4 = c32 + c33 + c34 + c35 + c36 + c37 + c38 + c39
+    h5 = c40 + c41 + c42 + c43 + c44 + c45 + c46 + c47
+    h6 = c48 + c49 + c50 + c51 + c52 + c53 + c54 + c55
+    h7 = c56 + c57 + c58 + c59 + c60 + c61 + c62 + c63
+    h8 = c64 + c65 + c66
+    raw = rect(193.2 mm, 110.8 mm, corner: 6 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - h8 - rect(110 mm, 60 mm, corner: 5 mm) - repeat(circle(d: 12 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) - rect(16 mm, 18 mm, center: [-62 mm, 0]) - rect(16 mm, 18 mm, center: [72 mm, -30 mm]) - rect(14 mm, 12 mm, center: [57 mm, -28 mm])
+    // drop slivers under 1 mm wide, which the draft would close up
+    grid = offset(offset(raw, -0.5 mm), 0.5 mm)
+  }
+  ribs = extrude(ribs_plan, 3 mm, draft: draft_a)
+
+
   // Four standoffs off the back wall to the display's M3 inserts
   sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
   standoffs = extrude(standoff_plan, standoff, draft: draft_a)
@@ -67,21 +152,6 @@ part "Housing" {
   sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 12 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
   ins_bosses = extrude(ins_boss_plan, 12 mm, draft: draft_a)
   ins_holes = hole(back_face, at: [[88 mm, -47 mm], [-88 mm, -47 mm], [88 mm, 47 mm], [-88 mm, 47 mm]], d: ins_hole, counterbore_d: ins_flange_d, counterbore_depth: 1 mm, depth: 11 mm)
-
-  // Ribs on the inside of the back wall, 3 mm tall (the driver board sits 4 mm off the wall), 1.4 mm at the root (70% of the wall), pulled with the core
-  sketch rib_plan on xz(0) {
-    top = rect(161.4 mm, 1.4 mm, center: [0, 42 mm])
-    bottom = rect(161.4 mm, 1.4 mm, center: [0, -46 mm])
-    left = rect(1.4 mm, 88 mm, center: [-80 mm, -2 mm])
-    right = rect(1.4 mm, 88 mm, center: [80 mm, -2 mm])
-    left_mid = rect(25.4 mm, 1.4 mm, center: [-67.3 mm, -8 mm])
-    right_mid = rect(25.4 mm, 1.4 mm, center: [67.3 mm, -8 mm])
-    ul = rect(1.4 mm, 12.4 mm, center: [-30 mm, 35.2 mm])
-    ur = rect(1.4 mm, 12.4 mm, center: [30 mm, 35.2 mm])
-    ll = rect(1.4 mm, 16.4 mm, center: [-30 mm, -37.2 mm])
-    lr = rect(1.4 mm, 16.4 mm, center: [30 mm, -37.2 mm])
-  }
-  ribs = extrude(rib_plan, 3 mm, draft: draft_a)
 
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame print_bed = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])

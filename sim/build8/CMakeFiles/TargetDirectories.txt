@@ -1,0 +1,7 @@
+/home/user/candash/sim/build8/CMakeFiles/lvgl.dir
+/home/user/candash/sim/build8/CMakeFiles/dashcore.dir
+/home/user/candash/sim/build8/CMakeFiles/dashui.dir
+/home/user/candash/sim/build8/CMakeFiles/test_core.dir
+/home/user/candash/sim/build8/CMakeFiles/dash_sim.dir
+/home/user/candash/sim/build8/CMakeFiles/edit_cache.dir
+/home/user/candash/sim/build8/CMakeFiles/rebuild_cache.dir

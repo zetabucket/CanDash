@@ -1,12 +1,13 @@
 #!/bin/sh
 # Regenerate the LVGL bitmap fonts from Barlow Condensed (SIL Open Font License, see fonts/OFL.txt).
+# BPP (default 2): glyph alpha depth. 2 bpp = 4 edge levels, half the bitmap size and less blending per glyph.
 # Needs: npm i -g lv_font_conv ; TTFs from github.com/google/fonts/tree/main/ofl/barlowcondensed
 set -e
 TTF=${1:-/opt/fonts}
 OUT=$(dirname "$0")/../firmware/components/dashui/fonts
 ASCII=0x20-0x7E,0xB0
 conv() { # name ttf size range
-  lv_font_conv --no-compress --no-prefilter --bpp 4 --size "$3" --font "$TTF/$2" -r "$4" \
+  lv_font_conv --no-compress --no-prefilter --bpp "${BPP:-2}" --size "$3" --font "$TTF/$2" -r "$4" \
     --format lvgl --lv-include lvgl.h -o "$OUT/$1.c"
 }
 conv dash_font_label_16 BarlowCondensed-Medium.ttf 16 $ASCII
