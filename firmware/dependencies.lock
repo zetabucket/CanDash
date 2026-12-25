@@ -1,0 +1,19 @@
+dependencies:
+  idf:
+    source:
+      type: idf
+    version: 5.3.2
+  lvgl:
+    component_hash: 294353183f0121bde86cf5ea2f6c46d34b27806c1c7b3650dd4417919fa5d28d
+    dependencies: []
+    source:
+      git: https://github.com/lvgl/lvgl.git
+      path: .
+      type: git
+    version: ce93acebaf1bddeed6fdf4d55c1e7627a52e49df
+direct_dependencies:
+- idf
+- lvgl
+manifest_hash: d02104c5c2027213b8ed79fac642374b779184edf12a8d61086f08d57f0df6cc
+target: esp32s3
+version: 2.0.0

@@ -1,0 +1,49 @@
+partdown 3
+part "Dash GUI layer: bar (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#262b32"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.08 mm) {
+    seg50 = rect(3.10 mm, 5.60 mm, center: [-72.02 mm, 33.58 mm])
+    seg51 = rect(3.10 mm, 5.60 mm, center: [-68.34 mm, 33.58 mm])
+    seg52 = rect(3.10 mm, 5.60 mm, center: [-64.66 mm, 33.58 mm])
+    seg53 = rect(3.10 mm, 5.60 mm, center: [-60.98 mm, 33.58 mm])
+    seg54 = rect(3.10 mm, 5.60 mm, center: [-57.31 mm, 33.58 mm])
+    seg55 = rect(3.10 mm, 5.60 mm, center: [-53.63 mm, 33.58 mm])
+    seg58 = rect(3.10 mm, 5.60 mm, center: [-42.59 mm, 33.58 mm])
+    seg59 = rect(3.10 mm, 5.60 mm, center: [-38.91 mm, 33.58 mm])
+    seg60 = rect(3.10 mm, 5.60 mm, center: [-35.24 mm, 33.58 mm])
+    seg61 = rect(3.10 mm, 5.60 mm, center: [-31.56 mm, 33.58 mm])
+    seg62 = rect(3.10 mm, 5.60 mm, center: [-27.88 mm, 33.58 mm])
+    seg63 = rect(3.10 mm, 5.60 mm, center: [-24.20 mm, 33.58 mm])
+    seg64 = rect(3.10 mm, 5.60 mm, center: [-20.52 mm, 33.58 mm])
+    seg65 = rect(3.10 mm, 5.60 mm, center: [-16.84 mm, 33.58 mm])
+    seg66 = rect(3.10 mm, 5.60 mm, center: [-13.16 mm, 33.58 mm])
+    seg67 = rect(3.10 mm, 5.60 mm, center: [-9.49 mm, 33.58 mm])
+    seg68 = rect(3.10 mm, 5.60 mm, center: [-5.81 mm, 33.58 mm])
+    seg69 = rect(3.10 mm, 5.60 mm, center: [-2.13 mm, 33.58 mm])
+    seg70 = rect(3.10 mm, 5.60 mm, center: [1.55 mm, 33.58 mm])
+    seg71 = rect(3.10 mm, 5.60 mm, center: [5.23 mm, 33.58 mm])
+    seg72 = rect(3.10 mm, 5.60 mm, center: [8.91 mm, 33.58 mm])
+    seg73 = rect(3.10 mm, 5.60 mm, center: [12.58 mm, 33.58 mm])
+    seg74 = rect(3.10 mm, 5.60 mm, center: [16.26 mm, 33.58 mm])
+    seg75 = rect(3.10 mm, 5.60 mm, center: [19.94 mm, 33.58 mm])
+    seg76 = rect(3.10 mm, 5.60 mm, center: [23.62 mm, 33.58 mm])
+    seg77 = rect(3.10 mm, 5.60 mm, center: [27.30 mm, 33.58 mm])
+    seg78 = rect(3.10 mm, 5.60 mm, center: [30.98 mm, 33.58 mm])
+    seg79 = rect(3.10 mm, 5.60 mm, center: [34.65 mm, 33.58 mm])
+    seg80 = rect(3.10 mm, 5.60 mm, center: [38.33 mm, 33.58 mm])
+    seg81 = rect(3.10 mm, 5.60 mm, center: [42.01 mm, 33.58 mm])
+    seg82 = rect(3.10 mm, 5.60 mm, center: [45.69 mm, 33.58 mm])
+    seg83 = rect(3.10 mm, 5.60 mm, center: [49.37 mm, 33.58 mm])
+    seg84 = rect(3.10 mm, 5.60 mm, center: [53.05 mm, 33.58 mm])
+    seg85 = rect(3.10 mm, 5.60 mm, center: [56.72 mm, 33.58 mm])
+    seg86 = rect(3.10 mm, 5.60 mm, center: [60.40 mm, 33.58 mm])
+    seg87 = rect(3.10 mm, 6.14 mm, center: [64.08 mm, 33.85 mm])
+    seg88 = rect(3.10 mm, 6.14 mm, center: [67.76 mm, 33.85 mm])
+    seg89 = rect(3.10 mm, 6.14 mm, center: [71.44 mm, 33.85 mm])
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

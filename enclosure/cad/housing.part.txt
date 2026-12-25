@@ -1,0 +1,89 @@
+partdown 3
+part "Housing" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#26282b"
+  // why: ASA, not PLA/PETG; a closed car in sun goes past 80 degC
+  made by print(walls: 3, infill: 30)
+  use display = part("display.part")
+
+  // why: the owner asked for about 2 mm walls, 3 deg draft on everything, no vents, and plastite screws with counterbored heads for internal joints
+  // why: the owner asked for 4 corner flanged brass M5 heat-set inserts to mount the unit, and ribs so no mode falls below 20 Hz
+  param wall = 2 mm in 1.6..3 mm "Wall"
+  param draft_a = 3 deg in 0.5..5 deg "Draft"
+  param clear = 4 mm in 2..10 mm "Gap from the tallest board part to the back wall"
+  param fit = 0.5 mm in 0.2..1.5 mm "Gap around the glass edge"
+  param rim = 1 mm in 0..3 mm "Rim stands proud of the glass"
+  // M3 plastite (thread-forming for plastic): 2.5 mm pilot, 7 mm boss
+  param m3_pilot = 2.5 mm in 2.2..2.8 mm "M3 plastite pilot hole"
+
+  // why: the display hangs on its own 4 rear M3 brass inserts (the owner's choice); M3 machine screws from behind
+  let m3_x = 63.1 mm
+  let m3_top = -1.02 mm + 48.8 mm - 18.31 mm
+  let m3_bot = m3_top - 65.65 mm
+  let y_glass = -(display.glass_t + display.mod_t + display.comp_h + clear)
+  let y_front = y_glass - rim
+  let depth = wall - y_front
+  let width = display.glass_w + 2 * fit + 2 * wall
+  let height = display.glass_h + 2 * fit + 2 * wall
+  let standoff = display.comp_h - display.boss_h + clear
+  let pod_pts = [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]
+
+  // Tub from the front face back, narrowing toward the back (pull direction: +Y off a front core)
+  sketch body_plan on xz(-y_front) { outline = rect(width, height, corner: 7 mm) }
+  body = extrude(body_plan, depth, down: true, draft: draft_a)
+  back_round = fillet(edges(body.end, body.sides), 3 mm)
+  front_round = fillet(edges(body.start, body.sides), 1 mm)
+  hollow = shell(open: body.start, wall: wall)
+
+  // Four standoffs off the back wall to the display's M3 inserts
+  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
+  standoffs = extrude(standoff_plan, standoff, draft: draft_a)
+  frame back_face = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
+  // M3 x 16 socket head (counterbored 3.2 mm into the standoff); about 4 mm into the display insert
+  display_screws = hole(back_face, at: [[m3_x, -m3_top], [-m3_x, -m3_top], [m3_x, -m3_bot], [-m3_x, -m3_bot]], d: 3.4 mm, counterbore_d: 6.5 mm, counterbore_depth: 3.2 mm, depth: wall + standoff + 1 mm)
+
+  // Bosses for the pod's 4 M3 plastite screws: outside the driver board, clear of the USB-C plug and the display standoffs
+  sketch pod_boss_plan on xz(0) { posts = repeat(circle(d: 7 mm), at: [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]) }
+  pod_bosses = extrude(pod_boss_plan, 8 mm, draft: draft_a)
+  pod_pilots = hole(back_face, at: pod_pts, d: m3_pilot, depth: 9 mm)
+
+  // Opening into the rear pod
+  sketch pod_opening_plan on xz(0.5 mm) { opening = rect(108 mm, 58 mm, corner: 4 mm) }
+  pod_opening = cut(pod_opening_plan, depth: wall + 1 mm, draft: draft_a)
+
+  // Zip tie anchors on the back wall: CAN harness (left) and the 5 V USB-C lead (right), clear of the driver board
+  sketch tie_plan on xz(0) { blocks = repeat(rect(8 mm, 10 mm, corner: 1 mm), at: [[-62 mm, 0 mm], [72 mm, -30 mm]]) }
+  tie_blocks = extrude(tie_plan, 5 mm, draft: draft_a)
+  // why: the owner asked for no undercuts at the tie anchors; the tie channel opens through the back wall so a core can pull from behind
+  // back-face sketch: x is mirrored (+x points to -X)
+  sketch tie_window_plan on body.end { windows = repeat(rect(5 mm, 10.5 mm), at: [[62 mm, 0 mm], [-72 mm, -30 mm]]) }
+  tie_windows = cut(tie_window_plan, depth: wall + 2.5 mm, draft: draft_a)
+
+  // Mounting: 4 corner bosses for flanged brass M5 heat-set inserts, installed from the back (insert axis = pull direction)
+  // Typical flanged M5 insert: 6.4 mm hole, about 9.5 mm long, flange about 9.5 mm; check the chosen insert's datasheet
+  param ins_hole = 6.4 mm in 6..7 mm "M5 heat-set insert hole"
+  param ins_flange_d = 10 mm in 9..12 mm "Insert flange recess diameter"
+  // kept 1.6 mm off the side walls: their draft runs the other way to the bosses'
+  sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 12 mm), at: [[88 mm, 47 mm], [-88 mm, 47 mm], [88 mm, -47 mm], [-88 mm, -47 mm]]) }
+  ins_bosses = extrude(ins_boss_plan, 12 mm, draft: draft_a)
+  ins_holes = hole(back_face, at: [[88 mm, -47 mm], [-88 mm, -47 mm], [88 mm, 47 mm], [-88 mm, 47 mm]], d: ins_hole, counterbore_d: ins_flange_d, counterbore_depth: 1 mm, depth: 11 mm)
+
+  // Ribs on the inside of the back wall, 3 mm tall (the driver board sits 4 mm off the wall), 1.4 mm at the root (70% of the wall), pulled with the core
+  sketch rib_plan on xz(0) {
+    top = rect(161.4 mm, 1.4 mm, center: [0, 42 mm])
+    bottom = rect(161.4 mm, 1.4 mm, center: [0, -46 mm])
+    left = rect(1.4 mm, 88 mm, center: [-80 mm, -2 mm])
+    right = rect(1.4 mm, 88 mm, center: [80 mm, -2 mm])
+    left_mid = rect(25.4 mm, 1.4 mm, center: [-67.3 mm, -8 mm])
+    right_mid = rect(25.4 mm, 1.4 mm, center: [67.3 mm, -8 mm])
+    ul = rect(1.4 mm, 12.4 mm, center: [-30 mm, 35.2 mm])
+    ur = rect(1.4 mm, 12.4 mm, center: [30 mm, 35.2 mm])
+    ll = rect(1.4 mm, 16.4 mm, center: [-30 mm, -37.2 mm])
+    lr = rect(1.4 mm, 16.4 mm, center: [30 mm, -37.2 mm])
+  }
+  ribs = extrude(rib_plan, 3 mm, draft: draft_a)
+
+  frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Buck USB-C lead and plug to the board's UART1 port" {
+  bought
+  mass 15 g
+  color "#1a1a1a"
+  // why: the owner asked for 22 AWG TXL in red, black, green and yellow, for illustration only. Paths are drawn by hand, not a routing calculation.
+  wire = tube(along: spline([[44.4 mm, 18 mm, 0 mm], [46.5 mm, 18 mm, 0 mm], [49.5 mm, 15.5 mm, -4.5 mm], [50.5 mm, 8 mm, -15 mm], [50 mm, 2 mm, -22.5 mm], [51.5 mm, -1 mm, -25.5 mm], [56.5 mm, -3 mm, -28.2 mm], [62 mm, -5.5 mm, -29 mm], [72 mm, -7.4 mm, -30 mm], [86 mm, -8 mm, -16 mm], [86 mm, -10.1 mm, 1 mm], [81 mm, -10.1 mm, 4.6 mm]]), d: 3.6 mm)
+  // USB-C overmould at UART1 (+X edge of the board, seen from the front)
+  sketch usbc_plan on yz(59.5 mm) { overmould = rect(6.5 mm, 12 mm, center: [-10.1 mm, 4.6 mm], corner: 2 mm) }
+  usbc = extrude(usbc_plan, 21.5 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

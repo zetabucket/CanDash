@@ -1,0 +1,41 @@
+partdown 3
+part "Waveshare ESP32-S3-Touch-LCD-7" {
+  bought
+  mass 260 g
+  color "#1d2a3a"
+  // Outline sizes are from Waveshare's dimension drawing (touch version). Origin = centre of the glass front face; +Y goes back into the dash.
+  param glass_w = 192.96 mm "Glass width"
+  param glass_h = 110.76 mm "Glass height"
+  // rough: thicknesses are not on the drawing; measure with calipers and enter them here
+  param glass_t = 1.8 mm in 1..4 mm "Glass + touch layer thickness"
+  param mod_t = 4.2 mm in 2..8 mm "LCD module thickness (glass back to silver back)"
+  param boss_h = 4 mm in 1..10 mm "M3 insert blocks: height above module back"
+  param comp_h = 14 mm in 8..25 mm "Tallest part (USB-C, headers) above module back"
+
+  // Active area is centred left-right, 13.04 top / 11.00 bottom margins, so it sits 1.02 mm below glass centre
+  let mod_z = -1.02 mm
+  // M3 inserts: 126.20 x 65.65 mm, 19.76 / 18.31 / 13.64 mm in from the 165.72 x 97.60 module edges
+  let m3_x = 63.1 mm
+  let m3_top = mod_z + 48.8 mm - 18.31 mm
+  let m3_bot = m3_top - 65.65 mm
+
+  sketch glass_plan on xz(-glass_t) { glass = rect(glass_w, glass_h, corner: 5 mm) }
+  glass = extrude(glass_plan, glass_t)
+  sketch lcd_plan on xz(-(glass_t + mod_t)) { lcd = rect(165.72 mm, 97.6 mm, center: [0, mod_z]) }
+  lcd = extrude(lcd_plan, mod_t)
+  let yb = glass_t + mod_t
+  sketch block_plan on xz(-(yb + boss_h)) { blocks = repeat(rect(12 mm, 8 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
+  blocks = extrude(block_plan, boss_h)
+  frame mount_face = place(origin: [0, yb + boss_h, 0], z: [0, 1, 0], x: [1, 0, 0])
+  inserts = hole(mount_face, at: [[m3_x, -m3_top], [-m3_x, -m3_top], [m3_x, -m3_bot], [-m3_x, -m3_bot]], thread: "M3", depth: 4 mm)
+  // rough: driver PCB drawn as a block down to the LCD back (it really sits on M2.5 standoffs). Outline scaled from the drawing photo (about 107 x 73 mm), sitting on M2.5 standoffs
+  sketch pcb_plan on xz(-(yb + 5.6 mm)) { pcb = rect(107 mm, 73.4 mm, center: [3.9 mm, -13.1 mm]) }
+  pcb = extrude(pcb_plan, 5.6 mm)
+  sketch parts_plan on xz(-(yb + comp_h)) { parts = rect(100 mm, 66 mm, center: [3.9 mm, -13.1 mm]) }
+  parts = extrude(parts_plan, comp_h - 5.6 mm)
+  // UART1 USB-C (the one the converter plugs into) on the +X edge of the board, as seen from the front
+  sketch usb_plan on xz(-(yb + 9.5 mm)) { usb = rect(8 mm, 9 mm, center: [55 mm, 4.6 mm]) }
+  usb = extrude(usb_plan, 3.2 mm)
+  color glass.start "#0b0d10"
+  frame glass_front = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

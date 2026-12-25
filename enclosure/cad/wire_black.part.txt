@@ -1,0 +1,10 @@
+partdown 3
+part "Wire, 22 AWG TXL black: Mini-Fit pin 2 (GND) to buck input" {
+  bought
+  mass 2 g
+  color "#1c1c1c"
+  // why: the owner asked for 22 AWG TXL in red, black, green and yellow, for illustration only. Paths are drawn by hand, not a routing calculation.
+  wire = tube(along: spline([[-32.1 mm, 12.1 mm, -13.8 mm], [-32.1 mm, 12.1 mm, -10 mm], [-29 mm, 14 mm, -6.5 mm], [-19 mm, 17.5 mm, -2.3 mm], [-6 mm, 18 mm, -1.3 mm], [-0.5 mm, 18 mm, -1.3 mm]]), d: 1.3 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,22 @@
+partdown 3
+part "Dash GUI layer: tiles (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#15191e"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.08 mm) {
+    tile1 = rect(38.72 mm, 17.71 mm, center: [-56.92 mm, 20.48 mm])
+    tile6 = rect(38.72 mm, 17.71 mm, center: [-56.92 mm, 2.05 mm])
+    tile11 = rect(38.72 mm, 17.71 mm, center: [-56.92 mm, -16.38 mm])
+    tile16 = rect(38.72 mm, 17.71 mm, center: [56.92 mm, 20.48 mm])
+    tile21 = rect(38.72 mm, 17.71 mm, center: [56.92 mm, 2.05 mm])
+    tile26 = rect(38.72 mm, 17.71 mm, center: [56.92 mm, -16.38 mm])
+    tile31 = rect(37.56 mm, 11.56 mm, center: [-57.50 mm, -32.09 mm])
+    tile36 = rect(37.56 mm, 11.56 mm, center: [-19.17 mm, -32.09 mm])
+    tile41 = rect(37.56 mm, 11.56 mm, center: [19.17 mm, -32.09 mm])
+    tile46 = rect(37.56 mm, 11.56 mm, center: [57.50 mm, -32.09 mm])
+    speed_tile = rect(72.02 mm, 54.56 mm, center: [0.00 mm, 2.05 mm])
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

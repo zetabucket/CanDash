@@ -1,0 +1,23 @@
+partdown 3
+part "Dash GUI layer: green (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#2ecc71"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.14 mm) {
+    acc2 = rect(0.77 mm, 16.26 mm, center: [-75.31 mm, 20.48 mm])
+    acc7 = rect(0.77 mm, 16.26 mm, center: [-75.31 mm, 2.05 mm])
+    acc12 = rect(0.77 mm, 16.26 mm, center: [-75.31 mm, -16.38 mm])
+    acc17 = rect(0.77 mm, 16.26 mm, center: [38.53 mm, 20.48 mm])
+    acc22 = rect(0.77 mm, 16.26 mm, center: [38.53 mm, 2.05 mm])
+    acc27 = rect(0.77 mm, 16.26 mm, center: [38.53 mm, -16.38 mm])
+    acc32 = rect(0.77 mm, 10.12 mm, center: [-75.31 mm, -32.09 mm])
+    acc37 = rect(0.77 mm, 10.12 mm, center: [-36.98 mm, -32.09 mm])
+    acc42 = rect(0.77 mm, 10.12 mm, center: [1.36 mm, -32.09 mm])
+    acc47 = rect(0.77 mm, 10.12 mm, center: [39.69 mm, -32.09 mm])
+    run_btn = rect(23.43 mm, 4.34 mm, center: [-64.57 mm, -41.85 mm])
+    link = text("ZV LINK 1 ms", height: 1.99 mm, font: sans, at: [54.21 mm, -42.93 mm], align: right)
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Dash GUI layer: black (illustration only, drive page from the simulator)" {
+  bought
+  mass 0 g
+  color "#050607"
+  // why: the owner asked to show the dash GUI on the 3D screen; the viewer has no image textures, so the drive page is drawn as thin coloured layers on the glass, one part per colour
+  sketch s on xz(24.02 mm) {
+    base = rect(154.88 mm, 86.72 mm, center: [0.00 mm, -1.02 mm])
+  }
+  layer = extrude(s, 0.04 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

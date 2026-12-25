@@ -1,0 +1,13 @@
+partdown 3
+part "Wire, 22 AWG TXL green: Mini-Fit pin 4 (CAN-L) to board CAN" {
+  bought
+  mass 2 g
+  color "#2e7d32"
+  // why: the owner asked for 22 AWG TXL in red, black, green and yellow, for illustration only. Paths are drawn by hand, not a routing calculation.
+  wire = tube(along: spline([[-32.1 mm, 7.9 mm, -13.8 mm], [-32.1 mm, 7.9 mm, -12 mm], [-30.78 mm, 8.01 mm, -8.59 mm], [-30.54 mm, 7.14 mm, -5.55 mm], [-32.11 mm, 6 mm, -4.09 mm], [-35.19 mm, 4.98 mm, -3.59 mm], [-38.28 mm, 4.4 mm, -3.76 mm], [-41.32 mm, 3.88 mm, -4.9 mm], [-43.87 mm, 2.92 mm, -6.55 mm], [-46.13 mm, 0.98 mm, -7.9 mm], [-48.25 mm, -1.45 mm, -8.57 mm], [-50.51 mm, -3.71 mm, -8.48 mm], [-53.09 mm, -5.61 mm, -8.19 mm], [-55.98 mm, -6.77 mm, -8.18 mm], [-59.07 mm, -6.97 mm, -8.65 mm], [-62.05 mm, -6.81 mm, -9.38 mm], [-65.18 mm, -6.96 mm, -9.51 mm], [-68.26 mm, -7.6 mm, -8.03 mm], [-70.3 mm, -8.02 mm, -5.38 mm], [-70.78 mm, -7.86 mm, -2.59 mm], [-70.22 mm, -7.25 mm, 0.49 mm], [-63 mm, -8.2 mm, -1.2 mm], [-56.5 mm, -9.4 mm, 1.5 mm]]), d: 1.3 mm)
+  sketch can_plan on yz(-56.5 mm) { housing = rect(4.5 mm, 6 mm, center: [-9.4 mm, 3.3 mm]) }
+  // 2-pin CAN plug at the board's CAN connector (-X edge of the board, seen from the front)
+  can_plug = extrude(can_plan, 6.4 mm)
+  color can_plug "#f0ede4"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

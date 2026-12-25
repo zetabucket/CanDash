@@ -1,0 +1,28 @@
+partdown 3
+part "Molex Mini-Fit Jr 5559 plug housing, 4 circuit dual row, panel mount ears (39-01-2046)" {
+  bought
+  mass 2 g
+  color "#e8e2d0"
+  // why: the owner replaced the Deutsch AT04 with a panel-mount Mini-Fit Jr (the enclosure isn't sealed), mating face pointing down for drip protection and a smaller pod
+  // Approximate envelope from Molex drawings: 4.2 mm pitch, panel 0.8 to 2.0 mm. Confirm against the 39-01-2046 sales drawing before cutting tooling.
+  // Placed in pod/world coordinates. It slides into a slot in the pod floor that is open toward the housing; the housing closes the slot.
+  let ax = -30 mm
+  let ay = 10 mm
+
+  // Body: mating end below the floor, wire end inside the pod at z = -14
+  sketch body_plan on xy(-35.6 mm) { body = rect(9.6 mm, 9.6 mm, center: [ax, ay], corner: 0.6 mm) }
+  body = extrude(body_plan, 21.6 mm)
+  // Stop flange under the floor
+  sketch flange_plan on xy(-34.2 mm) { flange = rect(18 mm, 14.5 mm, center: [ax, ay], corner: 1 mm) }
+  flange = extrude(flange_plan, 1.15 mm)
+  // Panel ears above the floor
+  sketch ear_plan on xy(-30.3 mm) { ears = repeat(rect(2.6 mm, 6 mm), at: [[ax - 6.1 mm, ay], [ax + 6.1 mm, ay]]) }
+  ears = extrude(ear_plan, 2.5 mm)
+  // Latch ramp on the +X side of the mating end
+  sketch latch_plan on xy(-37 mm) { ramp = rect(2 mm, 3.4 mm, center: [ax + 5.8 mm, ay]) }
+  latch = extrude(latch_plan, 2.8 mm)
+  // Terminal cavities in the mating face, 2 x 2 at 4.2 mm pitch
+  sketch cav_plan on xy(-29.6 mm) { cavities = repeat(rect(3.0 mm, 3.0 mm), at: [[ax - 2.1 mm, ay + 2.1 mm], [ax + 2.1 mm, ay + 2.1 mm], [ax - 2.1 mm, ay - 2.1 mm], [ax + 2.1 mm, ay - 2.1 mm]]) }
+  cavities = cut(cav_plan, depth: 6 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
