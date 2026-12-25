@@ -7,7 +7,7 @@
 | ![iso](images/views/02_iso_front.png) | ![connector](images/views/05_bottom_connector.png) |
 | ![internals](images/views/06_internals_iso.png) | ![ribs](images/views/08_housing_ribs.png) |
 
-Two ASA parts, both printed back-down with no supports: a housing tub (198 x 116 x 27 mm) holding the display, and a rear pod (132 x 66 x 24 mm) with a 10 W 12 V to 5 V buck and a downward-facing Mini-Fit Jr 4-pin connector. Mounts with 4 M5 screws into brass heat-set inserts at the back corners (176 x 94 mm pattern).
+Two ASA parts, both printed back-down with no supports: a housing tub (198 x 116 x 27 mm) holding the display, and a rear pod (132 x 66 x 24 mm) with a 10 W 12 V to 5 V buck and a downward-facing Mini-Fit Jr 4-pin connector. Mounts with 4 M5 screws into McMaster 94180A363 brass heat-set inserts at the back corners (174 x 92 mm pattern).
 
 - CAD: `cad/` (Partdown text), 3D model at https://claude.ai/artifact/6Z8pcXC1U1K4bxSQ2XRaGW
 - More views: [images/views](images/views)

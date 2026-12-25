@@ -13,9 +13,9 @@ Design rules: one pull direction for every feature (front to back, so a front co
 | Where | Screw | Into |
 |---|---|---|
 | Display to housing (4) | M3 x 16 socket head machine screw, counterbored 3.2 mm | Display's own brass inserts |
-| Pod to housing (4) | M3 x 25 plastite, socket head, at the bottom of 6 mm counterbores (long hex key) | 2.5 mm pilot, 7 mm housing bosses |
-| Unit to dash (4) | M5 machine screws into flanged brass heat-set inserts at the housing back corners (88, 47 mm) | 6.4 mm insert hole, 11 deep, 10 x 1 mm flange recess, 12 mm bosses. Check against the insert you buy |
-| AMPS mount (4) | M5 plastite from the AMPS plate | 4.2 mm pilot, 11 mm bosses |
+| Pod to housing (4) | McMaster 99397A M3.12 tri-lobe, Torx Plus T10 pan head (5.6 x 2.4 mm), about 25 mm long, at the bottom of 6 mm counterbores (long T10 driver) | 2.65 mm pilot (McMaster No. 37 drill), 7 mm housing bosses, 3.3 mm clearance in the pod |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (87, 46 mm), installed flush | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
+| AMPS mount (4) | M5 plastite-style from the AMPS plate (McMaster part to be chosen) | 4.2 mm pilot for now, 11 mm bosses |
 
 ## Mini-Fit Jr pinout (pins chosen here, confirm on your harness drawing)
 | Pin | Signal | Goes to |
