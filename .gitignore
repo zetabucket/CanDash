@@ -4,3 +4,4 @@ firmware/managed_components/
 firmware/sdkconfig
 firmware/sdkconfig.old
 sim/build/
+third_party/

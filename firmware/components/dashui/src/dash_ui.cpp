@@ -40,26 +40,49 @@ namespace dash {
 namespace {
 
 // ---------------------------------------------------------------- palette
+// Decimated palette: 12 colours, every one exact in RGB332 (R,G in 8 steps of 0/36/73/109/146/182/219/255,
+// B in 4 steps of 0/85/170/255). The same image then renders at 16 bpp (RGB panel) or 8 bpp
+// (QSPI panel, half the bus bytes) with no dithering or banding.
 constexpr uint32_t C_BG = 0x000000;
-constexpr uint32_t C_TILE = 0x0C0E11;
-constexpr uint32_t C_BORDER = 0x252A31;
-constexpr uint32_t C_LABEL = 0xA7B0BC;
-constexpr uint32_t C_UNIT = 0x687280;
+constexpr uint32_t C_TILE = 0x000000;
+constexpr uint32_t C_BORDER = 0x494955;
+constexpr uint32_t C_LABEL = 0xB6B6AA;
+constexpr uint32_t C_UNIT = 0x6D6D55;
 constexpr uint32_t C_VALUE = 0xFFFFFF;
-constexpr uint32_t C_OK = 0x2BD46B;
-constexpr uint32_t C_WARN = 0xFFB000;
-constexpr uint32_t C_WARN_BG = 0x332300;
-constexpr uint32_t C_ALARM = 0xE5241D;
-constexpr uint32_t C_ALARM_DIM = 0x5A0C0A;
-constexpr uint32_t C_STALE = 0x4A505A;
-constexpr uint32_t C_REGEN = 0x1FC6F0;
-constexpr uint32_t C_SEG_OFF = 0x171A1F;
+constexpr uint32_t C_OK = 0x24DB55;
+constexpr uint32_t C_WARN = 0xFFB600;
+constexpr uint32_t C_WARN_BG = 0x242400;
+constexpr uint32_t C_ALARM = 0xDB2400;
+constexpr uint32_t C_ALARM_DIM = 0x490000;
+constexpr uint32_t C_STALE = 0x494955;
+constexpr uint32_t C_REGEN = 0x24B6FF;
+constexpr uint32_t C_SEG_OFF = 0x000055;
+constexpr uint32_t C_PANEL = 0x000000;   // editor / settings panels
+constexpr uint32_t C_BUTTON = 0x242455;
+constexpr uint32_t C_SELECT = 0x2449AA;
+constexpr uint32_t C_GOOD_BG = 0x246D24;
+constexpr uint32_t C_WARN_BTN = 0x492400;
+constexpr uint32_t C_ALARM_BTN = 0x6D2400;
 
 lv_color_t col(uint32_t c) { return lv_color_hex(c); }
+
+// Restyle only on a real change: every style write invalidates (redraws) the object.
+void bgCol(lv_obj_t* o, uint32_t c) {
+    if (lv_obj_get_style_bg_color(o, 0).full != col(c).full) lv_obj_set_style_bg_color(o, col(c), 0);
+}
+void txtCol(lv_obj_t* o, uint32_t c) {
+    if (lv_obj_get_style_text_color(o, 0).full != col(c).full) lv_obj_set_style_text_color(o, col(c), 0);
+}
+void bdCol(lv_obj_t* o, uint32_t c) {
+    if (lv_obj_get_style_border_color(o, 0).full != col(c).full) lv_obj_set_style_border_color(o, col(c), 0);
+}
 
 constexpr int W = 800;
 constexpr int H = 480;
 constexpr int kSegs = 40;
+// Number text is decimated to 20 Hz: nobody reads digits faster, and it is most of the redraw.
+// Bars, colours and alarm states still follow every frame.
+constexpr uint32_t kValuePeriodMs = 50;
 
 enum class TileKind { Bar, Center, Side, Bottom, Grid };
 
@@ -72,8 +95,19 @@ struct TileW {
     lv_obj_t* unit = nullptr;
     lv_obj_t* value = nullptr;
     lv_obj_t* seg[kSegs] = {};
+    uint32_t segCol[kSegs] = {};  // last colour per segment: restyle (and redraw) only what changed
     char lastText[40] = "";
+    // Value drawn as one label per character ("cells"): when a number changes, only the
+    // cells whose character moved or changed are redrawn, not the whole label box.
+    static constexpr int kCells = 12;
+    lv_obj_t* cell[kCells] = {};
+    char cellCh[kCells] = {};
+    int16_t cellX[kCells] = {};
+    bool centred = false;
+    lv_align_t vAlign = LV_ALIGN_DEFAULT;
+    int16_t vx = 0, vy = 0;
     int lastState = -1;
+    uint32_t lastTextMs = 0;
     int lastSegs = -999;
     bool lastBlink = false;
 };
@@ -114,7 +148,7 @@ lv_obj_t* box(lv_obj_t* parent, int x, int y, int w, int h, uint32_t bg, uint32_
     lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
     if (border) {
         lv_obj_set_style_border_color(o, col(border), 0);
-        lv_obj_set_style_border_width(o, 2, 0);
+        lv_obj_set_style_border_width(o, 1, 0);
     }
     lv_obj_set_style_radius(o, radius, 0);
     noScroll(o);
@@ -127,6 +161,76 @@ lv_obj_t* label(lv_obj_t* parent, const lv_font_t* f, uint32_t c, const char* tx
     lv_obj_set_style_text_color(l, col(c), 0);
     lv_label_set_text(l, txt);
     return l;
+}
+
+// Value container: transparent box carrying font and colour (inherited by its cells).
+lv_obj_t* valueBox(TileW& t, lv_obj_t* parent, const lv_font_t* f, uint32_t c, int w, lv_align_t al, int x, int y,
+                   bool centred) {
+    lv_obj_t* o = lv_obj_create(parent);
+    lv_obj_remove_style_all(o);
+    noScroll(o);
+    lv_obj_clear_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_text_font(o, f, 0);
+    lv_obj_set_style_text_color(o, col(c), 0);
+    lv_obj_set_size(o, w, lv_font_get_line_height(f));
+    lv_obj_align(o, al, x, y);
+    t.vAlign = al;
+    t.vx = (int16_t)x;
+    t.vy = (int16_t)y;
+    t.centred = centred;
+    for (int i = 0; i < TileW::kCells; ++i) {
+        t.cell[i] = lv_label_create(o);
+        lv_label_set_text(t.cell[i], "");
+        t.cellCh[i] = 0;
+        t.cellX[i] = -1;
+    }
+    return o;
+}
+
+void valueFont(TileW& t, const lv_font_t* f) {
+    if (lv_obj_get_style_text_font(t.value, 0) == f) return;
+    lv_obj_set_style_text_font(t.value, f, 0);
+    lv_obj_set_height(t.value, lv_font_get_line_height(f));
+    lv_obj_align(t.value, t.vAlign, t.vx, t.vy);
+    for (int i = 0; i < TileW::kCells; ++i) t.cellX[i] = -1;  // force re-layout
+}
+
+void valueText(TileW& t, const char* txt) {
+    const lv_font_t* f = lv_obj_get_style_text_font(t.value, 0);
+    int digitW = 0;
+    for (char d = '0'; d <= '9'; ++d) {
+        int gw = lv_font_get_glyph_width(f, (uint32_t)d, 0);
+        if (gw > digitW) digitW = gw;
+    }
+    int n = (int)std::strlen(txt);
+    if (n > TileW::kCells) n = TileW::kCells;
+    int wid[TileW::kCells], total = 0;
+    for (int i = 0; i < n; ++i) {
+        unsigned char ch = (unsigned char)txt[i];
+        wid[i] = std::isdigit(ch) ? digitW : lv_font_get_glyph_width(f, ch, 0);
+        total += wid[i];
+    }
+    int boxW = lv_obj_get_width(t.value);
+    int x = t.centred ? (boxW - total) / 2 : boxW - total;
+    for (int i = 0; i < n; ++i) {
+        unsigned char ch = (unsigned char)txt[i];
+        int gx = x + (std::isdigit(ch) ? (digitW - lv_font_get_glyph_width(f, ch, 0)) / 2 : 0);
+        if (t.cellCh[i] != (char)ch) {
+            char one[2] = {(char)ch, 0};
+            lv_label_set_text(t.cell[i], one);
+            t.cellCh[i] = (char)ch;
+        }
+        if (t.cellX[i] != gx) {
+            lv_obj_set_x(t.cell[i], gx);
+            t.cellX[i] = (int16_t)gx;
+        }
+        x += wid[i];
+    }
+    for (int i = n; i < TileW::kCells; ++i)
+        if (t.cellCh[i]) {
+            lv_label_set_text(t.cell[i], "");
+            t.cellCh[i] = 0;
+        }
 }
 
 void upperCopy(char* dst, int len, const char* src) {
@@ -156,7 +260,7 @@ bool vehicleMoving() {
 }
 
 void toast(const char* text, uint32_t color = C_WARN) {
-    lv_obj_t* t = box(lv_layer_top(), 0, 0, 460, 70, 0x101317, color, 8);
+    lv_obj_t* t = box(lv_layer_top(), 0, 0, 460, 70, C_PANEL, color, 8);
     lv_obj_align(t, LV_ALIGN_CENTER, 0, 0);
     lv_obj_t* l = label(t, &dash_font_label_22, color, text);
     lv_obj_center(l);
@@ -211,7 +315,8 @@ void makeTile(TileW& t, TileKind kind, int slot, int x, int y, int w, int h) {
     t.kind = kind;
     t.slot = slot;
     bool framed = kind != TileKind::Bar;
-    t.obj = box(g.pageRoot, x, y, w, h, framed ? C_TILE : C_BG, framed ? C_BORDER : 0, framed ? 6 : 0);
+    // Flat tiles: square corners (no anti-aliased corner masks) and a 1 px frame
+    t.obj = box(g.pageRoot, x, y, w, h, framed ? C_TILE : C_BG, framed ? C_BORDER : 0, 0);
     lv_obj_add_flag(t.obj, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(t.obj, LV_OBJ_FLAG_GESTURE_BUBBLE);
     lv_obj_add_event_cb(t.obj, onTileLongPress, LV_EVENT_LONG_PRESSED, (void*)(intptr_t)slot);
@@ -224,8 +329,7 @@ void makeTile(TileW& t, TileKind kind, int slot, int x, int y, int w, int h) {
         case TileKind::Bar: {
             t.name = label(t.obj, &dash_font_label_22, C_LABEL, name);
             lv_obj_set_pos(t.name, 4, 0);
-            t.value = label(t.obj, &dash_font_label_22, C_VALUE, "");
-            lv_obj_align(t.value, LV_ALIGN_TOP_RIGHT, -4, 0);
+            t.value = valueBox(t, t.obj, &dash_font_label_22, C_VALUE, 220, LV_ALIGN_TOP_RIGHT, -4, 0, false);
             t.unit = label(t.obj, &dash_font_label_16, C_UNIT, "");
             lv_obj_align(t.unit, LV_ALIGN_TOP_MID, 0, 4);
             const int segW = 17, gap = 2;
@@ -233,7 +337,8 @@ void makeTile(TileW& t, TileKind kind, int slot, int x, int y, int w, int h) {
             for (int i = 0; i < kSegs; ++i) {
                 // Segments grow taller toward the top of the range, like a shift-light ramp.
                 int sh = 22 + (12 * i) / (kSegs - 1);
-                t.seg[i] = box(t.obj, x0 + i * (segW + gap), h - sh - 2, segW, sh, C_SEG_OFF, 0, 2);
+                t.seg[i] = box(t.obj, x0 + i * (segW + gap), h - sh - 2, segW, sh, C_SEG_OFF, 0, 0);
+                t.segCol[i] = C_SEG_OFF;
                 lv_obj_clear_flag(t.seg[i], LV_OBJ_FLAG_CLICKABLE);
             }
             break;
@@ -241,32 +346,30 @@ void makeTile(TileW& t, TileKind kind, int slot, int x, int y, int w, int h) {
         case TileKind::Center: {
             t.name = label(t.obj, &dash_font_label_22, C_LABEL, name);
             lv_obj_align(t.name, LV_ALIGN_TOP_MID, 0, 10);
-            t.value = label(t.obj, &dash_font_big_160, C_VALUE, "");
-            lv_obj_align(t.value, LV_ALIGN_CENTER, 0, 6);
+            t.value = valueBox(t, t.obj, &dash_font_big_160, C_VALUE, w - 8, LV_ALIGN_CENTER, 0, 6, true);
             t.unit = label(t.obj, &dash_font_label_22, C_UNIT, tileUnit(c));
             lv_obj_align(t.unit, LV_ALIGN_BOTTOM_MID, 0, -10);
             break;
         }
         case TileKind::Side:
         case TileKind::Grid: {
-            t.accent = box(t.obj, 2, 2, 5, h - 4, C_STALE, 0, 2);
+            t.accent = box(t.obj, 2, 2, 5, h - 4, C_STALE, 0, 0);
             const lv_font_t* nf = kind == TileKind::Grid ? &dash_font_label_22 : &dash_font_label_16;
             t.name = label(t.obj, nf, C_LABEL, name);
             lv_obj_set_pos(t.name, 14, 6);
             t.unit = label(t.obj, &dash_font_label_16, C_UNIT, tileUnit(c));
             lv_obj_align(t.unit, LV_ALIGN_TOP_RIGHT, -10, 8);
-            t.value = label(t.obj, &dash_font_value_60, C_VALUE, "");
-            lv_obj_align(t.value, LV_ALIGN_BOTTOM_RIGHT, -10, kind == TileKind::Grid ? -12 : 2);
+            t.value = valueBox(t, t.obj, &dash_font_value_60, C_VALUE, w - 24, LV_ALIGN_BOTTOM_RIGHT, -10,
+                               kind == TileKind::Grid ? -12 : 2, false);
             break;
         }
         case TileKind::Bottom: {
-            t.accent = box(t.obj, 2, 2, 5, h - 4, C_STALE, 0, 2);
+            t.accent = box(t.obj, 2, 2, 5, h - 4, C_STALE, 0, 0);
             t.name = label(t.obj, &dash_font_label_16, C_LABEL, name);
             lv_obj_set_pos(t.name, 14, 5);
             t.unit = label(t.obj, &dash_font_label_16, C_UNIT, tileUnit(c));
             lv_obj_align(t.unit, LV_ALIGN_BOTTOM_LEFT, 14, -5);
-            t.value = label(t.obj, &dash_font_value_40, C_VALUE, "");
-            lv_obj_align(t.value, LV_ALIGN_RIGHT_MID, -10, 0);
+            t.value = valueBox(t, t.obj, &dash_font_value_40, C_VALUE, w - 24, LV_ALIGN_RIGHT_MID, -10, 0, false);
             break;
         }
     }
@@ -301,15 +404,15 @@ void applyTileStyle(TileW& t, TileState st, bool blink) {
             break;
     }
     if (t.kind == TileKind::Bar) {
-        lv_obj_set_style_text_color(t.value, col(st == TileState::Alarm ? C_ALARM : value), 0);
+        txtCol(t.value, st == TileState::Alarm ? C_ALARM : value);
         return;
     }
-    lv_obj_set_style_bg_color(t.obj, col(bg), 0);
-    lv_obj_set_style_border_color(t.obj, col(border), 0);
-    lv_obj_set_style_text_color(t.value, col(value), 0);
-    if (cfgTile(t.slot).paramId) lv_obj_set_style_text_color(t.name, col(name), 0);
-    if (t.unit) lv_obj_set_style_text_color(t.unit, col(st == TileState::Alarm ? C_VALUE : C_UNIT), 0);
-    if (t.accent) lv_obj_set_style_bg_color(t.accent, col(accent), 0);
+    bgCol(t.obj, bg);
+    bdCol(t.obj, border);
+    txtCol(t.value, value);
+    if (cfgTile(t.slot).paramId) txtCol(t.name, name);
+    if (t.unit) txtCol(t.unit, st == TileState::Alarm ? C_VALUE : C_UNIT);
+    if (t.accent) bgCol(t.accent, accent);
 }
 
 void updateBar(TileW& t, const TileCfg& c, TileState st, float v) {
@@ -333,7 +436,10 @@ void updateBar(TileW& t, const TileCfg& c, TileState st, float v) {
             else if ((c.limits & kWarnHi) && mid >= c.warnHi) c2 = C_WARN;
             else c2 = C_OK;
         }
-        lv_obj_set_style_bg_color(t.seg[i], col(c2), 0);
+        if (t.segCol[i] != c2) {
+            t.segCol[i] = c2;
+            bgCol(t.seg[i], c2);
+        }
     }
 }
 
@@ -351,19 +457,22 @@ void refreshTile(TileW& t, uint32_t now) {
         updateBar(t, c, st, v);
         char withUnit[40];
         std::snprintf(withUnit, sizeof(withUnit), "%s %s", buf, tileUnit(c));
-        if (std::strcmp(withUnit, t.lastText) != 0) {
+        if (std::strcmp(withUnit, t.lastText) != 0 && (now - t.lastTextMs >= kValuePeriodMs || (int)st != t.lastState)) {
+            t.lastTextMs = now;
             std::snprintf(t.lastText, sizeof(t.lastText), "%s", withUnit);
-            lv_label_set_text(t.value, withUnit);
+            valueText(t, withUnit);
         }
-    } else if (std::strcmp(buf, t.lastText) != 0) {
+    } else if (std::strcmp(buf, t.lastText) != 0 &&
+               (now - t.lastTextMs >= kValuePeriodMs || (int)st != t.lastState)) {
+        t.lastTextMs = now;
         std::snprintf(t.lastText, sizeof(t.lastText), "%s", buf);
         if (t.kind == TileKind::Center)
-            lv_obj_set_style_text_font(t.value, fitsBigFont(buf) ? &dash_font_big_160 : &dash_font_value_60, 0);
+            valueFont(t, fitsBigFont(buf) ? &dash_font_big_160 : &dash_font_value_60);
         else if (t.kind == TileKind::Side || t.kind == TileKind::Grid)
-            lv_obj_set_style_text_font(t.value, std::strlen(buf) > 6 ? &dash_font_value_40 : &dash_font_value_60, 0);
+            valueFont(t, std::strlen(buf) > 6 ? &dash_font_value_40 : &dash_font_value_60);
         else if (t.kind == TileKind::Bottom)
-            lv_obj_set_style_text_font(t.value, std::strlen(buf) > 8 ? &dash_font_label_22 : &dash_font_value_40, 0);
-        lv_label_set_text(t.value, buf);
+            valueFont(t, std::strlen(buf) > 8 ? &dash_font_label_22 : &dash_font_value_40);
+        valueText(t, buf);
     }
     bool blinkMatters = st == TileState::Alarm;
     if ((int)st != t.lastState || (blinkMatters && t.lastBlink != g.blink)) {
@@ -375,7 +484,7 @@ void refreshTile(TileW& t, uint32_t now) {
 
 // ---------------------------------------------------------------- status bar
 void buildStatus() {
-    g.status = box(g.scr, 0, 450, W, 30, 0x07080A, 0, 0);
+    g.status = box(g.scr, 0, 450, W, 30, C_PANEL, 0, 0);
     lv_obj_set_style_border_side(g.status, LV_BORDER_SIDE_TOP, 0);
     lv_obj_set_style_border_color(g.status, col(C_BORDER), 0);
     lv_obj_set_style_border_width(g.status, 1, 0);
@@ -423,7 +532,7 @@ void refreshStatus(uint32_t now) {
         opTxt = tmp;
         pill = opv == 1 ? C_OK : opv == 3 ? C_ALARM : opv == 0 ? C_STALE : C_WARN;  // Run / PchFail / Off / other
     }
-    lv_obj_set_style_bg_color(g.opmode, col(pill), 0);
+    bgCol(g.opmode, pill);
     if (std::strcmp(lv_label_get_text(g.opmodeTxt), opTxt) != 0) lv_label_set_text(g.opmodeTxt, opTxt);
 
     // Message: first alarm on this page, else ZombieVerter last error, else blank.
@@ -447,7 +556,7 @@ void refreshStatus(uint32_t now) {
         mc = C_WARN;
     }
     if (std::strcmp(lv_label_get_text(g.msg), buf) != 0) lv_label_set_text(g.msg, buf);
-    lv_obj_set_style_text_color(g.msg, col(mc), 0);
+    txtCol(g.msg, mc);
 
     UiDiag d = g.host->diag();
     uint32_t lc = C_UNIT;
@@ -462,9 +571,16 @@ void refreshStatus(uint32_t now) {
     } else {
         std::snprintf(buf, sizeof(buf), "CAN %s", d.bus);
     }
-    if (std::strcmp(lv_label_get_text(g.link), buf) != 0) lv_label_set_text(g.link, buf);
-    lv_obj_set_style_text_color(g.link, col(lc), 0);
-    lv_obj_align(g.link, LV_ALIGN_RIGHT_MID, -120, 0);
+    // Link text (round-trip time) changes every poll; show it at 2 Hz unless the state changes.
+    static uint32_t linkMs = 0;
+    static uint32_t linkCol = 0;
+    if (std::strcmp(lv_label_get_text(g.link), buf) != 0 && (now - linkMs >= 500 || lc != linkCol)) {
+        lv_label_set_text(g.link, buf);
+        lv_obj_align(g.link, LV_ALIGN_RIGHT_MID, -120, 0);
+        linkMs = now;
+        linkCol = lc;
+    }
+    txtCol(g.link, lc);
 
     std::snprintf(buf, sizeof(buf), "%s  %d/%d", g.cfg->pages[g.page].name, g.page + 1, kPages);
     if (std::strcmp(lv_label_get_text(g.pageLbl), buf) != 0) {
@@ -616,8 +732,8 @@ void edFillList() {
         std::snprintf(b, sizeof(b), "%s   %s", p.name, p.unit);
         lv_obj_t* btn = lv_list_add_btn(ed.list, nullptr, b);
         lv_obj_set_style_text_font(btn, &dash_font_label_22, 0);
-        lv_obj_set_style_bg_color(btn, col(0x13171C), 0);
-        lv_obj_set_style_bg_color(btn, col(0x1F5FAF), LV_STATE_CHECKED);
+        lv_obj_set_style_bg_color(btn, col(C_BUTTON), 0);
+        lv_obj_set_style_bg_color(btn, col(C_SELECT), LV_STATE_CHECKED);
         lv_obj_set_style_text_color(btn, col(C_VALUE), 0);
         lv_obj_set_style_pad_ver(btn, 10, 0);
         lv_obj_add_event_cb(btn, onPick, LV_EVENT_CLICKED, (void*)(intptr_t)p.id);
@@ -756,7 +872,7 @@ void uiOpenEditor(int page, int slot) {
     ed.t = g.cfg->pages[page].tiles[slot];
     bool isBar = g.cfg->pages[page].type == PageType::Drive && slot == 0;
 
-    g.overlay = ed.root = box(lv_layer_top(), 0, 0, W, H, 0x050607, 0, 0);
+    g.overlay = ed.root = box(lv_layer_top(), 0, 0, W, H, C_PANEL, 0, 0);
     lv_obj_add_flag(ed.root, LV_OBJ_FLAG_CLICKABLE);
 
     // Title
@@ -768,7 +884,7 @@ void uiOpenEditor(int page, int slot) {
     lv_obj_set_pos(ed.selLbl, 420, 12);
 
     // Left: value picker
-    lv_obj_t* left = box(ed.root, 8, 40, 396, 372, 0x0C0E11, C_BORDER, 6);
+    lv_obj_t* left = box(ed.root, 8, 40, 396, 372, C_PANEL, C_BORDER, 6);
     ed.nCats = 0;
     static char catOpts[1024];
     catOpts[0] = 0;
@@ -801,7 +917,7 @@ void uiOpenEditor(int page, int slot) {
     ed.list = lv_list_create(left);
     lv_obj_set_pos(ed.list, 6, 58);
     lv_obj_set_size(ed.list, 382, 306);
-    lv_obj_set_style_bg_color(ed.list, col(0x0C0E11), 0);
+    lv_obj_set_style_bg_color(ed.list, col(C_PANEL), 0);
     lv_obj_set_style_border_width(ed.list, 0, 0);
     lv_obj_set_style_pad_row(ed.list, 2, 0);
 
@@ -809,7 +925,7 @@ void uiOpenEditor(int page, int slot) {
     ed.right = lv_obj_create(ed.root);
     lv_obj_set_pos(ed.right, 412, 40);
     lv_obj_set_size(ed.right, 380, 372);
-    lv_obj_set_style_bg_color(ed.right, col(0x0C0E11), 0);
+    lv_obj_set_style_bg_color(ed.right, col(C_PANEL), 0);
     lv_obj_set_style_border_color(ed.right, col(C_BORDER), 0);
     lv_obj_set_flex_flow(ed.right, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(ed.right, 4, 0);
@@ -822,13 +938,13 @@ void uiOpenEditor(int page, int slot) {
 
     r = row(ed.right);
     label(r, &dash_font_label_22, C_LABEL, "Decimals");
-    lv_obj_t* b = button(r, "-", 0x2A2F36, onDec, 56, 44);
+    lv_obj_t* b = button(r, "-", C_BUTTON, onDec, 56, 44);
     lv_obj_remove_event_cb(b, onDec);
     lv_obj_add_event_cb(b, onDec, LV_EVENT_CLICKED, (void*)(intptr_t)-1);
     ed.decLbl = label(r, &dash_font_label_22, C_VALUE, "");
     lv_obj_set_width(ed.decLbl, 70);
     lv_obj_set_style_text_align(ed.decLbl, LV_TEXT_ALIGN_CENTER, 0);
-    b = button(r, "+", 0x2A2F36, onDec, 56, 44);
+    b = button(r, "+", C_BUTTON, onDec, 56, 44);
     lv_obj_remove_event_cb(b, onDec);
     lv_obj_add_event_cb(b, onDec, LV_EVENT_CLICKED, (void*)(intptr_t)1);
 
@@ -841,8 +957,8 @@ void uiOpenEditor(int page, int slot) {
     lv_obj_set_size(ed.rateBm, 270, 52);
     lv_obj_set_style_pad_all(ed.rateBm, 4, 0);
     lv_obj_set_style_text_font(ed.rateBm, &dash_font_label_22, LV_PART_ITEMS);
-    lv_obj_set_style_bg_color(ed.rateBm, col(0x2A2F36), LV_PART_ITEMS);
-    lv_obj_set_style_bg_color(ed.rateBm, col(0x1F5FAF), (lv_style_selector_t)LV_PART_ITEMS | LV_STATE_CHECKED);
+    lv_obj_set_style_bg_color(ed.rateBm, col(C_BUTTON), LV_PART_ITEMS);
+    lv_obj_set_style_bg_color(ed.rateBm, col(C_SELECT), (lv_style_selector_t)LV_PART_ITEMS | LV_STATE_CHECKED);
     lv_obj_set_style_text_color(ed.rateBm, col(C_VALUE), LV_PART_ITEMS);
 
     const char* limNames[4] = {"Warn below", "Warn above", "Alarm below", "Alarm above"};
@@ -868,11 +984,11 @@ void uiOpenEditor(int page, int slot) {
     (void)note;
 
     // Bottom buttons
-    lv_obj_t* bc = button(ed.root, "CANCEL", 0x2A2F36, onCancel, 150, 52);
+    lv_obj_t* bc = button(ed.root, "CANCEL", C_BUTTON, onCancel, 150, 52);
     lv_obj_set_pos(bc, 8, 420);
-    lv_obj_t* bclr = button(ed.root, "CLEAR TILE", 0x3A2A10, onClearTile, 170, 52);
+    lv_obj_t* bclr = button(ed.root, "CLEAR TILE", C_WARN_BTN, onClearTile, 170, 52);
     lv_obj_set_pos(bclr, 412, 420);
-    lv_obj_t* bs = button(ed.root, "SAVE", 0x1F7A3A, onSave, 190, 52);
+    lv_obj_t* bs = button(ed.root, "SAVE", C_GOOD_BG, onSave, 190, 52);
     lv_obj_set_pos(bs, 602, 420);
 
     ed.kb = lv_keyboard_create(ed.root);
@@ -952,7 +1068,7 @@ lv_obj_t* stSwitchRow(lv_obj_t* parent, const char* text, bool on) {
 
 void uiOpenSettings() {
     closeOverlay();
-    g.overlay = box(lv_layer_top(), 0, 0, W, H, 0x050607, 0, 0);
+    g.overlay = box(lv_layer_top(), 0, 0, W, H, C_PANEL, 0, 0);
     lv_obj_add_flag(g.overlay, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_t* tl = label(g.overlay, &dash_font_label_22, C_WARN, "SETTINGS");
     lv_obj_set_pos(tl, 12, 8);
@@ -960,7 +1076,7 @@ void uiOpenSettings() {
     lv_obj_t* body = lv_obj_create(g.overlay);
     lv_obj_set_pos(body, 8, 40);
     lv_obj_set_size(body, 784, 372);
-    lv_obj_set_style_bg_color(body, col(0x0C0E11), 0);
+    lv_obj_set_style_bg_color(body, col(C_PANEL), 0);
     lv_obj_set_style_border_color(body, col(C_BORDER), 0);
     lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(body, 6, 0);
@@ -979,9 +1095,9 @@ void uiOpenSettings() {
     stDiag(nullptr);
     st.timer = lv_timer_create(stDiag, 500, nullptr);
 
-    lv_obj_t* br = button(g.overlay, "RESET THIS PAGE", 0x5A1A14, stResetPage, 230, 52);
+    lv_obj_t* br = button(g.overlay, "RESET THIS PAGE", C_ALARM_BTN, stResetPage, 230, 52);
     lv_obj_set_pos(br, 8, 420);
-    lv_obj_t* bc = button(g.overlay, "DONE", 0x1F7A3A, stClose, 190, 52);
+    lv_obj_t* bc = button(g.overlay, "DONE", C_GOOD_BG, stClose, 190, 52);
     lv_obj_set_pos(bc, 602, 420);
 }
 

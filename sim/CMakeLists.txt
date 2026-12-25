@@ -12,6 +12,11 @@ file(GLOB_RECURSE LVGL_SRCS "${LVGL_DIR}/src/*.c")
 add_library(lvgl STATIC ${LVGL_SRCS})
 target_include_directories(lvgl PUBLIC ${LVGL_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
+# -DDASH_COLOR8=ON builds the 8 bpp (RGB332) variant used for QSPI panels
+option(DASH_COLOR8 "8 bpp RGB332 build" OFF)
+if(DASH_COLOR8)
+  target_compile_definitions(lvgl PUBLIC LV_COLOR_DEPTH=8)
+endif()
 
 file(GLOB CORE_SRCS "${FW}/dashcore/src/*.cpp")
 add_library(dashcore STATIC ${CORE_SRCS})

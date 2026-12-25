@@ -2,7 +2,7 @@
 //
 // Tasks
 //   can   (core 0, prio 6)  TWAI rx -> SDO replies / CAN-map decode -> SignalStore; SDO poll tx
-//   ui    (core 1, prio 4)  LVGL timer handler, touch, uiRefresh() every 50 ms
+//   ui    (core 1, prio 4)  LVGL timer handler, touch, uiRefresh() every 12 ms (80 Hz)
 // Shared state (SignalStore + SdoPoller) is guarded by s_data. Only the ui task touches LVGL.
 //
 // The dash is an indicator, not a protection device. It never writes ZombieVerter parameters:
@@ -195,6 +195,14 @@ struct Host : UiHost {
 } s_host;
 
 // ------------------------------------------------------------------ LVGL glue
+// Frame-rate telemetry: LVGL reports each refresh (render time, pixels); logged every 5 s.
+static uint32_t s_frames = 0, s_px = 0, s_renderMs = 0;
+static void monitorCb(lv_disp_drv_t*, uint32_t ms, uint32_t px) {
+    s_frames++;
+    s_px += px;
+    s_renderMs += ms;
+}
+
 static void flushCb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
     esp_lcd_panel_draw_bitmap(board::panel(), a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);
     lv_disp_flush_ready(drv);
@@ -228,6 +236,7 @@ static void uiTask(void*) {
     dd.hor_res = board::kWidth;
     dd.ver_res = board::kHeight;
     dd.flush_cb = flushCb;
+    dd.monitor_cb = monitorCb;
     dd.draw_buf = &db;
     lv_disp_drv_register(&dd);
     static lv_indev_drv_t id;
@@ -247,16 +256,27 @@ static void uiTask(void*) {
     lv_refr_now(nullptr);
     board::backlight(true);
 
-    uint32_t lastRefresh = 0;
+    // 80 Hz: data -> widgets every 12 ms, LVGL refresh period 12 ms (CONFIG_LV_DISP_DEF_REFR_PERIOD).
+    // Only changed regions are redrawn, so a typical frame is about 2% of the screen.
+    constexpr uint32_t kFrameMs = 12;
+    uint32_t lastRefresh = 0, lastLog = 0;
     for (;;) {
         esp_task_wdt_reset();
         uint32_t now = nowMs();
-        if (now - lastRefresh >= 50) {
+        if (now - lastRefresh >= kFrameMs) {
             lastRefresh = now;
             uiRefresh();
         }
         uint32_t wait = lv_timer_handler();
-        vTaskDelay(pdMS_TO_TICKS(wait < 5 ? 5 : (wait > 20 ? 20 : wait)));
+        if (now - lastLog >= 5000) {
+            uint32_t span = now - lastLog;
+            if (s_frames)
+                ESP_LOGI(TAG, "ui: %lu fps redrawn, %lu px/frame, %lu ms render/frame", (unsigned long)(s_frames * 1000 / span),
+                         (unsigned long)(s_px / s_frames), (unsigned long)(s_renderMs / s_frames));
+            s_frames = s_px = s_renderMs = 0;
+            lastLog = now;
+        }
+        vTaskDelay(pdMS_TO_TICKS(wait < 1 ? 1 : (wait > kFrameMs ? kFrameMs : wait)));
     }
 }
 
