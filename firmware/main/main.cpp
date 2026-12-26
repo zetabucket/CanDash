@@ -8,6 +8,10 @@
 // The dash is an indicator, not a protection device. It never writes ZombieVerter parameters:
 // every frame passes dash::sdoTxAllowed() (read requests only) before twai_transmit, and in
 // listen-only mode the TWAI controller is started in TWAI_MODE_LISTEN_ONLY, so it cannot even ACK.
+//
+// Demo (Settings > PLAY WLTP DEMO): the TWAI driver is stopped (no frames in or out), and each
+// poll request is answered in-process by dash::DemoZv driving the WLTC Class 3b cycle. The demo
+// is refused while a ZombieVerter is answering, is never saved, and is off after every power-up.
 
 #include <atomic>
 #include <cstring>
@@ -16,6 +20,7 @@
 #include "dash_poll.h"
 #include "dash_ui.h"
 #include "canmap_rx.h"
+#include "demo_zv.h"
 #include "driver/twai.h"
 #include "esp_log.h"
 #include "esp_task_wdt.h"
@@ -39,6 +44,10 @@ static uint32_t s_savedCrc = 0;
 static std::atomic<uint32_t> s_rxFrames{0}, s_txBlocked{0};
 static std::atomic<bool> s_wantListenOnly{false};
 static std::atomic<const char*> s_busState{"INIT"};
+static std::atomic<bool> s_wantDemo{false};
+static std::atomic<uint16_t> s_demoSecond{0};
+static std::atomic<const char*> s_demoPhase{""};
+static DemoZv s_demo;  // only touched by the can task
 
 static uint32_t nowMs() { return (uint32_t)(esp_timer_get_time() / 1000); }
 
@@ -96,8 +105,41 @@ static void canTask(void*) {
     bool listenOnly = s_wantListenOnly;
     bool running = twaiStart(listenOnly);
     uint32_t busOffSince = 0;
+    bool demo = false;
+    uint32_t demoStartMs = 0;
     for (;;) {
         esp_task_wdt_reset();
+        if (demo != s_wantDemo) {
+            demo = s_wantDemo;
+            if (demo) {
+                if (running) twaiStop();
+                running = false;
+                s_demo.reset();
+                demoStartMs = nowMs();
+                s_busState = "DEMO";
+                ESP_LOGI(TAG, "WLTP demo started, CAN driver stopped");
+            } else {
+                running = twaiStart(listenOnly);
+                ESP_LOGI(TAG, "WLTP demo stopped, CAN driver restarted");
+            }
+        }
+        if (demo) {
+            // No TWAI calls at all in here: the poller's requests go to the in-process model.
+            uint32_t now = nowMs();
+            float t = (now - demoStartMs) / 1000.0f;
+            s_demo.advanceTo(t);
+            s_demoSecond = (uint16_t)s_demo.cycleTime() % kWltcSeconds;
+            s_demoPhase = wltcPhase(s_demo.cycleTime());
+            if (s_demo.cycleTime() >= kWltcSeconds) demoStartMs = now;  // loop the cycle
+            CanFrame req, rep;
+            xSemaphoreTake(s_data, portMAX_DELAY);
+            if (s_poller.poll(now, req) && sdoTxAllowed(req, s_poller.config().nodeId) &&
+                s_demo.handle(req, rep, s_poller.config().nodeId))
+                s_poller.onFrame(rep, now, s_store);
+            xSemaphoreGive(s_data);
+            vTaskDelay(pdMS_TO_TICKS(2));
+            continue;
+        }
         if (listenOnly != s_wantListenOnly) {
             if (running) twaiStop();
             listenOnly = s_wantListenOnly;
@@ -190,7 +232,14 @@ struct Host : UiHost {
         d.rxFrames = s_rxFrames;
         d.txBlocked = s_txBlocked;
         d.bus = s_busState.load();
+        d.demo = s_wantDemo;
+        d.demoPhase = s_demoPhase.load();
+        d.demoSecond = s_demoSecond;
         return d;
+    }
+    bool setDemo(bool on) override {
+        s_wantDemo = on;
+        return true;
     }
 } s_host;
 
