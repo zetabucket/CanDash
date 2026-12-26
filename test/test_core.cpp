@@ -7,6 +7,7 @@
 #include "canmap_rx.h"
 #include "dash_config.h"
 #include "dash_poll.h"
+#include "fuse_model.h"
 #include "demo_zv.h"
 #include "params_table.h"
 #include "signal_store.h"
@@ -255,7 +256,7 @@ static void testPollListBounded() {
     SdoPoller p;
     for (int page = 0; page < kPages; ++page) {
         buildPollList(c, page, p);
-        CHECK(p.subscriptionCount() <= kSlots + 3);
+        CHECK(p.subscriptionCount() <= kSlots + 4);
     }
 }
 
@@ -313,6 +314,41 @@ static void testDemoWltp() {
     CHECK(zv.cycleTime() == 10 && zv.distKm < 0.1f);
 }
 
+// Fuse estimate: never predicts later than the 30EV minimum melting curve, adiabatic limit near
+// the datasheet melting I2t, rated current never "melts", and it cools back down.
+static void testFuseModel() {
+    struct Case { const FuseParams* p; float i2t; };
+    for (Case cs : {Case{&kFuse30EV300, 91910}, Case{&kFuse30EV200, 29091}}) {
+        FuseModel f(*cs.p);
+        float in = cs.p->ithA;
+        CHECK(std::fabs(f.adiabaticI2t() - cs.i2t) < 0.01f * cs.i2t);
+        const float minMelt[3][2] = {{2, 1.0f}, {3, 0.2f}, {5, 0.05f}};
+        for (auto& m : minMelt) {
+            float t = f.secondsToMelt(m[0] * in);
+            CHECK(t > 0 && t <= m[1] * 0.95f && t >= m[1] * 0.5f);
+        }
+        CHECK(f.secondsToMelt(in) < 0 && f.secondsToMelt(-0.75f * in) < 0);
+        CHECK(f.secondsToMelt(1.1f * in) > 100);  // 110 % takes minutes, not seconds
+        // Constant 3 x In, stepped at 10 ms: heat reaches 1 within 2 % of the closed-form time.
+        float tm = f.secondsToMelt(3 * in);
+        float t = 0;
+        while (f.heat() < 1 && t < 5) { f.update(-3 * in, 0.01f); t += 0.01f; }  // sign ignored (regen)
+        CHECK(std::fabs(t - tm) < 0.02f + 0.02f * tm);
+        for (int i = 0; i < 3000; ++i) f.update(0, 1.0f);  // 50 min at 0 A
+        CHECK(f.heat() < 0.01f);
+        // Steady In/2 settles at 0.25; step size doesn't matter (exact update).
+        FuseModel a(*cs.p), b(*cs.p);
+        for (int i = 0; i < 300000; ++i) a.update(in / 2, 0.01f);
+        for (int i = 0; i < 3000; ++i) b.update(in / 2, 1.0f);
+        CHECK(std::fabs(a.heat() - 0.25f) < 0.003f && std::fabs(a.heat() - b.heat()) < 1e-3f);
+        // A 3 ms pulse at 15 x In (much shorter than every tau) adds I2t / adiabatic I2t
+        FuseModel c(*cs.p);
+        c.update(15 * in, 0.003f);
+        CHECK(std::fabs(c.heat() - 15 * in * 15 * in * 0.003f / c.adiabaticI2t()) < 0.05f);
+    }
+    CHECK(std::strcmp(kMainFuse.name, "30EV300") == 0);
+}
+
 int main() {
     testRequestFormat();
     testTxGateRefusesEverythingElse();
@@ -326,6 +362,7 @@ int main() {
     testTileStateAndFormat();
     testPollListBounded();
     testDemoWltp();
+    testFuseModel();
     std::printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

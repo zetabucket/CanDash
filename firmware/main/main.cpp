@@ -48,6 +48,9 @@ static std::atomic<bool> s_wantDemo{false};
 static std::atomic<uint16_t> s_demoSecond{0};
 static std::atomic<const char*> s_demoPhase{""};
 static DemoZv s_demo;  // only touched by the can task
+// Last full second, for the status bar and Settings (written by the ui task, read in diag()).
+static std::atomic<int16_t> s_fps{-1};
+static std::atomic<uint32_t> s_pxPerFrame{0}, s_renderUsPerFrame{0};
 
 static uint32_t nowMs() { return (uint32_t)(esp_timer_get_time() / 1000); }
 
@@ -235,6 +238,9 @@ struct Host : UiHost {
         d.demo = s_wantDemo;
         d.demoPhase = s_demoPhase.load();
         d.demoSecond = s_demoSecond;
+        d.fps = s_fps;
+        d.renderMs = s_renderUsPerFrame / 1000.0f;
+        d.pxPerFrame = s_pxPerFrame;
         return d;
     }
     bool setDemo(bool on) override {
@@ -308,7 +314,7 @@ static void uiTask(void*) {
     // 80 Hz: data -> widgets every 12 ms, LVGL refresh period 12 ms (CONFIG_LV_DISP_DEF_REFR_PERIOD).
     // Only changed regions are redrawn, so a typical frame is about 2% of the screen.
     constexpr uint32_t kFrameMs = 12;
-    uint32_t lastRefresh = 0, lastLog = 0;
+    uint32_t lastRefresh = 0, lastLog = 0, logTick = 0;
     for (;;) {
         esp_task_wdt_reset();
         uint32_t now = nowMs();
@@ -317,11 +323,16 @@ static void uiTask(void*) {
             uiRefresh();
         }
         uint32_t wait = lv_timer_handler();
-        if (now - lastLog >= 5000) {
+        if (now - lastLog >= 1000) {
             uint32_t span = now - lastLog;
-            if (s_frames)
-                ESP_LOGI(TAG, "ui: %lu fps redrawn, %lu px/frame, %lu ms render/frame", (unsigned long)(s_frames * 1000 / span),
-                         (unsigned long)(s_px / s_frames), (unsigned long)(s_renderMs / s_frames));
+            s_fps = (int16_t)(s_frames * 1000 / span);
+            s_pxPerFrame = s_frames ? s_px / s_frames : 0;
+            s_renderUsPerFrame = s_frames ? s_renderMs * 1000 / s_frames : 0;
+            if (++logTick >= 5) {
+                logTick = 0;
+                ESP_LOGI(TAG, "ui: %d fps redrawn, %lu px/frame, %lu us render/frame", (int)s_fps.load(),
+                         (unsigned long)s_pxPerFrame.load(), (unsigned long)s_renderUsPerFrame.load());
+            }
             s_frames = s_px = s_renderMs = 0;
             lastLog = now;
         }

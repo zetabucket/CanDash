@@ -19,6 +19,7 @@
 // Touch: swipe left/right = page; long-press a tile = edit it; long-press status bar = settings.
 
 #include "dash_ui.h"
+#include "fuse_model.h"
 
 #include <cctype>
 #include <cmath>
@@ -79,7 +80,10 @@ void bdCol(lv_obj_t* o, uint32_t c) {
 
 constexpr int W = 800;
 constexpr int H = 480;
-constexpr int kSegs = 40;
+constexpr int kSegs = 39;
+// A bar whose range crosses zero puts zero 1/3 from the left: the left 13 segments cover
+// rangeMin..0 (regen) and the right 26 cover 0..rangeMax (drive), each side scaled on its own.
+constexpr int kZeroSegs = kSegs / 3;
 // Number text is decimated to 20 Hz: nobody reads digits faster, and it is most of the redraw.
 // Bars, colours and alarm states still follow every frame.
 constexpr uint32_t kValuePeriodMs = 50;
@@ -128,6 +132,17 @@ struct Ui {
     lv_obj_t* msg = nullptr;
     lv_obj_t* link = nullptr;
     lv_obj_t* pageLbl = nullptr;
+
+    // Main HV fuse heating estimate (Drive page strip). The model runs on every page.
+    FuseModel fuse;
+    uint32_t fuseMs = 0;
+    bool fuseLive = false;
+    lv_obj_t* fuseObj = nullptr;
+    lv_obj_t* fuseName = nullptr;
+    lv_obj_t* fuseTxt = nullptr;
+    lv_obj_t* fuseSeg[kSegs] = {};
+    uint32_t fuseSegCol[kSegs] = {};
+    char fuseLast[40] = "";
 
     lv_obj_t* overlay = nullptr;  // editor or settings
     bool blink = false;
@@ -336,7 +351,7 @@ void makeTile(TileW& t, TileKind kind, int slot, int x, int y, int w, int h) {
             int x0 = (w - (kSegs * segW + (kSegs - 1) * gap)) / 2;
             for (int i = 0; i < kSegs; ++i) {
                 // Segments grow taller toward the top of the range, like a shift-light ramp.
-                int sh = 22 + (12 * i) / (kSegs - 1);
+                int sh = 14 + (8 * i) / (kSegs - 1);
                 t.seg[i] = box(t.obj, x0 + i * (segW + gap), h - sh - 2, segW, sh, C_SEG_OFF, 0, 0);
                 t.segCol[i] = C_SEG_OFF;
                 lv_obj_clear_flag(t.seg[i], LV_OBJ_FLAG_CLICKABLE);
@@ -415,19 +430,49 @@ void applyTileStyle(TileW& t, TileState st, bool blink) {
     if (t.accent) bgCol(t.accent, accent);
 }
 
+// Value range covered by segment i. Ranges crossing zero use the 1/3 zero point (kZeroSegs).
+void segRange(const TileCfg& c, int i, float& a, float& b) {
+    float lo = c.rangeMin, hi = c.rangeMax;
+    if (hi <= lo) hi = lo + 1;
+    if (lo < 0 && hi > 0) {
+        if (i < kZeroSegs) {
+            float w = -lo / kZeroSegs;
+            a = lo + i * w;
+            b = a + w;
+        } else {
+            float w = hi / (kSegs - kZeroSegs);
+            a = (i - kZeroSegs) * w;
+            b = a + w;
+        }
+    } else {
+        float w = (hi - lo) / kSegs;
+        a = lo + i * w;
+        b = a + w;
+    }
+}
+
 void updateBar(TileW& t, const TileCfg& c, TileState st, float v) {
     float lo = c.rangeMin, hi = c.rangeMax;
     if (hi <= lo) hi = lo + 1;
     bool live = st == TileState::Normal || st == TileState::Warn || st == TileState::Alarm;
-    // Encode lit range as an int so we only restyle when it changes.
-    float span = (hi - lo) / kSegs;
     float zero = lo < 0 && hi > 0 ? 0 : lo;
-    int key = live ? (int)std::floor((v - lo) / span) : -1000;
+    // Encode the lit extent as an int so we only restyle when it changes.
+    int key = -1000;
+    if (live) {
+        key = 0;
+        for (int i = 0; i < kSegs; ++i) {
+            float a, b;
+            segRange(c, i, a, b);
+            if (v >= a) key = i + 1;
+        }
+    }
     if (key == t.lastSegs && t.lastBlink == g.blink) return;
     t.lastSegs = key;
     t.lastBlink = g.blink;
     for (int i = 0; i < kSegs; ++i) {
-        float a = lo + i * span, b = a + span, mid = (a + b) / 2;
+        float a, b;
+        segRange(c, i, a, b);
+        float mid = (a + b) / 2;
         bool lit = live && ((v >= zero && mid >= zero && a < v) || (v < zero && mid < zero && b > v));
         uint32_t c2 = C_SEG_OFF;
         if (lit) {
@@ -575,6 +620,10 @@ void refreshStatus(uint32_t now) {
     } else {
         std::snprintf(buf, sizeof(buf), "CAN %s", d.bus);
     }
+    if (g.cfg->settings.showFps && d.fps >= 0) {
+        size_t n = std::strlen(buf);
+        std::snprintf(buf + n, sizeof(buf) - n, "   %d FPS", (int)d.fps);
+    }
     // Link text (round-trip time) changes every poll; show it at 2 Hz unless the state changes.
     static uint32_t linkMs = 0;
     static uint32_t linkCol = 0;
@@ -594,13 +643,76 @@ void refreshStatus(uint32_t now) {
 }
 
 // ---------------------------------------------------------------- page build
+// ---------------------------------------------------------------- fuse heating strip
+// FUSE I2T: estimated heat in the main HV fuse as % of its predicted melt point (FuseModel), fed
+// by pack current. An indicator of how hard the fuse is being worked, not a protection.
+void buildFuseStrip(int x, int y, int w, int h) {
+    g.fuseObj = box(g.pageRoot, x, y, w, h, C_BG, 0, 0);
+    lv_obj_clear_flag(g.fuseObj, LV_OBJ_FLAG_CLICKABLE);
+    g.fuseName = label(g.fuseObj, &dash_font_label_16, C_LABEL, "FUSE I2T");
+    lv_obj_align(g.fuseName, LV_ALIGN_LEFT_MID, 4, 0);
+    g.fuseTxt = label(g.fuseObj, &dash_font_label_16, C_UNIT, "");
+    lv_obj_align(g.fuseTxt, LV_ALIGN_RIGHT_MID, -4, 0);
+    g.fuseLast[0] = 0;
+    const int segW = 12, gap = 2, x0 = 84;
+    for (int i = 0; i < kSegs; ++i) {
+        g.fuseSeg[i] = box(g.fuseObj, x0 + i * (segW + gap), 3, segW, h - 6, C_SEG_OFF, 0, 0);
+        g.fuseSegCol[i] = C_SEG_OFF;
+    }
+}
+
+void refreshFuse(uint32_t now) {
+    g.host->lockData();
+    const Signal* s = g.store->get(kIdIdc);
+    bool fresh = s && s->valid && !g.store->stale(kIdIdc, now, 500);
+    float amps = fresh ? s->value : 0;
+    g.host->unlockData();
+    float dt = g.fuseMs ? (now - g.fuseMs) / 1000.0f : 0;
+    g.fuseMs = now;
+    if (fresh) g.fuse.update(amps, dt > 1 ? 1 : dt);  // stale: freeze (unknown current)
+    g.fuseLive = fresh;
+    if (!g.fuseObj) return;
+
+    float heat = g.fuse.heat();
+    int lit = fresh ? (int)std::lround(heat * kSegs) : 0;
+    for (int i = 0; i < kSegs; ++i) {
+        float frac = (i + 0.5f) / kSegs;
+        uint32_t c2 = C_SEG_OFF;
+        if (i < lit) c2 = frac >= 0.8f ? (g.blink ? C_ALARM : C_ALARM_DIM) : frac >= 0.5f ? C_WARN : C_OK;
+        if (g.fuseSegCol[i] != c2) {
+            g.fuseSegCol[i] = c2;
+            bgCol(g.fuseSeg[i], c2);
+        }
+    }
+    char buf[40];
+    uint32_t tc = C_UNIT;
+    if (!fresh) {
+        std::snprintf(buf, sizeof(buf), "---");
+    } else {
+        float ttm = g.fuse.secondsToMelt(amps);
+        if (ttm >= 0 && ttm < 600)
+            std::snprintf(buf, sizeof(buf), "%d%%  MELT %.0f s", (int)std::lround(heat * 100), (double)(ttm < 1 ? 1 : ttm));
+        else
+            std::snprintf(buf, sizeof(buf), "%d%%", (int)std::lround(heat * 100));
+        tc = heat >= 0.8f ? C_ALARM : heat >= 0.5f ? C_WARN : C_VALUE;
+    }
+    if (std::strcmp(buf, g.fuseLast) != 0) {
+        std::snprintf(g.fuseLast, sizeof(g.fuseLast), "%s", buf);
+        lv_label_set_text(g.fuseTxt, buf);
+        lv_obj_align(g.fuseTxt, LV_ALIGN_RIGHT_MID, -4, 0);
+    }
+    txtCol(g.fuseTxt, tc);
+}
+
 void buildPage() {
     if (g.pageRoot) lv_obj_del(g.pageRoot);
+    g.fuseObj = nullptr;  // children of pageRoot
     g.pageRoot = box(g.scr, 0, 0, W, 450, C_BG, 0, 0);
     lv_obj_add_flag(g.pageRoot, LV_OBJ_FLAG_GESTURE_BUBBLE);
     const PageCfg& p = g.cfg->pages[g.page];
     if (p.type == PageType::Drive) {
-        makeTile(g.tiles[0], TileKind::Bar, 0, 6, 2, 788, 64);
+        makeTile(g.tiles[0], TileKind::Bar, 0, 6, 2, 788, 50);
+        buildFuseStrip(6, 54, 788, 16);
         makeTile(g.tiles[1], TileKind::Center, 1, 214, 72, 372, 302);
         for (int i = 0; i < 3; ++i) {
             makeTile(g.tiles[2 + i], TileKind::Side, 2 + i, 6, 72 + i * 102, 200, 98);
@@ -1012,6 +1124,7 @@ namespace {
 struct SettingsUi {
     lv_obj_t* listenSw = nullptr;
     lv_obj_t* lockSw = nullptr;
+    lv_obj_t* fpsSw = nullptr;
     lv_obj_t* rate = nullptr;
     lv_obj_t* rateLbl = nullptr;
     lv_obj_t* diag = nullptr;
@@ -1027,14 +1140,19 @@ void stRateLabel() {
 void stDiag(lv_timer_t*) {
     if (!st.diag) return;
     UiDiag d = g.host->diag();
-    char b[400];
+    char b[480];
+    char fps[64] = "not measured";
+    if (d.fps >= 0)
+        std::snprintf(fps, sizeof(fps), "%d redraws/s, %.1f ms render, %lu px each", (int)d.fps, (double)d.renderMs,
+                      (unsigned long)d.pxPerFrame);
     std::snprintf(b, sizeof(b),
+                  "Display: %s\n"
                   "ZombieVerter SDO node %u  (requests 0x%03X, replies 0x%03X)\n"
                   "Bus state: %s      Frames received: %lu\n"
                   "Requests %lu   Replies %lu   Timeouts %lu   Aborts %lu   Stray %lu\n"
                   "Last round trip %lu ms      TX refused by read-only gate: %lu\n"
                   "Parameter table: ZombieVerter firmware %s, %d entries",
-                  g.cfg->settings.nodeId, 0x600 + g.cfg->settings.nodeId, 0x580 + g.cfg->settings.nodeId, d.bus,
+                  fps, g.cfg->settings.nodeId, 0x600 + g.cfg->settings.nodeId, 0x580 + g.cfg->settings.nodeId, d.bus,
                   (unsigned long)d.rxFrames, (unsigned long)d.sdo.requests, (unsigned long)d.sdo.replies,
                   (unsigned long)d.sdo.timeouts, (unsigned long)d.sdo.aborts, (unsigned long)d.sdo.stray,
                   (unsigned long)d.sdo.lastRoundTripMs, (unsigned long)d.txBlocked, kZvFirmwareVersion, kParamCount);
@@ -1045,6 +1163,7 @@ void stClose(lv_event_t*) {
     Settings& s = g.cfg->settings;
     s.listenOnly = lv_obj_has_state(st.listenSw, LV_STATE_CHECKED) ? 1 : 0;
     s.editLockMoving = lv_obj_has_state(st.lockSw, LV_STATE_CHECKED) ? 1 : 0;
+    s.showFps = lv_obj_has_state(st.fpsSw, LV_STATE_CHECKED) ? 1 : 0;
     s.maxRequestsPerSec = (uint16_t)lv_slider_get_value(st.rate);
     if (st.timer) lv_timer_del(st.timer);
     st = SettingsUi{};
@@ -1107,6 +1226,7 @@ void uiOpenSettings() {
     const Settings& s = g.cfg->settings;
     st.listenSw = stSwitchRow(body, "Listen-only: never transmit (CAN-map frames only)", s.listenOnly);
     st.lockSw = stSwitchRow(body, "Lock layout editing while the car is moving", s.editLockMoving);
+    st.fpsSw = stSwitchRow(body, "Show display frame rate on the status bar", s.showFps);
     st.rateLbl = label(body, &dash_font_label_22, C_LABEL, "");
     st.rate = lv_slider_create(body);
     lv_obj_set_width(st.rate, 700);
@@ -1159,6 +1279,7 @@ void uiRefresh() {
     (void)p;
     for (int i = 0; i < kSlots; ++i)
         if (g.tiles[i].obj) refreshTile(g.tiles[i], now);
+    refreshFuse(now);
     refreshStatus(now);
 }
 

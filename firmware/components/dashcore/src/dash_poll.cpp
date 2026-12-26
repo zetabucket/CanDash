@@ -9,6 +9,7 @@ void buildPollList(const DashConfig& cfg, int page, SdoPoller& poller) {
         if (t.paramId) poller.subscribe(t.paramId, ratePeriodMs(t.rate));
     poller.subscribe(kIdOpmode, 250);
     poller.subscribe(kIdLasterr, 500);
+    poller.subscribe(kIdIdc, 100);
     if (cfg.settings.movingParamId) poller.subscribe(cfg.settings.movingParamId, 250);
 }
 

@@ -6,7 +6,8 @@ The UI only redraws what changed, and both the redraw area and the colours are d
 - Style writes are skipped when nothing changed, because every write invalidates the widget.
 - Number text is decimated to 20 Hz (`kValuePeriodMs`). Bars, colours and alarms follow every frame. The link time shows at 2 Hz.
 - Styling is flat: square corners, 1 px frames, 2 bpp fonts and a 12-colour palette that is exact in RGB332.
-- The firmware runs the UI loop and LVGL refresh at 12 ms and logs `ui: N fps redrawn, px/frame, ms render/frame` every 5 s.
+- The firmware runs the UI loop and LVGL refresh at 12 ms and logs `ui: N fps redrawn, px/frame, us render/frame` every 5 s.
+- On screen: Settings shows the last second's redraws, render time and pixels per redraw. Turn on **Show display frame rate on the status bar** to see `N FPS` next to the link state (saved with the layout). LVGL only redraws when something changed, so a still screen reads low; that is the redraw rate, not the panel scan rate (about 39 Hz on this board).
 
 Measure it with `./build/dash_sim bench` (drive page, live data, a UI update every 12.5 ms). In the table, "Before" is the code as first merged:
 

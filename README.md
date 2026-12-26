@@ -22,7 +22,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 | Path | What |
 |---|---|
 | `firmware/` | ESP-IDF 5.3 project, LVGL 8.4 UI |
-| `sim/`, `test/` | Desktop simulator and 370 unit checks |
+| `sim/`, `test/` | Desktop simulator and 391 unit checks |
 | `enclosure/` | Printed housing CAD ([README](enclosure/README.md)) |
 | `bin/` | Prebuilt image |
 
@@ -33,6 +33,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 - [Listen-only CAN-map setup](docs/listen-only.md)
 - [Frame rate](docs/frame-rate.md)
 - [WLTP demo](docs/demo.md)
+- [Fuse I²t strip](docs/fuse.md)
 
 Alarm limits are placeholders. Set them to your motor, inverter and cell limits before use.
 
