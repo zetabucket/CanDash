@@ -15,6 +15,9 @@ struct UiDiag {
     uint32_t rxFrames = 0;
     uint32_t txBlocked = 0;     // frames refused by the read-only TX gate (should stay 0)
     const char* bus = "?";      // "RUN", "BUS-OFF", "LISTEN", ...
+    bool demo = false;          // values come from the built-in WLTP demo, not the car
+    const char* demoPhase = ""; // WLTC phase name while the demo runs
+    uint16_t demoSecond = 0;    // seconds into the 1800 s cycle
 };
 
 class UiHost {
@@ -26,6 +29,8 @@ public:
     // Layout or settings changed: persist it and rebuild the poll list for `page`.
     virtual void configChanged(const DashConfig& cfg, int page) = 0;
     virtual UiDiag diag() = 0;
+    // Start or stop the built-in WLTP demo. Returns false if the platform has no demo.
+    virtual bool setDemo(bool on) { (void)on; return false; }
 };
 
 // Call once after lv_init() and display/touch registration.

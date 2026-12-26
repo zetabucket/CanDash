@@ -8,6 +8,7 @@
 
 #include "dash_poll.h"
 #include "dash_ui.h"
+#include "demo_zv.h"
 #include "fake_zv.h"
 #include "lvgl.h"
 #include "zv_sdo.h"
@@ -26,6 +27,11 @@ static SignalStore store;
 static SdoPoller poller;
 static FakeZv zv;
 static uint32_t rxFrames = 0, txBlocked = 0, saves = 0;
+// Built-in WLTP demo, as on the board: requests answered in-process, no virtual-bus traffic.
+static DemoZv demo;
+static bool demoOn = false;
+static uint32_t demoStartMs = 0;
+static float demoScale = 1;  // cycle seconds per real second (the board runs at 1)
 
 struct SimHost : UiHost {
     uint32_t nowMs() override { return ::nowMs; }
@@ -43,8 +49,17 @@ struct SimHost : UiHost {
         d.sdo = poller.stats();
         d.rxFrames = rxFrames;
         d.txBlocked = txBlocked;
-        d.bus = cfg.settings.listenOnly ? "LISTEN" : "RUN";
+        d.bus = demoOn ? "DEMO" : cfg.settings.listenOnly ? "LISTEN" : "RUN";
+        d.demo = demoOn;
+        d.demoPhase = wltcPhase(demo.cycleTime());
+        d.demoSecond = (uint16_t)demo.cycleTime() % kWltcSeconds;
         return d;
+    }
+    bool setDemo(bool on) override {
+        demoOn = on;
+        demoStartMs = ::nowMs;
+        demo.reset();
+        return true;
     }
 } host;
 
@@ -73,7 +88,14 @@ static void run(uint32_t ms) {
         lv_tick_inc(2);
         zv.t = nowMs / 1000.0f;
         CanFrame req, rep;
-        if (!cfg.settings.listenOnly && poller.poll(nowMs, req)) {
+        if (demoOn) {
+            float t = (nowMs - demoStartMs) / 1000.0f * demoScale;
+            if (t >= kWltcSeconds) { demoStartMs = nowMs; t = 0; }
+            demo.advanceTo(t);
+            if (poller.poll(nowMs, req) && sdoTxAllowed(req, cfg.settings.nodeId) &&
+                demo.handle(req, rep, cfg.settings.nodeId))
+                poller.onFrame(rep, nowMs + 1, store);
+        } else if (!cfg.settings.listenOnly && poller.poll(nowMs, req)) {
             if (!sdoTxAllowed(req, cfg.settings.nodeId)) {
                 txBlocked++;
             } else if (zv.handle(req, rep)) {
@@ -88,11 +110,7 @@ static void run(uint32_t ms) {
     }
 }
 
-static void shot(const std::string& dir, const char* name) {
-    lv_refr_now(nullptr);
-    std::string path = dir + "/" + name + ".ppm";
-    FILE* f = std::fopen(path.c_str(), "wb");
-    std::fprintf(f, "P6\n%d %d\n255\n", W, H);
+static void writeRgb(FILE* f) {
     for (int i = 0; i < W * H; ++i) {
 #if LV_COLOR_DEPTH == 8
         uint8_t c = fb[i].full;  // RGB332
@@ -106,6 +124,14 @@ static void shot(const std::string& dir, const char* name) {
 #endif
         std::fwrite(rgb, 1, 3, f);
     }
+}
+
+static void shot(const std::string& dir, const char* name) {
+    lv_refr_now(nullptr);
+    std::string path = dir + "/" + name + ".ppm";
+    FILE* f = std::fopen(path.c_str(), "wb");
+    std::fprintf(f, "P6\n%d %d\n255\n", W, H);
+    writeRgb(f);
     std::fclose(f);
     std::printf("wrote %s\n", path.c_str());
 }
@@ -133,6 +159,7 @@ static void swipe(int x0, int x1, int y) {
 #define CHECK(c) do { if (!(c)) { std::printf("SIM CHECK FAILED: %s (line %d)\n", #c, __LINE__); std::exit(1); } } while (0)
 
 static void bench();
+static void wltpVideo(const char* path, float scale);
 static bool benchMode = false;
 int main(int argc, char** argv) {
     std::string out = argc > 1 ? argv[1] : ".";
@@ -157,6 +184,7 @@ int main(int argc, char** argv) {
     configDefaults(cfg);
     uiInit(&cfg, &store, &host);
     if (benchMode) { bench(); return 0; }
+    if (out == "wltp") { wltpVideo(argc > 2 ? argv[2] : "wltp.rgb", argc > 3 ? std::atof(argv[3]) : 20); return 0; }
 
     // 1. No ZombieVerter yet: everything shows "---" and the link goes to NO RESPONSE.
     zv.online = false;
@@ -226,6 +254,32 @@ int main(int argc, char** argv) {
     shot(out, "11_settings");
     uiCloseOverlays();
 
+    // 12. WLTP demo. Interlock: refused while the ZombieVerter answers.
+    uiOpenSettings();
+    run(200);
+    press(400, 446, 150);
+    run(300);
+    CHECK(!demoOn);
+    uiCloseOverlays();
+    zv.online = false;
+    run(4000);
+    CHECK(poller.link() == LinkState::NoResponse);
+    uiOpenSettings();
+    run(200);
+    press(400, 446, 150);
+    CHECK(demoOn);
+    demoScale = 20;  // 20x so the sim reaches the Medium phase quickly
+    run(36000);
+    CHECK(poller.link() == LinkState::Ok && demo.cycleTime() > 700);
+    run(2300);  // let the start toast clear
+    shot(out, "12_wltp_demo");
+    uiOpenSettings();
+    run(200);
+    press(400, 446, 150);  // STOP DEMO
+    CHECK(!demoOn);
+    uiCloseOverlays();
+    zv.online = true;
+
     CHECK(txBlocked == 0);
     std::printf("SDO: %lu requests, %lu replies, %lu timeouts, %lu aborts; layout saves %lu\n",
                 (unsigned long)poller.stats().requests, (unsigned long)poller.stats().replies,
@@ -267,4 +321,27 @@ static void bench() {
                 pxPerFrame * 80 / 1e6, LV_COLOR_DEPTH);
     std::printf("BENCH CPU on this PC: %.0f us/frame (UI logic %.0f, LVGL draw %.0f)\n", renderUs / frames,
                 logicUs / frames, (renderUs - logicUs) / frames);
+}
+
+// WLTP video: the whole 1800 s cycle through the real UI, sped up `scale` times, as raw rgb24
+// frames (800x480) every 100 ms of dash time. Encode with, for example:
+//   ffmpeg -f rawvideo -pix_fmt rgb24 -s 800x480 -r 15 -i wltp.rgb -c:v libx264 -pix_fmt yuv420p wltp.mp4
+static void wltpVideo(const char* path, float scale) {
+    FILE* f = std::fopen(path, "wb");
+    if (!f) { std::printf("can't write %s\n", path); std::exit(1); }
+    zv.online = false;  // no car on the bus
+    run(1500);
+    demoScale = scale;
+    host.setDemo(true);
+    int frames = 0;
+    uint32_t endMs = nowMs + (uint32_t)(kWltcSeconds * 1000 / scale);
+    while (nowMs + 100 < endMs) {
+        run(100);
+        lv_refr_now(nullptr);
+        writeRgb(f);
+        frames++;
+    }
+    std::fclose(f);
+    std::printf("wrote %s: %d frames, %.1f km, %.0f Wh/km, SOC %.1f %%\n", path, frames, demo.distKm,
+                demo.kwhUsed * 1000 / (demo.distKm > 0 ? demo.distKm : 1), demo.soc);
 }

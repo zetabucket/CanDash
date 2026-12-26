@@ -7,6 +7,7 @@
 #include "canmap_rx.h"
 #include "dash_config.h"
 #include "dash_poll.h"
+#include "demo_zv.h"
 #include "params_table.h"
 #include "signal_store.h"
 #include "zv_sdo.h"
@@ -258,6 +259,60 @@ static void testPollListBounded() {
     }
 }
 
+// Demo source: the WLTC trace matches GTR 15, the model is plausible, and the in-process
+// "ZombieVerter" only ever answers read requests, through the same poller path as live data.
+static void testDemoWltp() {
+    double d[4] = {0, 0, 0, 0};
+    int edges[5] = {0, 590, 1023, 1478, 1801};
+    float vmax = 0;
+    for (int p = 0; p < 4; ++p)
+        for (int i = edges[p]; i < edges[p + 1]; ++i) {
+            d[p] += kWltc3b[i] * 0.1 / 3600;
+            if (kWltc3b[i] * 0.1f > vmax) vmax = kWltc3b[i] * 0.1f;
+        }
+    CHECK(std::fabs(d[0] - 3.095) < 0.002 && std::fabs(d[1] - 4.756) < 0.002);
+    CHECK(std::fabs(d[2] - 7.162) < 0.002 && std::fabs(d[3] - 8.254) < 0.002);
+    CHECK(std::fabs(vmax - 131.3f) < 0.01f);
+    CHECK(kWltc3b[0] == 0 && kWltc3b[kWltcSeconds] == 0);
+    CHECK(std::strcmp(wltcPhase(100), "LOW") == 0 && std::strcmp(wltcPhase(1600), "EXTRA HIGH") == 0);
+
+    DemoZv zv;
+    float pmax = 0, pmin = 0;
+    for (int t = 1; t <= kWltcSeconds; ++t) {
+        zv.advanceTo((float)t);
+        if (zv.powerKw > pmax) pmax = zv.powerKw;
+        if (zv.powerKw < pmin) pmin = zv.powerKw;
+    }
+    CHECK(std::fabs(zv.distKm - 23.27f) < 0.1f);
+    float whPerKm = zv.kwhUsed * 1000 / zv.distKm;
+    CHECK(whPerKm > 110 && whPerKm < 220);       // typical small EV on WLTP
+    CHECK(pmax > 40 && pmax < 120 && pmin < -10 && pmin >= -40.01f);
+    CHECK(zv.soc < 85 && zv.soc > 70);
+    CHECK(zv.tMotor > 35 && zv.tMotor < 110 && zv.tInv < 90);
+
+    // SDO path: a read gets a reply that the real poller decodes; nothing else gets a reply.
+    SdoPoller p;
+    SignalStore st;
+    p.subscribe(2017, 100);
+    CanFrame req, rep;
+    CHECK(p.poll(0, req));
+    CHECK(zv.handle(req, rep));
+    CHECK(rep.id == 0x583 && rep.data[0] == 0x43);
+    CHECK(p.onFrame(rep, 5, st));
+    CanFrame w = req;
+    w.data[0] = 0x23;  // download (write) request
+    CHECK(!zv.handle(w, rep));
+    w = req;
+    w.id = 0x604;
+    CHECK(!zv.handle(w, rep));
+    CanFrame unk = req;
+    unk.data[3] = 0xFF;
+    unk.data[1] = 0x7F;  // id 0x7FFF does not exist
+    CHECK(zv.handle(unk, rep) && rep.data[0] == 0x80);
+    zv.advanceTo(10);  // time going backwards restarts the cycle
+    CHECK(zv.cycleTime() == 10 && zv.distKm < 0.1f);
+}
+
 int main() {
     testRequestFormat();
     testTxGateRefusesEverythingElse();
@@ -270,6 +325,7 @@ int main() {
     testConfig();
     testTileStateAndFormat();
     testPollListBounded();
+    testDemoWltp();
     std::printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

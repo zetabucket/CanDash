@@ -560,7 +560,11 @@ void refreshStatus(uint32_t now) {
 
     UiDiag d = g.host->diag();
     uint32_t lc = C_UNIT;
-    if (g.cfg->settings.listenOnly) {
+    if (d.demo) {
+        // Never let demo data pass for live data: amber, always labelled, with the cycle clock.
+        std::snprintf(buf, sizeof(buf), "DEMO  WLTP %s  %u s", d.demoPhase, (unsigned)d.demoSecond);
+        lc = C_WARN;
+    } else if (g.cfg->settings.listenOnly) {
         std::snprintf(buf, sizeof(buf), "LISTEN-ONLY  %s", d.bus);
     } else if (d.link == LinkState::Ok) {
         std::snprintf(buf, sizeof(buf), "ZV LINK %lu ms", (unsigned long)d.sdo.lastRoundTripMs);
@@ -1050,6 +1054,25 @@ void stClose(lv_event_t*) {
 
 void stRateChanged(lv_event_t*) { stRateLabel(); }
 
+// Demo interlock: refuse to start while a real ZombieVerter is answering, so demo values can't
+// replace live ones in a running car. The demo is never saved: it is off after every power-up.
+void stDemo(lv_event_t* e) {
+    UiDiag d = g.host->diag();
+    if (d.demo) {
+        g.host->setDemo(false);
+        toast("Demo stopped", C_OK);
+    } else if (d.link == LinkState::Ok) {
+        toast("Demo refused: ZombieVerter is answering", C_ALARM);
+        return;
+    } else if (!g.host->setDemo(true)) {
+        toast("No demo on this build", C_WARN);
+        return;
+    } else {
+        toast("WLTP demo running (no CAN traffic)", C_WARN);
+    }
+    stClose(e);  // keeps any switch changes, closes Settings
+}
+
 void stResetPage(lv_event_t*) {
     pageDefaults(*g.cfg, g.page);
     notifyChanged();
@@ -1097,6 +1120,8 @@ void uiOpenSettings() {
 
     lv_obj_t* br = button(g.overlay, "RESET THIS PAGE", C_ALARM_BTN, stResetPage, 230, 52);
     lv_obj_set_pos(br, 8, 420);
+    lv_obj_t* bd = button(g.overlay, g.host->diag().demo ? "STOP DEMO" : "PLAY WLTP DEMO", C_BUTTON, stDemo, 230, 52);
+    lv_obj_set_pos(bd, 285, 420);
     lv_obj_t* bc = button(g.overlay, "DONE", C_GOOD_BG, stClose, 190, 52);
     lv_obj_set_pos(bc, 602, 420);
 }
