@@ -7,6 +7,7 @@
 #include "canmap_rx.h"
 #include "dash_config.h"
 #include "dash_poll.h"
+#include "fuse_model.h"
 #include "demo_zv.h"
 #include "params_table.h"
 #include "signal_store.h"
@@ -255,7 +256,7 @@ static void testPollListBounded() {
     SdoPoller p;
     for (int page = 0; page < kPages; ++page) {
         buildPollList(c, page, p);
-        CHECK(p.subscriptionCount() <= kSlots + 3);
+        CHECK(p.subscriptionCount() <= kSlots + 4);
     }
 }
 
@@ -313,6 +314,36 @@ static void testDemoWltp() {
     CHECK(zv.cycleTime() == 10 && zv.distKm < 0.1f);
 }
 
+// Fuse estimate: never predicts later than the 30EV200 minimum melting curve, adiabatic limit
+// near the datasheet melting I2t, rated current never "melts", and it cools back down.
+static void testFuseModel() {
+    FuseModel f;
+    CHECK(std::fabs(f.adiabaticI2t() - 29091) < 300);
+    const float minMelt[3][2] = {{400, 1.0f}, {600, 0.2f}, {1000, 0.05f}};
+    for (auto& m : minMelt) {
+        float t = f.secondsToMelt(m[0]);
+        CHECK(t > 0 && t <= m[1] * 0.95f && t >= m[1] * 0.5f);
+    }
+    CHECK(f.secondsToMelt(200) < 0 && f.secondsToMelt(-150) < 0);
+    CHECK(f.secondsToMelt(220) > 100);  // 110 % takes minutes, not seconds
+    // Constant 600 A, stepped at 10 ms: heat reaches 1 within 2 % of the closed-form time.
+    float tm = f.secondsToMelt(600);
+    float t = 0;
+    while (f.heat() < 1 && t < 5) { f.update(-600, 0.01f); t += 0.01f; }  // sign ignored (regen)
+    CHECK(std::fabs(t - tm) < 0.02f + 0.02f * tm);
+    for (int i = 0; i < 3000; ++i) f.update(0, 1.0f);  // 50 min at 0 A
+    CHECK(f.heat() < 0.01f);
+    // Steady 100 A settles at (100/200)^2 = 0.25; step size doesn't matter (exact update).
+    FuseModel a, b;
+    for (int i = 0; i < 300000; ++i) a.update(100, 0.01f);
+    for (int i = 0; i < 3000; ++i) b.update(100, 1.0f);
+    CHECK(std::fabs(a.heat() - 0.25f) < 0.003f && std::fabs(a.heat() - b.heat()) < 1e-3f);
+    // A 3 ms, 3 kA pulse (much shorter than every tau) adds I2t / adiabatic I2t
+    FuseModel c;
+    c.update(3000, 0.003f);
+    CHECK(std::fabs(c.heat() - 3000.f * 3000 * 0.003f / c.adiabaticI2t()) < 0.05f);
+}
+
 int main() {
     testRequestFormat();
     testTxGateRefusesEverythingElse();
@@ -326,6 +357,7 @@ int main() {
     testTileStateAndFormat();
     testPollListBounded();
     testDemoWltp();
+    testFuseModel();
     std::printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

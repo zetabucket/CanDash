@@ -48,9 +48,9 @@ void pageDefaults(DashConfig& c, int page) {
             p.type = PageType::Drive;
             setName(p, "DRIVE");
             t[0] = tile("power", 0, Rate::Fast);
-            t[0].rangeMin = -40;
-            t[0].rangeMax = 160;
-            hi(t[0], 120, 150);
+            t[0].rangeMin = -100;  // max regen, kW: left third of the bar
+            t[0].rangeMax = 300;   // max drive power, kW: right two thirds
+            hi(t[0], 240, 280);
             t[1] = tile("Veh_Speed", 0, Rate::Fast);
             t[2] = tile("SOC", 0, Rate::Slow);
             lo(t[2], 20, 10);

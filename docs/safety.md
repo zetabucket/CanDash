@@ -14,7 +14,7 @@ How it's kept harmless on the bus:
 2. **Listen-only mode** (Settings switch). The TWAI controller starts in `TWAI_MODE_LISTEN_ONLY`:
    it can't transmit or even ACK. Values then come only from CAN-map frames you set up on the
    ZombieVerter (below).
-3. **Bounded bus load.** Only the page on screen is polled (at most 12 tiles + 3 status values),
+3. **Bounded bus load.** Only the page on screen is polled (at most 12 tiles + 4 status values: opmode, lasterr, pack current for the fuse estimate, speed),
    one request outstanding at a time, rate-capped (default 100 requests/s, about 5 % of a
    500 kbit/s bus counting replies). If the ZombieVerter stops answering, requests back off to
    2 per second. Bus-off waits 1 s before recovery.
