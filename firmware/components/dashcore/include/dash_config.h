@@ -38,7 +38,7 @@ struct Settings {
     uint8_t nodeId;            // ZombieVerter SDO node (3)
     uint8_t listenOnly;        // 1 = never transmit; decode CAN-map frames only
     uint8_t editLockMoving;    // 1 = no layout edits while vehicle moving
-    uint8_t reserved;
+    uint8_t showFps;           // 1 = frame rate on the status bar (was a reserved byte, so old layouts read 0)
     uint16_t maxRequestsPerSec;
     uint16_t movingParamId;    // Veh_Speed
     float movingThreshold;     // kph

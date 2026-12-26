@@ -32,6 +32,12 @@ static DemoZv demo;
 static bool demoOn = false;
 static uint32_t demoStartMs = 0;
 static float demoScale = 1;  // cycle seconds per real second (the board runs at 1)
+// Redraw telemetry, as the firmware reports it (per second of simulated time)
+static uint32_t monFrames = 0, monPx = 0, monMs = 0, monStart = 0;
+static int16_t simFps = -1;
+static uint32_t simPxPerFrame = 0;
+static float simRenderMs = 0;
+static void monitor(lv_disp_drv_t*, uint32_t ms, uint32_t px) { monFrames++; monPx += px; monMs += ms; }
 
 struct SimHost : UiHost {
     uint32_t nowMs() override { return ::nowMs; }
@@ -53,6 +59,9 @@ struct SimHost : UiHost {
         d.demo = demoOn;
         d.demoPhase = wltcPhase(demo.cycleTime());
         d.demoSecond = (uint16_t)demo.cycleTime() % kWltcSeconds;
+        d.fps = simFps;
+        d.renderMs = simRenderMs;
+        d.pxPerFrame = simPxPerFrame;
         return d;
     }
     bool setDemo(bool on) override {
@@ -102,6 +111,13 @@ static void run(uint32_t ms) {
                 rxFrames++;
                 poller.onFrame(rep, nowMs + 1, store);
             }
+        }
+        if (nowMs - monStart >= 1000) {
+            simFps = (int16_t)monFrames;
+            simPxPerFrame = monFrames ? monPx / monFrames : 0;
+            simRenderMs = monFrames ? (float)monMs / monFrames : 0;
+            monFrames = monPx = monMs = 0;
+            monStart = nowMs;
         }
         if (nowMs % 20 == 0) {
             if (nowMs % 60 == 0) uiRefresh();
@@ -172,6 +188,7 @@ int main(int argc, char** argv) {
     dd.hor_res = W;
     dd.ver_res = H;
     dd.flush_cb = flush;
+    dd.monitor_cb = monitor;
     dd.draw_buf = &db;
     lv_disp_drv_register(&dd);
     static lv_indev_drv_t id;
@@ -271,8 +288,10 @@ int main(int argc, char** argv) {
     demoScale = 20;  // 20x so the sim reaches the Medium phase quickly
     run(36000);
     CHECK(poller.link() == LinkState::Ok && demo.cycleTime() > 700);
+    cfg.settings.showFps = 1;  // frame-rate readout on the status bar
     run(2300);  // let the start toast clear
     shot(out, "12_wltp_demo");
+    cfg.settings.showFps = 0;
     uiOpenSettings();
     run(200);
     press(400, 446, 150);  // STOP DEMO

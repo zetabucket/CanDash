@@ -156,6 +156,7 @@ void configDefaults(DashConfig& c) {
     c.settings.nodeId = 3;
     c.settings.listenOnly = 0;
     c.settings.editLockMoving = 1;
+    c.settings.showFps = 0;
     c.settings.maxRequestsPerSec = 100;
     const ParamInfo* v = findParamByName("Veh_Speed");
     c.settings.movingParamId = v ? v->id : 0;

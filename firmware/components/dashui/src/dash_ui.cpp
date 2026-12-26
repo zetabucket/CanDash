@@ -575,6 +575,10 @@ void refreshStatus(uint32_t now) {
     } else {
         std::snprintf(buf, sizeof(buf), "CAN %s", d.bus);
     }
+    if (g.cfg->settings.showFps && d.fps >= 0) {
+        size_t n = std::strlen(buf);
+        std::snprintf(buf + n, sizeof(buf) - n, "   %d FPS", (int)d.fps);
+    }
     // Link text (round-trip time) changes every poll; show it at 2 Hz unless the state changes.
     static uint32_t linkMs = 0;
     static uint32_t linkCol = 0;
@@ -1012,6 +1016,7 @@ namespace {
 struct SettingsUi {
     lv_obj_t* listenSw = nullptr;
     lv_obj_t* lockSw = nullptr;
+    lv_obj_t* fpsSw = nullptr;
     lv_obj_t* rate = nullptr;
     lv_obj_t* rateLbl = nullptr;
     lv_obj_t* diag = nullptr;
@@ -1027,14 +1032,19 @@ void stRateLabel() {
 void stDiag(lv_timer_t*) {
     if (!st.diag) return;
     UiDiag d = g.host->diag();
-    char b[400];
+    char b[480];
+    char fps[64] = "not measured";
+    if (d.fps >= 0)
+        std::snprintf(fps, sizeof(fps), "%d redraws/s, %.1f ms render, %lu px each", (int)d.fps, (double)d.renderMs,
+                      (unsigned long)d.pxPerFrame);
     std::snprintf(b, sizeof(b),
+                  "Display: %s\n"
                   "ZombieVerter SDO node %u  (requests 0x%03X, replies 0x%03X)\n"
                   "Bus state: %s      Frames received: %lu\n"
                   "Requests %lu   Replies %lu   Timeouts %lu   Aborts %lu   Stray %lu\n"
                   "Last round trip %lu ms      TX refused by read-only gate: %lu\n"
                   "Parameter table: ZombieVerter firmware %s, %d entries",
-                  g.cfg->settings.nodeId, 0x600 + g.cfg->settings.nodeId, 0x580 + g.cfg->settings.nodeId, d.bus,
+                  fps, g.cfg->settings.nodeId, 0x600 + g.cfg->settings.nodeId, 0x580 + g.cfg->settings.nodeId, d.bus,
                   (unsigned long)d.rxFrames, (unsigned long)d.sdo.requests, (unsigned long)d.sdo.replies,
                   (unsigned long)d.sdo.timeouts, (unsigned long)d.sdo.aborts, (unsigned long)d.sdo.stray,
                   (unsigned long)d.sdo.lastRoundTripMs, (unsigned long)d.txBlocked, kZvFirmwareVersion, kParamCount);
@@ -1045,6 +1055,7 @@ void stClose(lv_event_t*) {
     Settings& s = g.cfg->settings;
     s.listenOnly = lv_obj_has_state(st.listenSw, LV_STATE_CHECKED) ? 1 : 0;
     s.editLockMoving = lv_obj_has_state(st.lockSw, LV_STATE_CHECKED) ? 1 : 0;
+    s.showFps = lv_obj_has_state(st.fpsSw, LV_STATE_CHECKED) ? 1 : 0;
     s.maxRequestsPerSec = (uint16_t)lv_slider_get_value(st.rate);
     if (st.timer) lv_timer_del(st.timer);
     st = SettingsUi{};
@@ -1107,6 +1118,7 @@ void uiOpenSettings() {
     const Settings& s = g.cfg->settings;
     st.listenSw = stSwitchRow(body, "Listen-only: never transmit (CAN-map frames only)", s.listenOnly);
     st.lockSw = stSwitchRow(body, "Lock layout editing while the car is moving", s.editLockMoving);
+    st.fpsSw = stSwitchRow(body, "Show display frame rate on the status bar", s.showFps);
     st.rateLbl = label(body, &dash_font_label_22, C_LABEL, "");
     st.rate = lv_slider_create(body);
     lv_obj_set_width(st.rate, 700);

@@ -18,6 +18,11 @@ struct UiDiag {
     bool demo = false;          // values come from the built-in WLTP demo, not the car
     const char* demoPhase = ""; // WLTC phase name while the demo runs
     uint16_t demoSecond = 0;    // seconds into the 1800 s cycle
+    // Display telemetry over the last second: LVGL redraws (only when something changed),
+    // average render time and pixels per redraw. fps < 0 = not measured on this platform.
+    int16_t fps = -1;
+    float renderMs = 0;
+    uint32_t pxPerFrame = 0;
 };
 
 class UiHost {
