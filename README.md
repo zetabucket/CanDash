@@ -22,7 +22,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 | Path | What |
 |---|---|
 | `firmware/` | ESP-IDF 5.3 project, LVGL 8.4 UI |
-| `sim/`, `test/` | Desktop simulator and 380 unit checks |
+| `sim/`, `test/` | Desktop simulator and 391 unit checks |
 | `enclosure/` | Printed housing CAD ([README](enclosure/README.md)) |
 | `bin/` | Prebuilt image |
 
