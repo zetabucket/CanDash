@@ -11,22 +11,24 @@ The Drive page shows **FUSE I2T** under the power bar: the estimated heat in the
 | Flashing red | 80 % and over |
 | `---` | pack current (`idc`) stale. The estimate is frozen. |
 
-## Fuse: Littelfuse 30EV200
-From the 30EV datasheet: 200 A, 500 V DC, 30 kA breaking, typical melting I²t 32,000 A²s, 0.41 mΩ. Minimum melting time: 200 % In 1 s, 300 % 0.2 s, 500 % 0.05 s. At 100 % it carries current for at least 4 h. Continuous derating is 160 A at 25 °C.
+## Fuse: Littelfuse 30EV300 (30EV300.ZXBDM)
+From the 30EV datasheet: 300 A, 500 V DC, 30 kA breaking, typical melting I²t 101,000 A²s, 0.27 mΩ. Continuous derating is 240 A at 25 °C and 227 A at 65 °C. The series-wide minimum melting times are 1 s at 200 % In, 0.2 s at 300 % and 0.05 s at 500 %. At 100 % it carries current for at least 4 h.
 
 ## Model (`dashcore/fuse_model.cpp`)
-Three thermal nodes (element, element and filler, body and terminals) driven by (I / 200 A)². Melt is predicted when their sum reaches 1. The constants are fitted so that every predicted melt time falls inside the datasheet minimum curve, so the estimate errs early:
+Three thermal nodes (element, element and filler, body and terminals) driven by (I / 300 A)². Melt is predicted when their sum reaches 1. The constants are fitted so that every predicted melt time falls inside the datasheet minimum curve, so the estimate errs early:
 
 | Current | Model melts at | Datasheet minimum |
 |---|---|---|
-| 205 A | about 550 s | |
-| 220 A | about 160 s | |
-| 400 A | 0.84 s | 1 s |
-| 600 A | 0.18 s | 0.2 s |
-| 1000 A | 0.036 s | 0.05 s |
-| short pulse | 29,100 A²s | 32,000 A²s typical |
+| 310 A | about 470 s | |
+| 330 A | about 160 s | |
+| 600 A | 0.85 s | 1 s |
+| 900 A | 0.17 s | 0.2 s |
+| 1500 A | 0.046 s | 0.05 s |
+| short pulse | 91,900 A²s | 101,000 A²s typical |
 
-At or below 200 A it never reaches 100 %. Steady current settles at (I / 200 A)², so 100 A reads 25 % and 160 A reads 64 %. Pack current is always polled at 10 Hz for this, whatever page is showing.
+At or below 300 A it never reaches 100 %. Steady current settles at (I / 300 A)², so 150 A reads 25 % and 240 A reads 64 %. Pack current is always polled at 10 Hz for this, whatever page is showing.
+
+A 30EV200 preset (`kFuse30EV200`) is also in the code. To change fuses, point `kMainFuse` in `fuse_model.h` at another preset.
 
 ## Sizing note
-At 300 kW the pack current is about 600 to 800 A, depending on pack voltage. The model melts a 30EV200 in 0.2 s or less at that current, and the real fuse's minimum is 0.05 to 0.2 s. Check that this fuse is in the circuit you think it is, and that the inverter's current limit and the fuse rating agree.
+At 300 kW the pack current is about 600 to 800 A, depending on pack voltage. The real fuse can melt in 1 s at 600 A, and in roughly 0.3 s at 800 A, at its minimum. Full power is fine as short bursts, but holding it for more than about a second will eat into the fuse. The strip's MELT readout is there to show that. Check that the inverter's current limit and the fuse rating agree.

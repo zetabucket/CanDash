@@ -14,21 +14,31 @@
 
 namespace dash {
 
+// Littelfuse 30EV series (500 V DC, 30 kA). Datasheet time-current table, series-wide:
+// minimum melting time at 200 % In 1 s, 300 % 0.2 s, 500 % 0.05 s; at 100 % at least 4 h.
+// Constants are fitted so every predicted melt time is 5-30 % inside that MINIMUM curve (the
+// estimate errs early), with Ith = rated current (never melts at or below it) and an adiabatic
+// limit of 91 % of the typical melting I^2t. Nodes: fast (element), mid (element + filler),
+// slow (body and terminals).
 struct FuseParams {
-    // Littelfuse 30EV200 (200 A, 500 V DC). Datasheet: typical melting I^2t 32,000 A^2s; melting
-    // time at 200 % In 1..300 s, 300 % 0.2..30 s, 500 % 0.05..1 s; 100 % for at least 4 h.
-    // Ith = rated 200 A (never melts). a, tau fitted so every predicted melt time is 5-30 % inside
-    // the MINIMUM melting curve (400 A: 0.84 s, 600 A: 0.18 s, 1000 A: 0.036 s), so it errs early.
-    // 220 A melts in about 160 s, 205 A in about 550 s. Adiabatic limit 29,100 A^2s (91 % of typical).
-    const char* name = "30EV200";
-    float ithA = 200;
-    float a[3] = {0.07f, 0.63f, 0.30f};
-    float tauS[3] = {0.0623f, 2.512f, 300.0f};
+    const char* name;
+    float ithA;
+    float a[3];
+    float tauS[3];
 };
+
+// 30EV300: typical melting I^2t 101,000 A^2s. Model: 600 A 0.85 s, 900 A 0.17 s, 1500 A 0.046 s,
+// 330 A about 160 s, 310 A about 470 s. Adiabatic 91,900 A^2s.
+constexpr FuseParams kFuse30EV300 = {"30EV300", 300, {0.13f, 0.57f, 0.30f}, {0.1585f, 3.608f, 300.0f}};
+// 30EV200: typical melting I^2t 32,000 A^2s. Model: 400 A 0.84 s, 600 A 0.18 s, 1000 A 0.036 s,
+// 220 A about 160 s, 205 A about 550 s. Adiabatic 29,100 A^2s.
+constexpr FuseParams kFuse30EV200 = {"30EV200", 200, {0.07f, 0.63f, 0.30f}, {0.0623f, 2.512f, 300.0f}};
+// The car's main HV fuse
+inline constexpr const FuseParams& kMainFuse = kFuse30EV300;
 
 class FuseModel {
 public:
-    explicit FuseModel(const FuseParams& p = FuseParams()) : p_(p) {}
+    explicit FuseModel(const FuseParams& p = kMainFuse) : p_(p) {}
     void reset() { th_[0] = th_[1] = th_[2] = 0; }
     // Advance by dt seconds at current `amps` (sign ignored). Exact for constant current over dt.
     void update(float amps, float dtS);
