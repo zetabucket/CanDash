@@ -1,5 +1,6 @@
 #include "dash_poll.h"
 
+#include "faults.h"
 #include "limit_watch.h"
 
 namespace dash {
@@ -18,6 +19,12 @@ void buildPollList(const DashConfig& cfg, int page, SdoPoller& poller) {
         poller.subscribe(r.valueId, 500);
         poller.subscribe(r.limitId, 2000);
     }
+    // RX7 fault interface: active masks and ContStat at 4 Hz, the check-enabled masks every 2 s.
+    poller.subscribe(kIdFltRed, 250);
+    poller.subscribe(kIdFltAmber, 250);
+    poller.subscribe(kIdContStat, 250);
+    poller.subscribe(kIdFltRedEn, 2000);
+    poller.subscribe(kIdFltAmbEn, 2000);
     if (cfg.settings.movingParamId) poller.subscribe(cfg.settings.movingParamId, 250);
 }
 

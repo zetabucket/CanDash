@@ -1,6 +1,6 @@
 # ZombieVerter limit flash
 
-If any watched value goes past the limit the ZombieVerter itself is set to, the whole screen flashes red at 1 Hz. A banner over the status bar names the value and the limit, for example `LIMIT  idc 119.0 A > idcmax 100.0 A   +1 more`. The tile showing that value (if one is on the page) also switches to its alarm style.
+If any watched value goes past the limit the ZombieVerter itself is set to, the whole screen flashes red at 1 Hz. The status bar fault banner names the value and the limit, for example `LIMIT  idc 119.0 A > idcmax 100.0 A`, and shares the banner with ZombieVerter faults (see [faults.md](faults.md)). The tile showing that value (if one is on the page) also switches to its alarm style.
 
 ![Limit flash demo](limit_flash_demo.gif)
 
@@ -31,4 +31,4 @@ If any watched value goes past the limit the ZombieVerter itself is set to, the 
 > Indicator only. The ZombieVerter enforces these limits itself, by derating and cutting back. The flash just makes a breach hard to miss. It doesn't replace the BMS or the ZombieVerter's own protection, and nothing may depend on it.
 
 ## Demo
-The WLTP demo answers these settings with deliberately tight limits (idcmax 100 A, tmphsmax 70 °C), so hard pulls in the Extra High phase, and the inverter heatsink near the end of the cycle, trip it. To render the video: `./sim/build/dash_sim limits limits.rgb`, then `ffmpeg -f rawvideo -pix_fmt rgb24 -s 800x480 -r 10 -i limits.rgb -c:v libx264 -pix_fmt yuv420p limits.mp4`.
+The WLTP demo answers these settings with deliberately tight limits (idcmax 100 A, tmphsmax 70 °C), so hard pulls in the Extra High phase, and the inverter heatsink near the end of the cycle, trip it. It also raises the matching RX7 faults: amber POWER REDUCED from 60 °C, and red INVERTER OVERHEATING past 70 °C. To render the video: `./sim/build/dash_sim limits limits.rgb`, then `ffmpeg -f rawvideo -pix_fmt rgb24 -s 800x480 -r 10 -i limits.rgb -c:v libx264 -pix_fmt yuv420p limits.mp4`.

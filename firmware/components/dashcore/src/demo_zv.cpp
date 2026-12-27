@@ -96,6 +96,14 @@ float DemoZv::value(uint16_t id, bool* known) const {
         case 92: return 3.20f;                       // BMS_VminLimit
         case 95: return 50;                          // BMS_TmaxLimit
         case 94: return 0;                           // BMS_TminLimit
+        // RX7 fault interface v3, consistent with the limits above: INVHOT (red bit 10) past
+        // tmphsmax, HOTDERATE (amber bit 3) in the last 10 C before it or with the motor hot,
+        // SOCLOW (amber bit 2) under 15 %. All checks switched on, contactors Ok.
+        case 2306: return 3;                                                   // ContStat Ok
+        case 2400: return tInv > 70 ? (float)(1u << 10) : 0;                   // FltRed
+        case 2401: return (float)(((tInv > 60 || tMotor > 80) ? 1u << 3 : 0) | (soc < 15 ? 1u << 2 : 0));
+        case 2402: return 0x3FFF;                                              // FltRedEn
+        case 2403: return 0x3FF;                                               // FltAmbEn
         case 2002: return 1;                         // opmode Run
         case 2004: return 0;                         // lasterr none
         case 2006: return udcV;                      // udc

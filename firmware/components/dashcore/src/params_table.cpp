@@ -296,11 +296,57 @@ static const EnumItem k_errorListString[] = {
     {13, "HVILERR"},
 };
 
+// RX7 fork fault interface v3 (not in stock 2.41A): added by tools/gen_params.py RX7_EXTRA.
+static const EnumItem k_RX7CONTSTAT[] = {
+    {0, "Off"},
+    {1, "Closed"},
+    {2, "Bleeding"},
+    {3, "Ok"},
+    {4, "NoSense"},
+    {5, "Welded"},
+    {6, "BusLost"},
+};
+static const EnumItem k_RX7FLTRED[] = {
+    {0, "none"},
+    {1, "CONTWELD"},
+    {2, "BUSLOST"},
+    {4, "PRECHARGE"},
+    {8, "OVERVOLT"},
+    {16, "HVIL"},
+    {32, "BMSLOST"},
+    {64, "CELLHIGH"},
+    {128, "CELLLOW"},
+    {256, "BATTHOT"},
+    {512, "MOTORHOT"},
+    {1024, "INVHOT"},
+    {2048, "LVFAIL"},
+    {4096, "ISOFAULT"},
+    {8192, "SOCCRIT"},
+};
+static const EnumItem k_RX7FLTAMB[] = {
+    {0, "none"},
+    {1, "BATTCOLD"},
+    {2, "IMBALANCE"},
+    {4, "SOCLOW"},
+    {8, "HOTDERATE"},
+    {16, "LVLOW"},
+    {32, "SHUNTLOST"},
+    {64, "CONTNOSENSE"},
+    {128, "KEYPADLOST"},
+    {256, "INVCANLOST"},
+    {512, "ISOLOW"},
+};
+
 const ParamInfo kParams[] = {
     {2089, "AC_Amps", "A", "Values", ParamKind::Value, nullptr, 0, false},
     {2079, "AC_Volts", "V", "Values", ParamKind::Value, nullptr, 0, false},
     {2014, "AMPh", "Ah", "Values", ParamKind::Value, nullptr, 0, false},
     {2088, "BMS_ChargeLim", "A", "Values", ParamKind::Value, nullptr, 0, false},
+    {2306, "ContStat", "", "Values", ParamKind::Value, k_RX7CONTSTAT, 7, false},
+    {2400, "FltRed", "", "Values", ParamKind::Value, k_RX7FLTRED, 15, true},
+    {2401, "FltAmber", "", "Values", ParamKind::Value, k_RX7FLTAMB, 11, true},
+    {2402, "FltRedEn", "", "Values", ParamKind::Value, k_RX7FLTRED, 15, true},
+    {2403, "FltAmbEn", "", "Values", ParamKind::Value, k_RX7FLTAMB, 11, true},
     {2104, "BMS_Isolation", "Ohm", "Values", ParamKind::Value, nullptr, 0, false},
     {2099, "BMS_IsoMeas", "mV", "Values", ParamKind::Value, nullptr, 0, false},
     {2101, "BMS_MaxCharge", "W", "Values", ParamKind::Value, nullptr, 0, false},

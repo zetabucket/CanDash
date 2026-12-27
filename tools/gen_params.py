@@ -52,6 +52,15 @@ def c_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+RX7_EXTRA = [(2306, "ContStat", "RX7CONTSTAT"), (2400, "FltRed", "RX7FLTRED"), (2401, "FltAmber", "RX7FLTAMB"),
+             (2402, "FltRedEn", "RX7FLTRED"), (2403, "FltAmbEn", "RX7FLTAMB")]
+RX7_ENUMS = {
+    "RX7CONTSTAT": "0=Off, 1=Closed, 2=Bleeding, 3=Ok, 4=NoSense, 5=Welded, 6=BusLost",
+    "RX7FLTRED": "0=none, 1=CONTWELD, 2=BUSLOST, 4=PRECHARGE, 8=OVERVOLT, 16=HVIL, 32=BMSLOST, 64=CELLHIGH, 128=CELLLOW, 256=BATTHOT, 512=MOTORHOT, 1024=INVHOT, 2048=LVFAIL, 4096=ISOFAULT, 8192=SOCCRIT",
+    "RX7FLTAMB": "0=none, 1=BATTCOLD, 2=IMBALANCE, 4=SOCLOW, 8=HOTDERATE, 16=LVLOW, 32=SHUNTLOST, 64=CONTNOSENSE, 128=KEYPADLOST, 256=INVCANLOST, 512=ISOLOW",
+}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("param_prj")
@@ -82,6 +91,13 @@ def main():
 
     if not rows:
         sys.exit("no PARAM_ENTRY / VALUE_ENTRY found")
+    # RX7 fork fault interface v3 (ContStat, FltRed, FltAmber and their En masks). Added when the
+    # source param_prj.h doesn't define them yet, so the dash can decode them on either firmware.
+    have = {r["id"] for r in rows}
+    for pid, name, en in RX7_EXTRA:
+        if pid not in have:
+            rows.append(dict(kind="VALUE", cat="Values", name=name, unit=en, min=0.0, max=0.0, id=pid))
+    defines.update({k: v for k, v in RX7_ENUMS.items() if k not in defines})
     ids = [r["id"] for r in rows]
     dup = {i for i in ids if ids.count(i) > 1}
     if dup:
