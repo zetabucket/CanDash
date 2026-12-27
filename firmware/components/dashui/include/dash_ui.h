@@ -36,6 +36,8 @@ public:
     virtual UiDiag diag() = 0;
     // Start or stop the built-in WLTP demo. Returns false if the platform has no demo.
     virtual bool setDemo(bool on) { (void)on; return false; }
+    // Apply display brightness, percent (kMinBrightness..100). The UI redraws the whole screen after.
+    virtual void setBrightness(int percent) { (void)percent; }
 };
 
 // Call once after lv_init() and display/touch registration.

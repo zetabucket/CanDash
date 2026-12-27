@@ -82,6 +82,20 @@ float DemoZv::value(uint16_t id, bool* known) const {
     float ocvCell = udcV / v_.cellsSeries;
     float rpm = speedKph / 3.6f / (2 * 3.14159265f * v_.wheelRadiusM) * 60 * v_.gearRatio;
     switch (id) {
+        // Limit settings, read back by the dash's limit watch. Set tight on purpose so the demo
+        // shows a breach: hard pulls in the Extra High phase pass idcmax, and the inverter
+        // heatsink passes tmphsmax near the end of the cycle.
+        case 20: return v_.cellsSeries * 4.20f;      // udclim
+        case 19: return v_.cellsSeries * 3.20f;      // udcmin
+        case 21: return 100;                         // idcmax
+        case 22: return -80;                         // idcmin (regen)
+        case 15: return 9000;                        // revlim
+        case 23: return 70;                          // tmphsmax
+        case 24: return 90;                          // tmpmmax
+        case 93: return 4.20f;                       // BMS_VmaxLimit
+        case 92: return 3.20f;                       // BMS_VminLimit
+        case 95: return 50;                          // BMS_TmaxLimit
+        case 94: return 0;                           // BMS_TminLimit
         case 2002: return 1;                         // opmode Run
         case 2004: return 0;                         // lasterr none
         case 2006: return udcV;                      // udc

@@ -20,6 +20,7 @@
 
 #include "dash_ui.h"
 #include "fuse_model.h"
+#include "limit_watch.h"
 
 #include <cctype>
 #include <cmath>
@@ -143,6 +144,15 @@ struct Ui {
     lv_obj_t* fuseSeg[kSegs] = {};
     uint32_t fuseSegCol[kSegs] = {};
     char fuseLast[40] = "";
+
+    // ZombieVerter limit watch: full-screen red flash at 1 Hz plus a banner naming the breach.
+    LimitWatch limits;
+    lv_obj_t* limFlash = nullptr;
+    lv_obj_t* limBanner = nullptr;
+    lv_obj_t* limTxt = nullptr;
+    bool limFlashOn = false;
+    uint32_t limTxtMs = 0;
+    char limLast[96] = "";
 
     lv_obj_t* overlay = nullptr;  // editor or settings
     bool blink = false;
@@ -493,6 +503,10 @@ void refreshTile(TileW& t, uint32_t now) {
     char buf[24];
     g.host->lockData();
     TileState st = evalTile(c, *g.store, now);
+    // A value past its ZombieVerter limit also shows as an alarm on its own tile, so the readout
+    // behind the red flash is easy to spot.
+    for (int i = 0; i < g.limits.count() && c.paramId; ++i)
+        if (g.limits.breach(i).rule->valueId == c.paramId) st = TileState::Alarm;
     formatValue(c, *g.store, now, buf, sizeof(buf));
     const Signal* s = c.paramId ? g.store->get(c.paramId) : nullptr;
     float v = s ? s->value : 0;
@@ -658,6 +672,67 @@ void buildFuseStrip(int x, int y, int w, int h) {
     for (int i = 0; i < kSegs; ++i) {
         g.fuseSeg[i] = box(g.fuseObj, x0 + i * (segW + gap), 3, segW, h - 6, C_SEG_OFF, 0, 0);
         g.fuseSegCol[i] = C_SEG_OFF;
+    }
+}
+
+// ----------------------------------------------------------------- ZombieVerter limit flash
+// Lives on the system layer, above pages, Settings and the editor, and never takes touches, so
+// the screen stays usable while it flashes. Not latched: it stops once every value is back
+// inside its limit (with a little hysteresis, see limit_watch.cpp).
+void buildLimitFlash() {
+    lv_obj_t* sys = lv_layer_sys();
+    g.limFlash = box(sys, 0, 0, W, H, C_ALARM, 0, 0);
+    lv_obj_set_style_bg_opa(g.limFlash, LV_OPA_50, 0);  // readouts stay readable through it
+    lv_obj_clear_flag(g.limFlash, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
+    g.limBanner = box(sys, 132, 452, 500, 26, C_ALARM, 0, 4);
+    lv_obj_clear_flag(g.limBanner, LV_OBJ_FLAG_CLICKABLE);
+    g.limTxt = label(g.limBanner, &dash_font_label_16, C_VALUE, "");
+    lv_obj_set_width(g.limTxt, 488);
+    lv_label_set_long_mode(g.limTxt, LV_LABEL_LONG_CLIP);
+    lv_obj_align(g.limTxt, LV_ALIGN_LEFT_MID, 6, 0);
+    lv_obj_add_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
+}
+
+void fmtLimitValue(char* b, size_t n, const ParamInfo* pi, float v) {
+    float a = std::fabs(v);
+    int dec = a < 10 ? 2 : a < 1000 ? 1 : 0;
+    std::snprintf(b, n, "%.*f%s%s", dec, (double)v, pi && pi->unit[0] ? " " : "", pi ? pi->unit : "");
+}
+
+void refreshLimits(uint32_t now) {
+    g.host->lockData();
+    int n = g.limits.update(*g.store, now);
+    g.host->unlockData();
+    bool on = n > 0 && (now % 1000) < 500;  // 1 Hz, 50 % duty
+    if (on != g.limFlashOn) {
+        g.limFlashOn = on;
+        if (on) lv_obj_clear_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (n == 0) {
+        if (g.limLast[0]) {
+            g.limLast[0] = 0;
+            lv_obj_add_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
+        }
+        return;
+    }
+    if (g.limLast[0] && (uint32_t)(now - g.limTxtMs) < 250) return;  // text at 4 Hz is plenty
+    g.limTxtMs = now;
+    const LimitBreach& b = g.limits.breach(0);
+    const ParamInfo* vi = findParam(b.rule->valueId);
+    const ParamInfo* li = findParam(b.rule->limitId);
+    char v[24], l[24], t[96];
+    fmtLimitValue(v, sizeof(v), vi, b.value);
+    fmtLimitValue(l, sizeof(l), vi, b.limit);
+    int k = std::snprintf(t, sizeof(t), "LIMIT  %s %s %s %s", vi ? vi->name : "?", v, b.rule->above ? ">" : "<",
+                          li ? li->name : "?");
+    if (k > 0 && k < (int)sizeof(t)) k += std::snprintf(t + k, sizeof(t) - k, " %s", l);
+    if (n > 1 && k > 0 && k < (int)sizeof(t)) std::snprintf(t + k, sizeof(t) - k, "   +%d more", n - 1);
+    if (std::strcmp(t, g.limLast) != 0) {
+        std::snprintf(g.limLast, sizeof(g.limLast), "%s", t);
+        lv_label_set_text(g.limTxt, t);
+        lv_obj_clear_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -1127,6 +1202,8 @@ struct SettingsUi {
     lv_obj_t* fpsSw = nullptr;
     lv_obj_t* rate = nullptr;
     lv_obj_t* rateLbl = nullptr;
+    lv_obj_t* bright = nullptr;
+    lv_obj_t* brightLbl = nullptr;
     lv_obj_t* diag = nullptr;
     lv_timer_t* timer = nullptr;
 } st;
@@ -1135,6 +1212,23 @@ void stRateLabel() {
     char b[48];
     std::snprintf(b, sizeof(b), "Max SDO requests: %d /s", (int)lv_slider_get_value(st.rate));
     lv_label_set_text(st.rateLbl, b);
+}
+
+// Brightness: previewed live while dragging, saved by DONE, reverted if Settings closes any other way.
+void applyBrightness(int pct) {
+    g.host->setBrightness(pct);
+    lv_obj_invalidate(lv_scr_act());  // every pixel changes, so redraw the whole frame once
+}
+
+void stBrightLabel() {
+    char b[24];
+    std::snprintf(b, sizeof(b), "BRIGHTNESS %d%%", (int)lv_slider_get_value(st.bright));
+    lv_label_set_text(st.brightLbl, b);
+}
+
+void stBrightChanged(lv_event_t*) {
+    stBrightLabel();
+    applyBrightness((int)lv_slider_get_value(st.bright));
 }
 
 void stDiag(lv_timer_t*) {
@@ -1165,6 +1259,7 @@ void stClose(lv_event_t*) {
     s.editLockMoving = lv_obj_has_state(st.lockSw, LV_STATE_CHECKED) ? 1 : 0;
     s.showFps = lv_obj_has_state(st.fpsSw, LV_STATE_CHECKED) ? 1 : 0;
     s.maxRequestsPerSec = (uint16_t)lv_slider_get_value(st.rate);
+    s.brightness = (uint8_t)lv_slider_get_value(st.bright);
     if (st.timer) lv_timer_del(st.timer);
     st = SettingsUi{};
     closeOverlay();
@@ -1214,6 +1309,16 @@ void uiOpenSettings() {
     lv_obj_add_flag(g.overlay, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_t* tl = label(g.overlay, &dash_font_label_22, C_WARN, "SETTINGS");
     lv_obj_set_pos(tl, 12, 8);
+    st.brightLbl = label(g.overlay, &dash_font_label_22, C_LABEL, "");
+    lv_obj_set_pos(st.brightLbl, 300, 8);
+    st.bright = lv_slider_create(g.overlay);
+    lv_obj_set_pos(st.bright, 490, 16);
+    lv_obj_set_width(st.bright, 280);
+    lv_slider_set_range(st.bright, kMinBrightness, 100);
+    lv_slider_set_value(st.bright, g.cfg->settings.brightness, LV_ANIM_OFF);
+    lv_obj_add_event_cb(st.bright, stBrightChanged, LV_EVENT_VALUE_CHANGED, nullptr);
+    lv_obj_set_ext_click_area(st.bright, 14);  // easier to grab with a gloved finger
+    stBrightLabel();
 
     lv_obj_t* body = lv_obj_create(g.overlay);
     lv_obj_set_pos(body, 8, 40);
@@ -1250,6 +1355,7 @@ void uiCloseOverlays() {
     if (st.timer) {
         lv_timer_del(st.timer);
         st = SettingsUi{};
+        applyBrightness(g.cfg->settings.brightness);  // closed without DONE: drop the preview
     }
     closeOverlay();
 }
@@ -1268,7 +1374,9 @@ void uiInit(DashConfig* cfg, SignalStore* store, UiHost* host) {
     noScroll(g.scr);
     lv_obj_add_event_cb(g.scr, onGesture, LV_EVENT_GESTURE, nullptr);
     buildStatus();
+    buildLimitFlash();
     buildPage();
+    host->setBrightness(cfg->settings.brightness);
     host->configChanged(*cfg, g.page);
 }
 
@@ -1280,6 +1388,7 @@ void uiRefresh() {
     for (int i = 0; i < kSlots; ++i)
         if (g.tiles[i].obj) refreshTile(g.tiles[i], now);
     refreshFuse(now);
+    refreshLimits(now);
     refreshStatus(now);
 }
 

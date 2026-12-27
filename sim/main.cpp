@@ -9,6 +9,7 @@
 #include "dash_poll.h"
 #include "dash_ui.h"
 #include "demo_zv.h"
+#include "dimmer.h"
 #include "fake_zv.h"
 #include "lvgl.h"
 #include "zv_sdo.h"
@@ -37,6 +38,7 @@ static uint32_t monFrames = 0, monPx = 0, monMs = 0, monStart = 0;
 static int16_t simFps = -1;
 static uint32_t simPxPerFrame = 0;
 static float simRenderMs = 0;
+static Dimmer dimmer;  // brightness, applied in flush as on the board
 static void monitor(lv_disp_drv_t*, uint32_t ms, uint32_t px) { monFrames++; monPx += px; monMs += ms; }
 
 struct SimHost : UiHost {
@@ -70,6 +72,7 @@ struct SimHost : UiHost {
         demo.reset();
         return true;
     }
+    void setBrightness(int percent) override { dimmer.set(percent); }
 } host;
 
 // Bench counters: pixels pushed to the panel and flush calls (the panel-bus load)
@@ -79,6 +82,7 @@ static void flush(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
     flushPx += (uint64_t)(a->x2 - a->x1 + 1) * (a->y2 - a->y1 + 1);
     if (getenv("BENCH_AREAS") && benchLog) std::printf("AREA %d %d %d %d\n", a->x1, a->y1, a->x2, a->y2);
     flushCalls++;
+    if (dimmer.active()) dimmer.apply(&px->full, (size_t)(a->x2 - a->x1 + 1) * (a->y2 - a->y1 + 1));
     for (int y = a->y1; y <= a->y2; ++y)
         for (int x = a->x1; x <= a->x2; ++x) fb[y * W + x] = *px++;
     lv_disp_flush_ready(drv);
@@ -176,6 +180,7 @@ static void swipe(int x0, int x1, int y) {
 
 static void bench();
 static void wltpVideo(const char* path, float scale);
+static void limitsVideo(const char* path);
 static bool benchMode = false;
 int main(int argc, char** argv) {
     std::string out = argc > 1 ? argv[1] : ".";
@@ -201,6 +206,7 @@ int main(int argc, char** argv) {
     configDefaults(cfg);
     uiInit(&cfg, &store, &host);
     if (benchMode) { bench(); return 0; }
+    if (out == "limits") { limitsVideo(argc > 2 ? argv[2] : "limits.rgb"); return 0; }
     if (out == "wltp") { wltpVideo(argc > 2 ? argv[2] : "wltp.rgb", argc > 3 ? std::atof(argv[3]) : 20); return 0; }
 
     // 1. No ZombieVerter yet: everything shows "---" and the link goes to NO RESPONSE.
@@ -270,6 +276,32 @@ int main(int argc, char** argv) {
     run(600);
     shot(out, "11_settings");
     uiCloseOverlays();
+
+    // 10. Brightness slider in the Settings header: live preview, DONE saves, other exits revert.
+    CHECK(cfg.settings.brightness == 100 && !dimmer.active());
+    uiOpenSettings();
+    run(200);
+    press(583, 21, 150);  // about 40 % along the 10..100 slider
+    run(300);
+    CHECK(dimmer.active() && dimmer.percent() >= 35 && dimmer.percent() <= 45);
+    CHECK(cfg.settings.brightness == 100);  // preview only until DONE
+    shot(out, "13_settings_brightness");
+    press(700, 446, 150);  // DONE
+    run(400);
+    CHECK(cfg.settings.brightness == dimmer.percent());
+    std::printf("Brightness saved at %d%%\n", cfg.settings.brightness);
+    uiOpenSettings();
+    run(200);
+    press(500, 21, 150);  // near the minimum, then leave without DONE
+    run(300);
+    CHECK(dimmer.percent() < 20);
+    uiCloseOverlays();
+    run(100);
+    CHECK(dimmer.percent() == cfg.settings.brightness);  // preview dropped
+    cfg.settings.brightness = 100;
+    host.setBrightness(100);
+    lv_obj_invalidate(lv_scr_act());
+    run(200);
 
     // 12. WLTP demo. Interlock: refused while the ZombieVerter answers.
     uiOpenSettings();
@@ -363,4 +395,34 @@ static void wltpVideo(const char* path, float scale) {
     std::fclose(f);
     std::printf("wrote %s: %d frames, %.1f km, %.0f Wh/km, SOC %.1f %%\n", path, frames, demo.distKm,
                 demo.kwhUsed * 1000 / (demo.distKm > 0 ? demo.distKm : 1), demo.soc);
+}
+
+// Limit-watch video: the demo from the start of the Extra High phase, where hard pulls pass the
+// demo's idcmax (100 A) and the inverter heatsink passes tmphsmax (70 C). The drive cycle runs 4x;
+// the dash itself (and so the 1 Hz flash) runs in real time: frames every 100 ms, play at 10 fps.
+static void limitsVideo(const char* path) {
+    FILE* f = std::fopen(path, "wb");
+    if (!f) { std::printf("can't write %s\n", path); std::exit(1); }
+    zv.online = false;
+    run(1500);
+    demoScale = 4;
+    host.setDemo(true);
+    const float t0 = 1528, t1 = 1700;
+    demoStartMs = nowMs - (uint32_t)(t0 * 1000 / demoScale);
+    run(2500);  // let the polls fill in and the toast clear
+    int frames = 0, flashFrames = 0;
+    while (demo.cycleTime() < t1) {
+        run(100);
+        lv_refr_now(nullptr);
+        writeRgb(f);
+        frames++;
+        if (frames % 10 == 0 && std::getenv("LIMIT_STILLS")) {
+            char nm[64];
+            std::snprintf(nm, sizeof(nm), "lim_%04d_t%.0f", frames, demo.cycleTime());
+            shot(std::getenv("LIMIT_STILLS"), nm);
+        }
+        (void)flashFrames;
+    }
+    std::fclose(f);
+    std::printf("wrote %s: %d frames (cycle %.0f-%.0f s)\n", path, frames, t0, demo.cycleTime());
 }

@@ -2,12 +2,15 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 #include <initializer_list>
 
 #include "canmap_rx.h"
 #include "dash_config.h"
 #include "dash_poll.h"
 #include "fuse_model.h"
+#include "dimmer.h"
+#include "limit_watch.h"
 #include "demo_zv.h"
 #include "params_table.h"
 #include "signal_store.h"
@@ -215,6 +218,42 @@ static void testConfig() {
     c.settings.nodeId = 0;
     configSeal(c);
     CHECK(!configValid(c));
+
+    // Brightness: defaults to full, out-of-range is rejected
+    configDefaults(c);
+    CHECK(c.settings.brightness == 100);
+    c.settings.brightness = kMinBrightness - 1;
+    configSeal(c);
+    CHECK(!configValid(c));
+
+    // Load: current blob round-trips; a v1 blob (no brightness byte) upgrades and keeps the layout
+    configDefaults(c);
+    c.settings.nodeId = 7;
+    c.settings.showFps = 1;
+    c.pages[1].tiles[2].decimals = 3;
+    std::snprintf(c.pages[2].name, sizeof(c.pages[2].name), "MINE");
+    configSeal(c);
+    DashConfig out;
+    CHECK(configLoad(&c, sizeof(c), out));
+    CHECK(std::memcmp(&out, &c, sizeof(c)) == 0);
+    const size_t setV1 = 8 + 12, lenV1 = sizeof(DashConfig) - 4;
+    std::vector<uint8_t> v1(lenV1);
+    std::memcpy(v1.data(), &c, setV1);
+    std::memcpy(v1.data() + setV1, &c.pages, sizeof(c.pages));
+    const uint16_t ver1 = 1, size1 = (uint16_t)lenV1;
+    std::memcpy(v1.data() + 4, &ver1, 2);
+    std::memcpy(v1.data() + 6, &size1, 2);
+    uint32_t crc1 = crc32(v1.data(), lenV1 - 4);
+    std::memcpy(v1.data() + lenV1 - 4, &crc1, 4);
+    DashConfig up;
+    CHECK(configLoad(v1.data(), lenV1, up));
+    CHECK(up.version == kConfigVersion && configValid(up));
+    CHECK(up.settings.brightness == 100 && up.settings.nodeId == 7 && up.settings.showFps == 1);
+    CHECK(up.settings.movingThreshold == c.settings.movingThreshold);
+    CHECK(std::memcmp(&up.pages, &c.pages, sizeof(c.pages)) == 0);
+    v1[30] ^= 1;  // corrupt: CRC must reject it
+    CHECK(!configLoad(v1.data(), lenV1, up));
+    CHECK(!configLoad(&c, sizeof(c) - 1, up));  // wrong length
     std::printf("DashConfig blob: %zu bytes\n", sizeof(DashConfig));
 }
 
@@ -256,7 +295,8 @@ static void testPollListBounded() {
     SdoPoller p;
     for (int page = 0; page < kPages; ++page) {
         buildPollList(c, page, p);
-        CHECK(p.subscriptionCount() <= kSlots + 4);
+        CHECK(p.subscriptionCount() <= kSlots + 4 + 2 * kLimitRuleCount);
+        CHECK(p.subscriptionCount() <= SdoPoller::kMaxSubs);
     }
 }
 
@@ -349,6 +389,81 @@ static void testFuseModel() {
     CHECK(std::strcmp(kMainFuse.name, "30EV300") == 0);
 }
 
+static void testLimitWatch() {
+    SignalStore s;
+    LimitWatch w;
+    uint32_t t = 1000;
+    CHECK(w.update(s, t) == 0);  // nothing known: nothing flagged
+    s.set(2006, 410, t, SignalSource::Sdo);  // udc above any sane udclim, but the limit is unknown
+    CHECK(w.update(s, t) == 0);
+    s.set(20, 403, t, SignalSource::Sdo);    // udclim
+    s.set(19, 300, t, SignalSource::Sdo);    // udcmin
+    CHECK(w.update(s, t) == 1);
+    CHECK(w.breach(0).rule->limitId == 20 && w.breach(0).value == 410 && w.breach(0).limit == 403);
+    s.set(2006, 402, t, SignalSource::Sdo);  // back under, but inside the 2 V hysteresis
+    CHECK(w.update(s, t) == 1);
+    s.set(2006, 400.9f, t, SignalSource::Sdo);
+    CHECK(w.update(s, t) == 0);
+    s.set(2006, 299, t, SignalSource::Sdo);  // under udcmin
+    CHECK(w.update(s, t) == 1 && w.breach(0).rule->limitId == 19);
+    // stale value clears (fail quiet), stale limit too
+    CHECK(w.update(s, t + LimitWatch::kValueStaleMs + 1) == 0);
+    s.set(2006, 299, t + 20000, SignalSource::Sdo);
+    CHECK(w.update(s, t + 20000) == 0);  // udcmin is now 19 s old
+    // idcmin is regen: used as negative whatever sign is stored
+    t = 50000;
+    s.set(22, 60, t, SignalSource::Sdo);
+    s.set(2012, -55, t, SignalSource::Sdo);
+    CHECK(w.update(s, t) == 0);
+    s.set(2012, -65, t, SignalSource::Sdo);
+    CHECK(w.update(s, t) == 1 && w.breach(0).limit == -60);
+    s.set(22, -60, t, SignalSource::Sdo);
+    CHECK(w.update(s, t) == 1 && w.breach(0).limit == -60);
+    // several at once, and an unsupported limit is ignored
+    s.set(2028, 75, t, SignalSource::Sdo);
+    s.set(23, 70, t, SignalSource::Sdo);
+    s.set(2029, 95, t, SignalSource::Sdo);
+    s.markUnsupported(24);
+    CHECK(w.update(s, t) == 2);
+    // every rule's ids are in the parameter table, values are Values and limits are Settings
+    for (const LimitRule& r : kLimitRules) {
+        const ParamInfo* v = findParam(r.valueId);
+        const ParamInfo* l = findParam(r.limitId);
+        CHECK(v && v->kind == ParamKind::Value);
+        CHECK(l && l->kind == ParamKind::Setting);
+    }
+}
+
+static void testDimmer() {
+    Dimmer d;
+    CHECK(!d.active() && d.percent() == 100);
+    uint16_t px[4] = {0xFFFF, 0x0000, 0xF800, 0x07E0};
+    uint16_t orig[4];
+    std::memcpy(orig, px, sizeof(px));
+    d.apply(px, 4);
+    CHECK(std::memcmp(px, orig, sizeof(px)) == 0);  // 100 % leaves pixels alone
+    d.set(50);
+    CHECK(d.active());
+    CHECK(std::fabs(d.scale() - std::pow(0.5f, 1 / 2.2f)) < 1e-4f);  // about 0.73
+    d.apply(px, 4);
+    CHECK(px[1] == 0);  // black stays black
+    CHECK((px[0] >> 11) == 23 && ((px[0] >> 5) & 63) == 46 && (px[0] & 31) == 23);  // white: 31*0.73, 63*0.73
+    CHECK((px[2] & 0x07FF) == 0 && (px[3] & 0xF81F) == 0);  // channels don't bleed into each other
+    d.set(0);
+    CHECK(d.percent() == 1);  // clamped, never fully black
+    d.set(250);
+    CHECK(d.percent() == 100 && !d.active());
+    // monotonic: lower percent never brightens a channel
+    int last = 32;
+    for (int p = 100; p >= 1; --p) {
+        d.set(p);
+        uint16_t w = 0xFFFF;
+        d.apply(&w, 1);
+        CHECK((w >> 11) <= last);
+        last = w >> 11;
+    }
+}
+
 int main() {
     testRequestFormat();
     testTxGateRefusesEverythingElse();
@@ -363,6 +478,8 @@ int main() {
     testPollListBounded();
     testDemoWltp();
     testFuseModel();
+    testDimmer();
+    testLimitWatch();
     std::printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

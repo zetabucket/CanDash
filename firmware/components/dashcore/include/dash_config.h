@@ -42,7 +42,11 @@ struct Settings {
     uint16_t maxRequestsPerSec;
     uint16_t movingParamId;    // Veh_Speed
     float movingThreshold;     // kph
+    uint8_t brightness;        // display brightness, percent (kMinBrightness..100). Added in config v2.
+    uint8_t reserved2[3];
 };
+
+constexpr uint8_t kMinBrightness = 10;
 
 struct DashConfig {
     uint32_t magic;
@@ -54,13 +58,16 @@ struct DashConfig {
 };
 
 constexpr uint32_t kConfigMagic = 0x44415348;  // "DASH"
-constexpr uint16_t kConfigVersion = 1;
+constexpr uint16_t kConfigVersion = 2;
 
 void configDefaults(DashConfig& c);
 void pageDefaults(DashConfig& c, int page);
 void tileForParam(TileCfg& t, uint16_t paramId);  // sensible defaults for a newly picked value
 void configSeal(DashConfig& c);                    // fill magic/version/size/crc before saving
 bool configValid(const DashConfig& c);             // check after loading
+// Load a stored blob of `len` bytes into `out`. Accepts the current version, and upgrades a v1
+// blob (no brightness byte) so a saved layout survives the firmware update. False = use defaults.
+bool configLoad(const void* blob, size_t len, DashConfig& out);
 uint32_t crc32(const void* data, size_t len);
 
 uint16_t ratePeriodMs(Rate r);
