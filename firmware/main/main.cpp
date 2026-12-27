@@ -14,6 +14,7 @@
 // is refused while a ZombieVerter is answering, is never saved, and is off after every power-up.
 
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
 
 #include "board.h"
@@ -21,6 +22,7 @@
 #include "dash_ui.h"
 #include "canmap_rx.h"
 #include "demo_zv.h"
+#include "dimmer.h"
 #include "driver/twai.h"
 #include "esp_log.h"
 #include "esp_task_wdt.h"
@@ -41,6 +43,10 @@ static SignalStore s_store;
 static SdoPoller s_poller;
 static SemaphoreHandle_t s_data;
 static uint32_t s_savedCrc = 0;
+// Brightness: the stock board's backlight is on/off only (CH422G EXIO2), so pixels are scaled on
+// their way to the panel. At 100 % this is skipped entirely. Touched only from the LVGL task.
+static dash::Dimmer s_dimmer;
+
 static std::atomic<uint32_t> s_rxFrames{0}, s_txBlocked{0};
 static std::atomic<bool> s_wantListenOnly{false};
 static std::atomic<const char*> s_busState{"INIT"};
@@ -57,17 +63,23 @@ static uint32_t nowMs() { return (uint32_t)(esp_timer_get_time() / 1000); }
 // ------------------------------------------------------------------ persistence
 static void loadConfig() {
     nvs_handle_t h;
-    size_t len = sizeof(s_cfg);
+    size_t len = 0;
     bool ok = nvs_open("dash", NVS_READONLY, &h) == ESP_OK;
     if (ok) {
-        ok = nvs_get_blob(h, "cfg", &s_cfg, &len) == ESP_OK && len == sizeof(s_cfg) && configValid(s_cfg);
+        // Read whatever size is stored: configLoad upgrades an older layout version in place.
+        ok = nvs_get_blob(h, "cfg", nullptr, &len) == ESP_OK && len > 0 && len <= 2 * sizeof(DashConfig);
+        void* buf = ok ? malloc(len) : nullptr;
+        ok = buf && nvs_get_blob(h, "cfg", buf, &len) == ESP_OK && configLoad(buf, len, s_cfg);
+        free(buf);
         nvs_close(h);
+        if (ok && len != sizeof(DashConfig)) ESP_LOGI(TAG, "layout upgraded from an older version");
     }
+    bool upgraded = ok && len != sizeof(DashConfig);
     if (!ok) {
         ESP_LOGW(TAG, "no valid layout in NVS, using defaults");
         configDefaults(s_cfg);
     }
-    s_savedCrc = s_cfg.crc;
+    s_savedCrc = upgraded ? 0 : s_cfg.crc;  // an upgraded layout is written back on the first save
 }
 
 static void saveConfig(const DashConfig& c) {
@@ -247,6 +259,7 @@ struct Host : UiHost {
         s_wantDemo = on;
         return true;
     }
+    void setBrightness(int percent) override { s_dimmer.set(percent); }
 } s_host;
 
 // ------------------------------------------------------------------ LVGL glue
@@ -259,6 +272,8 @@ static void monitorCb(lv_disp_drv_t*, uint32_t ms, uint32_t px) {
 }
 
 static void flushCb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
+    if (s_dimmer.active())
+        s_dimmer.apply(reinterpret_cast<uint16_t*>(px), (size_t)(a->x2 - a->x1 + 1) * (a->y2 - a->y1 + 1));
     esp_lcd_panel_draw_bitmap(board::panel(), a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);
     lv_disp_flush_ready(drv);
 }

@@ -1,6 +1,7 @@
 #include "dash_config.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 
@@ -161,6 +162,7 @@ void configDefaults(DashConfig& c) {
     const ParamInfo* v = findParamByName("Veh_Speed");
     c.settings.movingParamId = v ? v->id : 0;
     c.settings.movingThreshold = 3.0f;
+    c.settings.brightness = 100;
     for (int i = 0; i < kPages; ++i) pageDefaults(c, i);
     configSeal(c);
 }
@@ -196,6 +198,41 @@ bool configValid(const DashConfig& c) {
     if (c.magic != kConfigMagic || c.version != kConfigVersion || c.size != sizeof(DashConfig)) return false;
     if (c.crc != crc32(&c, offsetof(DashConfig, crc))) return false;
     if (c.settings.nodeId == 0 || c.settings.nodeId > 127) return false;
+    if (c.settings.brightness < kMinBrightness || c.settings.brightness > 100) return false;
+    return true;
+}
+
+// configLoad's v1 upgrade relies on this layout: header, Settings, pages, crc, with no padding.
+static_assert(offsetof(DashConfig, settings) == 8, "config header layout");
+static_assert(offsetof(DashConfig, pages) == 8 + sizeof(Settings), "config settings layout");
+static_assert(offsetof(Settings, brightness) == 12 && sizeof(Settings) == 16, "v1 Settings was 12 bytes");
+
+bool configLoad(const void* blob, size_t len, DashConfig& out) {
+    // v1 was the same layout without the 4 bytes at the end of Settings.
+    constexpr size_t kAdded = sizeof(Settings) - offsetof(Settings, brightness);
+    constexpr size_t kSetV1 = offsetof(DashConfig, settings) + offsetof(Settings, brightness);
+    constexpr size_t kLenV1 = sizeof(DashConfig) - kAdded;
+    if (len == sizeof(DashConfig)) {
+        std::memcpy(&out, blob, len);
+        return configValid(out);
+    }
+    if (len != kLenV1) return false;
+    const auto* b = static_cast<const uint8_t*>(blob);
+    uint32_t magic, crc;
+    uint16_t version, size;
+    std::memcpy(&magic, b, 4);
+    std::memcpy(&version, b + 4, 2);
+    std::memcpy(&size, b + 6, 2);
+    std::memcpy(&crc, b + kLenV1 - 4, 4);
+    if (magic != kConfigMagic || version != 1 || size != kLenV1 || crc != crc32(b, kLenV1 - 4)) return false;
+    DashConfig c;
+    std::memset(&c, 0, sizeof(c));
+    std::memcpy(&c, b, kSetV1);
+    std::memcpy(reinterpret_cast<uint8_t*>(&c) + kSetV1 + kAdded, b + kSetV1, kLenV1 - 4 - kSetV1);
+    c.settings.brightness = 100;
+    configSeal(c);
+    if (!configValid(c)) return false;
+    out = c;
     return true;
 }
 
