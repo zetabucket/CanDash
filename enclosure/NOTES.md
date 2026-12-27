@@ -6,7 +6,7 @@ Design rules: one pull direction for every feature (front to back, so a front co
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing tub, 198 x 116 x 27 mm | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud. 4 standoffs to the display inserts. 4 M3 plastite bosses for the pod at +/-58.5, +/-16 mm. Tie anchors: CAN (left), 5 V USB-C (lower right). |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 111 mm, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`). The top stays flush with the frame, for the touch flex and because the module's height on the glass isn't on Waveshare's drawing. 4 standoffs to the display inserts. 4 M3 plastite bosses for the pod at +/-58.5, +/-16 mm. Tie anchors: CAN (left), 5 V USB-C (lower right, at 70, -20 mm). |
 | Rear pod, 132 x 66 x 24 mm | ASA, back face on bed, no supports | No flange: 4 full-depth screw tubes, heads 6 mm down a counterbore from the back (M3 x 25 plastite). Mini-Fit Jr 4-pin panel-mount plug (Molex 39-01-2046) in the floor, mating face down. It slides into a floor slot that opens toward the housing, and the housing closes the slot, so no side action is needed. 10 W buck flat on the back wall between the AMPS bosses, held by one zip tie through two wall windows with foam tape under it. AMPS 30 x 38 (M5 plastite). Tie anchors: 12 V in, CAN, buck out, USB-C coil. |
 
 ## Screws
@@ -14,7 +14,7 @@ Design rules: one pull direction for every feature (front to back, so a front co
 |---|---|---|
 | Display to housing (4) | M3 x 16 socket head machine screw, counterbored 3.2 mm | Display's own brass inserts |
 | Pod to housing (4) | McMaster 99397A M3.12 tri-lobe, Torx Plus T10 pan head (5.6 x 2.4 mm), about 25 mm long, at the bottom of 6 mm counterbores (long T10 driver) | 2.65 mm pilot (McMaster No. 37 drill), 7 mm housing bosses, 3.3 mm clearance in the pod |
-| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (87, 46 mm), installed flush | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush. The bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
 | AMPS mount (4) | M5 plastite-style from the AMPS plate (McMaster part to be chosen) | 4.2 mm pilot for now, 11 mm bosses |
 
 ## Mini-Fit Jr pinout (pins chosen here, confirm on your harness drawing)
@@ -39,7 +39,7 @@ Design rules: one pull direction for every feature (front to back, so a front co
 
 Yellow/green are a twisted pair, about 1 twist per inch (25 mm lay), untwisted only for the last few mm at each end.
 
-- Converter USB-C plugs into the board's UART USB-C port. The lead is 270 mm, so coil it and tie it to the pod wall slots.
+- Converter USB-C plugs into the board's UART USB-C port. It needs a **right-angle USB-C plug** with the cable leaving toward the back wall: a straight plug (about 21 mm overmould) no longer fits beside the board in the narrower tub. The lead is 270 mm, so coil it and tie it to the pod wall slots.
 - CAN: twisted pair to the connector. Check whether the Waveshare board has a 120 ohm resistor fitted or switched in. It should only be fitted if the display is at the end of the bus.
 - To reflash: remove the 4 display screws from behind, lift the display out, unplug the converter's USB-C, and plug in your PC there (switch on UART1).
 
