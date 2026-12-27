@@ -1,13 +1,13 @@
 partdown 3
-part "Buck USB-C lead and plug to the board's UART1 port" {
+part "5 V USB-C pigtail, Pololu VOUT/GND to the board's UART1 port" {
   bought
-  mass 15 g
+  mass 6 g
   color "#1a1a1a"
-  // why: the owner asked for 22 AWG TXL in red, black, green and yellow, for illustration only. Paths are drawn by hand, not a routing calculation.
-  wire = tube(along: spline([[44.4 mm, 18 mm, 0 mm], [46.5 mm, 18 mm, 0 mm], [49.5 mm, 15.5 mm, -4.5 mm], [50.5 mm, 8 mm, -15 mm], [50 mm, 2 mm, -21 mm], [51 mm, -1 mm, -24 mm], [56.5 mm, -3 mm, -26.5 mm], [64 mm, -7.2 mm, -23 mm], [70 mm, -7.4 mm, -20 mm], [69 mm, -6.5 mm, -10 mm], [66.5 mm, -5 mm, -1 mm], [66 mm, -5.5 mm, 3 mm], [66 mm, -6.85 mm, 4.6 mm]]), d: 3.6 mm)
-  // why: the tub now hugs the screen, so a straight plug (21.5 mm overmould) no longer fits beside the board.
-  // Right-angle USB-C plug at UART1 (+X edge of the board, seen from the front), cable leaving toward the back wall
+  // why: the owner chose the Pololu D30V30F5 (bare board, no USB-C), so a short USB-C pigtail is soldered to its VOUT and GND pins. Path drawn by hand, for illustration only.
+  // why: the plug must be a sideways-angled USB-C (cable leaving upward, along the port's wide side). With the pod gone there is no room to turn a cable toward the back wall.
+  wire = tube(along: spline([[62 mm, -10.1 mm, 10.8 mm], [62 mm, -10.1 mm, 14 mm], [60 mm, -9.2 mm, 19 mm], [56.3 mm, -8.6 mm, 23 mm], [53 mm, -8.6 mm, 25.8 mm], [42 mm, -8.8 mm, 26.6 mm], [34.5 mm, -9 mm, 26.6 mm], [31 mm, -9.2 mm, 27.4 mm]]), d: 3.6 mm)
+  // Angled USB-C plug at UART1 (+X edge of the board, seen from the front)
   sketch usbc_plan on yz(59.5 mm) { overmould = rect(6.5 mm, 12 mm, center: [-10.1 mm, 4.6 mm], corner: 2 mm) }
-  usbc = extrude(usbc_plan, 11.5 mm)
+  usbc = extrude(usbc_plan, 7 mm)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
