@@ -6,8 +6,8 @@ Design rules: one pull direction for every feature (front to back, so a front co
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 111 mm, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`). The top stays flush with the frame, for the touch flex and because the module's height on the glass isn't on Waveshare's drawing. 4 standoffs to the display inserts. 4 M3 plastite bosses for the pod at +/-58.5, +/-16 mm. Tie anchors: CAN (left), 5 V USB-C (lower right, at 70, -20 mm). |
-| Rear pod, 132 x 66 x 24 mm | ASA, back face on bed, no supports | No flange: 4 full-depth screw tubes, heads 6 mm down a counterbore from the back (M3 x 25 plastite). Mini-Fit Jr 4-pin panel-mount plug (Molex 39-01-2046) in the floor, mating face down. It slides into a floor slot that opens toward the housing, and the housing closes the slot, so no side action is needed. 10 W buck flat on the back wall between the AMPS bosses, held by one zip tie through two wall windows with foam tape under it. AMPS 30 x 38 (M5 plastite). Tie anchors: 12 V in, CAN, buck out, USB-C coil. |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 111 mm, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`). The top stays flush with the frame, for the touch flex and because the module's height on the glass isn't on Waveshare's drawing. 4 standoffs to the display inserts. 4 M3 plastite bosses for the pod at +/-58.5, +/-16 mm. Tie anchors: CAN (left), 5 V USB-C (lower right, at 70, -20 mm). Micro-Fit 3.0 4-pin panel-mount plug (Molex 43020-0400) through the left side wall (seen from the front), mating face out sideways, hidden behind the glass frame. A 13 x 15 mm spot face takes the wall to 1.5 mm there, so the flange seats flat. **This cutout and spot face are undercuts (side action), which the owner accepted.** |
+| Rear pod, 132 x 66 x 24 mm | ASA, back face on bed, no supports | No flange: 4 full-depth screw tubes, heads 6 mm down a counterbore from the back (M3 x 25 plastite). Solid floor (the connector moved to the housing side wall). 10 W buck flat on the back wall between the AMPS bosses, held by one zip tie through two wall windows with foam tape under it. AMPS 30 x 38 (M5 plastite). Tie anchors: 12 V in, CAN, buck out, USB-C coil. |
 
 ## Screws
 | Where | Screw | Into |
@@ -17,7 +17,7 @@ Design rules: one pull direction for every feature (front to back, so a front co
 | Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush. The bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
 | AMPS mount (4) | M5 plastite-style from the AMPS plate (McMaster part to be chosen) | 4.2 mm pilot for now, 11 mm bosses |
 
-## Mini-Fit Jr pinout (pins chosen here, confirm on your harness drawing)
+## Micro-Fit 3.0 pinout (pins chosen here, confirm on your harness drawing)
 | Pin | Signal | Goes to |
 |---|---|---|
 | 1 | +12 V switched (ignition) | Converter red lead (butt splice) |
@@ -28,7 +28,7 @@ Design rules: one pull direction for every feature (front to back, so a front co
 - Fuse the +12 V feed at the source: 2 A is plenty (board ~0.45 A at 5 V, so ~0.25 A at 12 V).
 ## Internal harness (illustrative in the model)
 
-22 AWG TXL, shown routed through the pod tie points and the housing opening (108 x 58 mm):
+22 AWG TXL. Red/black run from the side connector, behind the driver board and through the housing opening (108 x 58 mm) to the buck in the pod. The CAN pair runs about 20 mm straight to the board's CAN connector:
 
 | Pin | Colour | Goes to |
 |---|---|---|
@@ -47,11 +47,11 @@ Yellow/green are a twisted pair, about 1 twist per inch (25 mm lay), untwisted o
 - Converter tab slot spacing (41 mm assumed)
 - Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These four set the standoff length and housing depth.
 
-## Mini-Fit Jr notes (rev 6)
-- Panel side: 39-01-2046 plug housing (5559) with 5558 male terminals. Vehicle side: 39-01-2040 receptacle (5557) with 5556 female terminals. The live +12 V side is the shrouded female.
-- Molex lists a 0.8 to 2.0 mm panel. The pod floor is 2.0 mm nominal, which is at the top of that range. Check the fit on the first print.
-- The panel cutout and housing envelope were taken from Molex drawings and are approximate. Check them against the 39-01-2046 sales drawing.
-- It isn't sealed. Pointing it down is meant to stop water collecting in the mating face.
+## Micro-Fit 3.0 notes (rev 8)
+- Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals. The live +12 V side is the shrouded female.
+- The housing envelope, panel thickness range and the 7.9 x 8.4 mm cutout in the model are estimates, because I couldn't get Molex's drawing. Check them against the 43020-0400 drawing before printing or tooling.
+- Micro-Fit terminals are rated about 5 A on 20 to 24 AWG, plenty for this 0.25 A load. They take 20 to 30 AWG wire, so 22 AWG TXL still fits.
+- It isn't sealed and now faces sideways, behind the glass frame. Keep it out of any drip path in the dash, and leave about 30 mm beside the housing for the mating plug and its wires.
 
 ## Rev 7 notes
 - Buck: a generic 10 W (5 V 2 A) potted USB-C module, modelled at about 40 x 25 x 12 mm. Measure the one you buy. 

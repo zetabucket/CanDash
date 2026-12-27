@@ -20,7 +20,6 @@ part "Rear pod" {
   let yi = y1 - wall
   // Pod screws: M3 plastite through full-depth tubes into the housing; outside the driver board and clear of the USB-C plug
   let tube_pts = [[58.5 mm, 16 mm], [58.5 mm, -16 mm], [-58.5 mm, 16 mm], [-58.5 mm, -16 mm]]
-  // Mini-Fit Jr panel-mount connector on the back wall, mating face pointing straight back
   // 10 W converter flat on the back wall between the AMPS bosses, strapped with one zip tie
   let conv_x = 20 mm
 
@@ -88,13 +87,7 @@ part "Rear pod" {
   amps_bosses = extrude(amps_boss_plan, 9 mm, draft: draft_a)
   amps_pilots = hole(back_face, at: [[conv_x - 15 mm, 19 mm], [conv_x + 15 mm, 19 mm], [conv_x - 15 mm, -19 mm], [conv_x + 15 mm, -19 mm]], d: m5_pilot, depth: 10 mm)
 
-  // Mini-Fit Jr 4-circuit panel-mount plug (39-01-2046) in the floor, mating face down
-  // why: the owner asked for the connector to point down (drip protection, smaller pod)
-  // The slot runs front-to-back and is open at the housing face, so it is moulded by the same core and cavity (no side action). The housing closes the open end.
-  let mf_x = -30 mm
-  let mf_y = 10 mm
-  sketch mf_slot_plan on xz(-(y0 - 1 mm)) { slot = rect(11.4 mm, 7 mm, center: [mf_x, -pod_h / 2]) }
-  mf_slot = cut(mf_slot_plan, depth: mf_y + 5.3 mm - y0 + 1 mm, draft: draft_a)
+  // why: the owner moved the Mini-Fit to the side wall of the housing, so the pod floor is now solid (no connector slot)
 
   // Converter strap: one zip tie through two windows in the back wall, around the converter body (foam tape under it)
   // why: the 10 W module has no mounting tabs

@@ -173,6 +173,16 @@ part "Housing" {
   sketch ins_hole_plan on tub.end { holes = repeat(circle(d: ins_hole), at: ins_pts) }
   ins_holes = cut(ins_hole_plan, depth: ins_depth, draft: 4 deg)
 
+  // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) through the left tub wall, mating face out to -X, behind the glass frame
+  // why: the owner asked to move the connector from the pod floor to the side of the housing and change it to a Micro-Fit, and accepted that this cutout and spot face need a side action (not in line with the front-to-back pull)
+  // A flat spot face takes the wall to 1.5 mm there, so the flange seats flat (not on the 3 deg draft) and the wall suits a thin-panel latch. Confirm the panel range and cutout against the Molex drawing.
+  let mf_y = -9 mm
+  let mf_z = 12 mm
+  sketch mf_face_plan on yz(-85.05 mm) { face = rect(13 mm, 15 mm, center: [mf_y, mf_z], corner: 1.5 mm) }
+  mf_face = cut(mf_face_plan, depth: 5 mm)
+  sketch mf_cut_plan on yz(-80 mm) { cutout = rect(7.9 mm, 8.4 mm, center: [mf_y, mf_z], corner: 0.4 mm) }
+  mf_cutout = cut(mf_cut_plan, depth: 10 mm)
+
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame print_bed = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
