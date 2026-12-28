@@ -27,14 +27,13 @@ part "Housing" {
   let height = display.glass_h + 2 * fit + 2 * wall
   let standoff = display.comp_h - display.boss_h + clear
   // why: the owner asked to shrink the housing against the screen. Only a shallow frame holds the glass;
-  // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom. The top stays flush with
-  // the frame: the touch flex wraps over the module's top edge, and the module's height on the glass isn't
-  // on Waveshare's drawing.
+  // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom.
+  // why: the owner asked for the housing to be centred, so the tub is symmetric about the frame's centre (about 3.5 mm spare above the module top, for the touch flex and the module's unmeasured height on the glass)
   param mod_gap = 1.5 mm in 1..5 mm "Gap from the LCD module's sides and bottom to the tub wall"
   let frame_d = rim + display.glass_t + wall
   let tub_w = 165.72 mm + 2 * mod_gap + 2 * wall
-  let tub_top = height / 2
   let tub_bot = -1.02 mm - 48.8 mm - mod_gap - wall
+  let tub_top = -tub_bot
   let tub_h = tub_top - tub_bot
   let tub_cy = (tub_top + tub_bot) / 2
   // M5 mounting inserts, moved in to sit inside the narrower tub
@@ -146,10 +145,10 @@ part "Housing" {
   // why: the owner switched to the Pololu D30V30F5 and asked to repackage, so the rear pod, its opening, its 4 screw bosses and the tie anchors are gone. The back wall is closed and ribbed all over.
   // Two M2 standoffs for the Pololu, 6 mm tall so its pin tails clear the 3 mm ribs. M2 thread-forming screws into 1.6 mm pilots.
   param m2_pilot = 1.6 mm in 1.4..1.8 mm "M2 thread-forming pilot hole"
-  let pol_pts = [[22.9 mm, 48.3 mm], [37.1 mm, 48.3 mm]]
+  let pol_pts = [[22.9 mm, 45.3 mm], [37.1 mm, 45.3 mm]]
   sketch pol_boss_plan on xz(0) { posts = repeat(circle(d: 6 mm), at: pol_pts) }
   pol_bosses = extrude(pol_boss_plan, 6 mm, draft: draft_a)
-  pol_pilots = hole(back_face, at: [[22.9 mm, -48.3 mm], [37.1 mm, -48.3 mm]], d: m2_pilot, depth: 7 mm)
+  pol_pilots = hole(back_face, at: [[22.9 mm, -45.3 mm], [37.1 mm, -45.3 mm]], d: m2_pilot, depth: 7 mm)
 
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush from the back (insert axis = pull direction).
@@ -163,14 +162,15 @@ part "Housing" {
   sketch ins_hole_plan on tub.end { holes = repeat(circle(d: ins_hole), at: ins_pts) }
   ins_holes = cut(ins_hole_plan, depth: ins_depth, draft: 4 deg)
 
-  // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) through the left tub wall, mating face out to -X, behind the glass frame
-  // why: the owner asked to move the connector from the pod floor to the side of the housing and change it to a Micro-Fit, and accepted that this cutout and spot face need a side action (not in line with the front-to-back pull)
+  // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) through the bottom wall, mating face down
+  // why: the owner asked for the Micro-Fit to exit from the bottom (it was on the left side wall), and accepted that this cutout and spot face need a side action (not in line with the front-to-back pull)
+  // It sits in the gap between the lower-left display standoff and the driver board's left edge, so the harness runs straight up to the board's CAN connector.
   // A flat spot face takes the wall to 1.5 mm there, so the flange seats flat (not on the 3 deg draft) and the wall suits a thin-panel latch. Confirm the panel range and cutout against the Molex drawing.
-  let mf_y = -9 mm
-  let mf_z = 12 mm
-  sketch mf_face_plan on yz(-85.05 mm) { face = rect(13 mm, 15 mm, center: [mf_y, mf_z], corner: 1.5 mm) }
+  let mf_x = -54.1 mm
+  let mf_y = -8.5 mm
+  sketch mf_face_plan on xy(-51.96 mm) { face = rect(15 mm, 13 mm, center: [mf_x, mf_y], corner: 1.5 mm) }
   mf_face = cut(mf_face_plan, depth: 5 mm)
-  sketch mf_cut_plan on yz(-80 mm) { cutout = rect(7.9 mm, 8.4 mm, center: [mf_y, mf_z], corner: 0.4 mm) }
+  sketch mf_cut_plan on xy(-45 mm) { cutout = rect(8.4 mm, 7.9 mm, center: [mf_x, mf_y], corner: 0.4 mm) }
   mf_cutout = cut(mf_cut_plan, depth: 10 mm)
 
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])

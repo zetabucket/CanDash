@@ -46,8 +46,8 @@ Alarm limits are placeholders. Set them to your motor, inverter and cell limits 
 |---|---|---|
 | ![Front](enclosure/images/views/01_front.png) | ![Iso front](enclosure/images/views/02_iso_front.png) | ![Back](enclosure/images/views/03_back.png) |
 | Front | Iso front | Back |
-| ![Right side](enclosure/images/views/04_right_side.png) | ![Side connector](enclosure/images/views/05_side_connector.png) | ![Internals iso](enclosure/images/views/06_internals_iso.png) |
-| Right side | Side connector | Internals iso |
+| ![Right side](enclosure/images/views/04_right_side.png) | ![Bottom connector](enclosure/images/views/05_bottom_connector.png) | ![Internals iso](enclosure/images/views/06_internals_iso.png) |
+| Right side | Bottom connector | Internals iso |
 | ![Harness only](enclosure/images/views/07_harness_only.png) | ![Housing ribs](enclosure/images/views/08_housing_ribs.png) | ![Buck mount](enclosure/images/views/09_buck_mount.png) |
 | Harness only | Housing ribs | Buck mount |
 | ![Section connector](enclosure/images/views/10_section_connector.png) | ![Section buck](enclosure/images/views/11_section_buck.png) | ![Housing back inserts](enclosure/images/views/12_housing_back_inserts.png) |

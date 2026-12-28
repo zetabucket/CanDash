@@ -6,8 +6,8 @@ Design rules: one pull direction (front to back) for every feature except the si
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 111 mm, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`); the top stays flush with the frame because the module's height on the glass isn't on Waveshare's drawing. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. Micro-Fit 3.0 panel-mount plug through the left side wall (seen from the front). |
-| Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 40 mm). 5 to 45 V in, reverse protected to -40 V. |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
 | Where | Screw | Into |
@@ -25,7 +25,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 | 4 | CAN-L (ZombieVerter pin 43) | Green | Board CAN L |
 
 ## Internal harness (illustrative in the model)
-- 22 AWG TXL. Red/black run up from the connector and across the free band above the driver board to the Pololu's pin row. Yellow/green are a short twisted pair (about 20 mm) straight to the board's CAN connector.
+- 22 AWG TXL. Red/black run straight up from the connector in the gap left of the driver board, then across the free band above the board to the Pololu's pin row. Yellow/green are a twisted pair (about 45 mm, 3 twists) up the same gap to the board's CAN connector.
 - 5 V out: a short USB-C pigtail soldered to the Pololu's VOUT and GND, into the board's UART1 USB-C port. It needs a **sideways-angled USB-C plug, with the cable leaving upward** along the port's wide side. There is no longer room to turn a cable toward the back wall.
 - At the Pololu input, add the SMBJ24A TVS (about 39 V clamp, under the 45 V rating) and a 33 to 47 uF low-ESR electrolytic across VIN and GND, to absorb load-dump spikes and the LC ringing from the long 12 V feed.
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
@@ -33,13 +33,13 @@ Design rules: one pull direction (front to back) for every feature except the si
 
 ## Micro-Fit 3.0 connector
 - Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals, so the live +12 V side is the shrouded female.
-- It sits in the left tub wall, mating face out sideways, hidden behind the glass frame. A 13 x 15 mm spot face takes the wall to 1.5 mm, so the flange seats flat. **This cutout and spot face are undercuts (side action), which the owner accepted.**
+- It sits in the bottom wall at x = -54 mm (left of centre, seen from the front), mating face down, in the gap between the lower-left display standoff and the driver board. A 15 x 13 mm spot face takes the wall to 1.5 mm, so the flange seats flat. **This cutout and spot face are undercuts (side action), which the owner accepted.**
 - The housing envelope, panel thickness range and the 7.9 x 8.4 mm cutout are estimates, because I couldn't get Molex's drawing. Check them against the 43020-0400 drawing before printing or tooling.
-- It isn't sealed. Keep it out of any drip path in the dash, and leave about 30 mm beside the housing for the mating plug and its wires.
+- It isn't sealed; pointing it down keeps water from collecting in the mating face. Leave about 30 mm below the housing for the mating plug and its wires.
 
 ## Not yet measured (rough, adjustable parameters in the model)
 - Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These set the standoff length and housing depth.
-- Module height on the glass (sets how far the tub top could come in).
+- Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
 - Pololu mounting hole positions and pin order (estimated from the drawing outline).
 
 ## Ribs and stiffness
