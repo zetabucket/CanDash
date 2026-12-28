@@ -200,9 +200,10 @@ part "Housing" {
   // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) in a pocket in the bottom wall, mating face down
   // why: the owner asked for the Micro-Fit to exit from the bottom, and accepted that this pocket and cutout need a side action (not in line with the front-to-back pull)
   // why: the owner asked to inset the Micro-Fit so the mated plug can't take inadvertent loads. The flange sits at the top of a 9 mm pocket, so the pocket walls shroud the mating receptacle and take side loads off the connector.
-  // It sits in the gap between the lower-left display standoff and the driver board, moved 2.9 mm toward the back wall so the pocket's box clears the board.
+  // why: the owner asked to move it 10 mm away from the lower-left display standoff, so it now sits under the driver board's lower-left corner, 2.9 mm toward the back wall.
+  // CHECK ON THE REAL BOARD: the model's board parts are a rough 14 mm block over the whole board, which this pocket box, the connector and the harness overlap. Confirm the board's back is clear here before printing.
   // Confirm the panel range and cutout against the Molex drawing.
-  let mf_x = -54.1 mm
+  let mf_x = -44.1 mm
   let mf_y = -5.6 mm
   param mf_inset = 9 mm in 3..10 mm "Micro-Fit flange height above the bottom face (pocket depth)"
   let mf_seat = -51.96 mm + mf_inset
@@ -223,12 +224,12 @@ part "Housing" {
   // A low boss inside the bottom wall gives the tunnel its depth. The bosses stay behind the driver board (y > -12.4) and below its parts.
   let zt_y = -6 mm
   let zt_z = -52.35 mm
-  let zt_pts = [[-74 mm, zt_y], [-34 mm, zt_y], [6 mm, zt_y], [46 mm, zt_y]]
-  sketch zt_boss_plan on xy(-51 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-34 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
+  let zt_pts = [[-74 mm, zt_y], [-30 mm, zt_y], [6 mm, zt_y], [46 mm, zt_y]]
+  sketch zt_boss_plan on xy(-51 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-30 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
   zt_bosses = extrude(zt_boss_plan, 3.45 mm)
-  sketch zt_pocket_plan on xy(zt_z + 3.3 mm) { pockets = repeat(rect(5.2 mm, 3 mm, corner: 1 mm), at: [[-74 mm, zt_y - 3.5 mm], [-74 mm, zt_y + 3.5 mm], [-34 mm, zt_y - 3.5 mm], [-34 mm, zt_y + 3.5 mm], [6 mm, zt_y - 3.5 mm], [6 mm, zt_y + 3.5 mm], [46 mm, zt_y - 3.5 mm], [46 mm, zt_y + 3.5 mm]]) }
+  sketch zt_pocket_plan on xy(zt_z + 3.3 mm) { pockets = repeat(rect(5.2 mm, 3 mm, corner: 1 mm), at: [[-74 mm, zt_y - 3.5 mm], [-74 mm, zt_y + 3.5 mm], [-30 mm, zt_y - 3.5 mm], [-30 mm, zt_y + 3.5 mm], [6 mm, zt_y - 3.5 mm], [6 mm, zt_y + 3.5 mm], [46 mm, zt_y - 3.5 mm], [46 mm, zt_y + 3.5 mm]]) }
   zt_pockets = cut(zt_pocket_plan, depth: 6 mm)
-  sketch zt_tunnel_plan on xz(-zt_y + 5 mm) { tunnels = repeat(rect(5.2 mm, 1.8 mm, corner: 0.8 mm), at: [[-74 mm, zt_z + 2.4 mm], [-34 mm, zt_z + 2.4 mm], [6 mm, zt_z + 2.4 mm], [46 mm, zt_z + 2.4 mm]]) }
+  sketch zt_tunnel_plan on xz(-zt_y + 5 mm) { tunnels = repeat(rect(5.2 mm, 1.8 mm, corner: 0.8 mm), at: [[-74 mm, zt_z + 2.4 mm], [-30 mm, zt_z + 2.4 mm], [6 mm, zt_z + 2.4 mm], [46 mm, zt_z + 2.4 mm]]) }
   zt_tunnels = cut(zt_tunnel_plan, depth: 10 mm)
 
   // Side windows in the +X wall, in line with the board's two USB-C ports, so a cable plugs straight in for flashing

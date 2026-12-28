@@ -7,7 +7,7 @@ part "Molex Micro-Fit 3.0 mating receptacle, 4 circuit dual row (43025-0400), wi
   // rough: envelope estimated (14 mm long per Molex; about 9.6 x 7.6 mm body, latch arm on one side). Confirm against the 43025-0400 drawing.
   // Mated position: its front face meets the panel plug's mating end (zo - 1.8 mm), body hanging down out of the pocket.
   let zo = -42.96 mm
-  let xc = -54.1 mm
+  let xc = -44.1 mm
   let yc = -5.6 mm
   let zm = zo - 1.8 mm
   sketch body_plan on xy(zm - 14 mm) { body = rect(9.6 mm, 7.6 mm, center: [xc, yc], corner: 0.6 mm) }

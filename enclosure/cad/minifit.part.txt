@@ -8,7 +8,7 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   // Placed in housing/world coordinates in the bottom tub wall, mating face pointing down (-Z), between the lower-left display standoff and the driver board.
   // Ears along X; the flange sits on the flat top of a 9 mm pocket in the bottom wall (the owner asked for it to be inset).
   let zo = -42.96 mm
-  let xc = -54.1 mm
+  let xc = -44.1 mm
   let yc = -5.6 mm
 
   // Body: mating end 1.8 mm below the wall, wire end about 12 mm inside
