@@ -29,17 +29,20 @@ part "Housing" {
   // why: the owner asked to shrink the housing against the screen. Only a shallow frame holds the glass;
   // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom.
   // why: the owner asked for the housing to be centred, so the tub is symmetric about the frame's centre (about 3.5 mm spare above the module top, for the touch flex and the module's unmeasured height on the glass)
-  param mod_gap = 4.1 mm in 1..6 mm "Gap from the LCD module's sides and bottom to the tub wall"
+  // why: the owner asked for a whole-number M5 insert pattern, with the tub sized to stay concentric with the inserts.
+  // The tub is set from the insert pattern and the corner radius; the gap to the LCD module (about 4.14 mm at the sides, 4.18 mm at the bottom) follows.
+  param ins_px = 162 mm in 150..170 mm "M5 insert pattern, x (whole mm)"
+  param ins_pz = 96 mm in 85..100 mm "M5 insert pattern, z (whole mm)"
+  param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
   let frame_d = rim + display.glass_t + wall
-  let tub_w = 165.72 mm + 2 * mod_gap + 2 * wall
-  let tub_bot = -1.02 mm - 48.8 mm - mod_gap - wall
+  let tub_w = ins_px + 2 * corner_r
+  let tub_bot = -(ins_pz / 2 + corner_r)
   let tub_top = -tub_bot
   let tub_h = tub_top - tub_bot
   let tub_cy = (tub_top + tub_bot) / 2
   // M5 mounting inserts, moved in to sit inside the narrower tub
-  // why: the owner wants the body's outer corner radius concentric with any 4-corner feature. The tub grew 2.6 mm a side (mod_gap 1.5 to 4.1 mm) so an 8 mm corner radius
+  // why: the owner wants the body's outer corner radius concentric with any 4-corner feature. The tub is sized from the insert pattern so an 8 mm corner radius
   // centred on each M5 insert leaves a 2 mm wall round it and still clears the LCD module's corners.
-  param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
   let ins_x = tub_w / 2 - corner_r
   let ins_z = tub_top - corner_r
   let ins_pts = [[ins_x, ins_z], [-ins_x, ins_z], [ins_x, -ins_z], [-ins_x, -ins_z]]
@@ -188,7 +191,7 @@ part "Housing" {
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush with the outside pad faces (insert axis = pull direction).
   // McMaster hole: 0.278 in (7.06 mm) max at the top, 8 deg included taper, 11.9 mm min material thickness.
-  // why: the owner chose this insert. Each insert sits on the centre of a tub corner radius (pattern about 161.9 x 95.8 mm); the bosses merge into the corner walls
+  // why: the owner chose this insert. Each insert sits on the centre of a tub corner radius (a 162 x 96 mm pattern); the bosses merge into the corner walls
   param ins_hole = 7.06 mm in 6.8..7.2 mm "Insert hole, top diameter (McMaster max 0.278 in)"
   param ins_depth = 12 mm in 11.9..13 mm "Insert hole depth (>= 11.9 mm min material)"
   // why: the owner asked for the insert faces to stand 1 mm proud of the outside ribs, so the unit seats on the 4 pads, not on the ribs.

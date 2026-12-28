@@ -7,7 +7,7 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   // rough: envelope estimated for 3.00 mm pitch, 2 x 2 circuits. Confirm body size, panel thickness range and cutout against the 43020-0400 drawing before cutting tooling.
   // Placed in housing/world coordinates in the bottom tub wall, mating face pointing down (-Z), between the lower-left display standoff and the driver board.
   // Ears along X; the flange sits on the flat top of a 9 mm pocket in the bottom wall (the owner asked for it to be inset).
-  let zo = -45.56 mm
+  let zo = -45.64 mm
   let xc = -44.1 mm
   let yc = -5.6 mm
 
