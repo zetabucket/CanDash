@@ -6,10 +6,10 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   // why: the owner asked for a Micro-Fit 3.0 in the main housing, exiting from the bottom; the cutout needs a side action, which the owner accepted
   // rough: envelope estimated for 3.00 mm pitch, 2 x 2 circuits. Confirm body size, panel thickness range and cutout against the 43020-0400 drawing before cutting tooling.
   // Placed in housing/world coordinates in the bottom tub wall, mating face pointing down (-Z), between the lower-left display standoff and the driver board.
-  // Ears along X; the flange sits on a flat spot face under the wall.
-  let zo = -51.96 mm
-  let xc = -54.1 mm
-  let yc = -8.5 mm
+  // Ears along X; the flange sits on the flat top of a 9 mm pocket in the bottom wall (the owner asked for it to be inset).
+  let zo = -45.64 mm
+  let xc = -44.1 mm
+  let yc = -5.6 mm
 
   // Body: mating end 1.8 mm below the wall, wire end about 12 mm inside
   sketch body_plan on xy(zo - 1.8 mm) { body = rect(7.6 mm, 7.6 mm, center: [xc, yc], corner: 0.5 mm) }
@@ -20,9 +20,10 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   // Panel ears inside the wall
   sketch ear_plan on xy(zo + 1.7 mm) { ears = repeat(rect(2 mm, 4.5 mm), at: [[xc + 4.6 mm, yc], [xc - 4.6 mm, yc]]) }
   ears = extrude(ear_plan, 2 mm)
-  // Latch ramp on the +X side of the mating end
-  sketch latch_plan on xy(zo - 3 mm) { ramp = rect(1.6 mm, 2.6 mm, center: [xc + 4.6 mm, yc]) }
-  latch = extrude(latch_plan, 2.1 mm)
+  // Latch ramp on the -X side of the body, just above the mating end, where the receptacle's latch arm hooks over it
+  // why: the owner asked for the mating connector to be modelled; the latch faces -X so the arm has room in the pocket away from the driver board
+  sketch latch_plan on xy(zo - 1.75 mm) { ramp = rect(1.6 mm, 2.6 mm, center: [xc - 4.6 mm, yc]) }
+  latch = extrude(latch_plan, 0.7 mm)
   // Terminal cavities in the mating face, 2 x 2 at 3.00 mm pitch
   sketch cav_plan on xy(zo + 3.2 mm) { cavities = repeat(rect(2.2 mm, 2.2 mm), at: [[xc - 1.5 mm, yc - 1.5 mm], [xc + 1.5 mm, yc - 1.5 mm], [xc - 1.5 mm, yc + 1.5 mm], [xc + 1.5 mm, yc + 1.5 mm]]) }
   cavities = cut(cav_plan, depth: 5 mm)
