@@ -20,9 +20,10 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   // Panel ears inside the wall
   sketch ear_plan on xy(zo + 1.7 mm) { ears = repeat(rect(2 mm, 4.5 mm), at: [[xc + 4.6 mm, yc], [xc - 4.6 mm, yc]]) }
   ears = extrude(ear_plan, 2 mm)
-  // Latch ramp on the +X side of the mating end
-  sketch latch_plan on xy(zo - 3 mm) { ramp = rect(1.6 mm, 2.6 mm, center: [xc + 4.6 mm, yc]) }
-  latch = extrude(latch_plan, 2.1 mm)
+  // Latch ramp on the -X side of the body, just above the mating end, where the receptacle's latch arm hooks over it
+  // why: the owner asked for the mating connector to be modelled; the latch faces -X so the arm has room in the pocket away from the driver board
+  sketch latch_plan on xy(zo - 1.75 mm) { ramp = rect(1.6 mm, 2.6 mm, center: [xc - 4.6 mm, yc]) }
+  latch = extrude(latch_plan, 0.7 mm)
   // Terminal cavities in the mating face, 2 x 2 at 3.00 mm pitch
   sketch cav_plan on xy(zo + 3.2 mm) { cavities = repeat(rect(2.2 mm, 2.2 mm), at: [[xc - 1.5 mm, yc - 1.5 mm], [xc + 1.5 mm, yc - 1.5 mm], [xc - 1.5 mm, yc + 1.5 mm], [xc + 1.5 mm, yc + 1.5 mm]]) }
   cavities = cut(cav_plan, depth: 5 mm)
