@@ -31,12 +31,14 @@ Design rules: one pull direction (front to back) for every feature except the si
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
 - To reflash: remove the 4 display screws from behind, lift the display out, unplug the pigtail's USB-C, and plug in your PC there (switch on UART1).
 
-## Harness retention fingers
-- 4 L-shaped fingers on the inside of the back wall, each a 2 mm post and a 1.5 mm foot parallel to the wall:
-  - 2 on the vertical run left of the driver board (z = -20 and -10). Their feet sit 13 mm off the wall and hold the 12 V pair and the twisted CAN pair.
-  - 2 on the run above the board (x = -33 and 6). Their feet sit 10.5 mm off the wall and hold the 12 V pair on its way to the Pololu.
-- Behind each foot, a window goes through the ribs and the back wall (a shut-off). A core from behind forms the underside of the foot, so the fingers have no undercut. The posts and feet have straight sides so the windows line up with them.
-- Slide the wires in from the open side of each L before fitting the display.
+## Harness retention fingers (J-shaped, alternating)
+- There are 4 J-shaped fingers on the inside of the back wall. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip pointing back at the wall. The wires snap past the lip.
+- Each finger faces the opposite way to the one before. One post sits on one side of the bundle and the next post sits on the other side, so the pair holds the bundle from both sides.
+- They sit low and clamp the 22 AWG wires down onto the rib tops:
+  - **Vertical run, left of the board (z = -20 and -13):** the black wire lies on the rib tops with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 6.4 mm off the wall, about 3.2 mm above the rib tops, which is the bundle depth.
+  - **Run above the board (x = -33 and 6):** the 12 V pair lies side by side on the rib tops. The foot underside is 4.6 mm off the wall, 1.6 mm above the rib tops.
+- Behind each foot and lip, a window goes through the ribs and the back wall (a shut-off). A core from behind forms the underside, so the fingers have no undercut. The posts, feet and lips have straight sides so the windows line up with them.
+- The lip sizes are a first guess. Check the snap-in force on the first print, and trim the lip if a wire is hard to seat.
 
 ## Micro-Fit 3.0 connector
 - Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals, so the live +12 V side is the shrouded female.

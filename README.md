@@ -54,3 +54,5 @@ Alarm limits are placeholders. Set them to your motor, inverter and cell limits 
 | Section connector | Section buck | Housing back inserts |
 | ![Section insert](enclosure/images/views/13_section_insert.png) | ![Section display standoffs](enclosure/images/views/14_section_display_standoffs.png) | ![Harness fingers](enclosure/images/views/15_harness_fingers.png) |
 | Section insert | Display standoffs | Harness fingers |
+| ![Finger sections](enclosure/images/views/16_finger_sections.png) |  |  |
+| Finger sections |  |  |
