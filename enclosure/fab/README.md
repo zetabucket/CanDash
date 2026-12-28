@@ -2,7 +2,7 @@
 
 | File | What |
 |---|---|
-| `housing.step` | Housing (the only printed part). Print it back face down (ASA, no supports) |
+| `housing.step` | Housing (the only printed part). Print it back down on the 4 insert pads (ASA), with a 1 mm support layer under the outside rib tops |
 | `assembly.step` | Whole assembly with display, buck, connector, inserts and harness, for fit checks |
 
 STEP in mm, exported from the CAD in `../cad`. Hardware: McMaster 94180A363 inserts (4), M2 thread-forming screws (2) for the Pololu buck. See [../NOTES.md](../NOTES.md).

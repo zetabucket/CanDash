@@ -6,7 +6,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back down on the 4 insert pads, with a 1 mm support layer under the rib tops (the cells bridge about 20 mm) | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
 | Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
@@ -14,7 +14,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 |---|---|---|
 | Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 14 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
 | Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
-| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush. The bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush with 14 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
 
 ## Micro-Fit 3.0 pinout (pins chosen here, confirm on your harness drawing)
 | Pin | Signal | Wire | Goes to |
@@ -34,9 +34,10 @@ Design rules: one pull direction (front to back) for every feature except the si
 ## Harness retention fingers (J-shaped, alternating, drafted)
 - There are 4 J-shaped fingers on the inside of the back wall, each 12 mm wide along the wire. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip (1.4 mm long) pointing back at the wall. The wires snap past the lip.
 - Each finger faces the opposite way to the one before. One post sits on one side of the bundle and the next post sits on the other side, so the pair holds the bundle from both sides.
-- They sit low and clamp the 22 AWG wires down onto the rib tops:
-  - **Vertical run, left of the board (z = -20 and 13.5):** the black wire lies on the rib tops with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 6.4 mm off the wall, about 3.2 mm above the rib tops, which is the bundle depth.
-  - **Run above the board (x = -31 and 4):** the 12 V pair lies side by side on the rib tops. The foot underside is 4.6 mm off the wall, 1.6 mm above the rib tops.
+- They sit low and clamp the 22 AWG wires down onto the smooth inside of the back wall (the ribs are now outside):
+  - **Vertical run, left of the board (z = -21.15 and 16.96):** the black wire lies on the wall with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 3.4 mm off the wall, which is the bundle depth plus about 0.6 mm.
+  - **Run above the board (x = -23.2 and -1.2, now at z = 36):** the 12 V pair lies side by side on the wall. The foot underside is 1.6 mm off the wall.
+- Each finger's shut-off window (the opening through the back wall left by the back core) sits inside one outside hex cell, at least 2 mm clear of the rib walls, so no window breaks a rib. The rib grid was placed from the finger positions for this.
 - Every face has the 3 deg draft. Each finger starts as a block drafted toward the front, so the post's outer face, the tip and both ends lean in; the front core forms these.
 - The cavity under the foot and the gap under the lip are cut from the back through the wall, also with 3 deg draft. This gives the post's inner face, the foot's underside and the lip's inner face their draft the other way; a back core forms these through a shut-off window. No undercut.
 - The lip sizes are a first guess. Check the snap-in force on the first print, and trim the lip if a wire is hard to seat.
@@ -53,6 +54,6 @@ Design rules: one pull direction (front to back) for every feature except the si
 - Pololu mounting hole positions and pin order (estimated from the drawing outline).
 
 ## Ribs and stiffness
-- Hex grid: 22 mm cells, 1.4 mm thick at the root, 3 mm tall, over the whole inside of the back wall (the driver board sits about 4 mm off the wall). It merges into the side walls at the floor but doesn't climb them.
+- Hex grid on the **outside** of the back wall: 22 mm cells, 1.4 mm thick at the root, 3 mm tall, with 3 deg draft and a perimeter rib 5.5 mm in from the back edge. The inside wall is smooth, so the wires don't touch the ribs. Each display screw counterbore has a ring that ties the ribs in and keeps the screw path open. The 4 insert pads stand 1 mm proud of the rib tops.
 - Natural frequencies are hand estimates; no FE was run. With the pod gone the unit is lighter and the back wall is closed, so the lowest mode (whole unit on the 4 corner inserts, about 70 to 85 Hz before) should only go up. In the car, the dash bracket will probably set the lowest mode, so make it stiffer than the unit.
-- Model checks: the only undercuts are at the side connector, the housing prints back-down with no supports, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.
+- Model checks: the only undercuts are at the side connector, the housing prints back-down on its 4 pads with a thin support layer under the ribs, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.
