@@ -152,28 +152,34 @@ part "Housing" {
   pol_bosses = extrude(pol_boss_plan, 6 mm, draft: draft_a)
   pol_pilots = hole(back_face, at: [[22.9 mm, -45.3 mm], [37.1 mm, -45.3 mm]], d: m2_pilot, depth: 7 mm)
 
-  // J-shaped harness retention fingers: a post off the back wall, a foot parallel to it and a small lip at the tip. Each L faces the opposite way to the one before, so the pair captures the wires between them.
-  // why: the owner asked for L-shaped harness fingers with the housing cut so they have no undercut, alternating 180 deg every instance to capture the wire, set low to clamp the 22 AWG wires, with a slight hook (J shape). Behind each foot a window goes through the ribs and back wall (shut-off), so a core from behind forms the underside of the foot. Posts and feet have straight sides so the windows line up with them.
-  // Vertical run (12 V pair and twisted CAN pair, left of the driver board), feet clamp the wires on the rib tops (underside 6.4 mm off the wall: the twisted pair, or the stacked 12 V pair, is about 3.2 mm deep): z = -20 post on the left (x = -61.5), z = -13 post on the right (x = -50.7, clear of the driver board's PCB edge at -49.6)
-  sketch vf_post_plan on xz(0) { posts = rect(2 mm, 4 mm, center: [-61.5 mm, -20 mm]) + rect(2 mm, 4 mm, center: [-50.7 mm, -13 mm]) }
-  vf_posts = extrude(vf_post_plan, 7.9 mm)
-  sketch vf_foot_plan on xz(6.4 mm) { feet = rect(12 mm, 4 mm, center: [-56.5 mm, -20 mm]) + rect(11.8 mm, 4 mm, center: [-55.8 mm, -13 mm]) }
-  vf_feet = extrude(vf_foot_plan, 1.5 mm)
-  sketch vf_win_plan on xz(3.2 mm) { windows = rect(10 mm, 4 mm, center: [-55.5 mm, -20 mm]) + rect(10 mm, 4 mm, center: [-56.7 mm, -13 mm]) }
-  // J hook: a 0.8 mm lip at each foot tip, pointing back at the wall, so the bundle snaps past it. It lies inside the window's footprint, so it adds no undercut.
-  sketch vf_lip_plan on xz(5.6 mm) { lips = rect(1 mm, 4 mm, center: [-51 mm, -20 mm]) + rect(1 mm, 4 mm, center: [-61.2 mm, -13 mm]) }
-  vf_lips = extrude(vf_lip_plan, 0.8 mm)
-  vf_windows = cut(vf_win_plan, depth: 6 mm)
-  // Horizontal run (12 V pair above the driver board to the Pololu), feet clamp the side-by-side 12 V pair on the rib tops (underside 4.6 mm off the wall): x = -33 post above the wires (z = 27), x = 6 post below them (z = 21.2, above the board's tallest parts)
-  sketch hf_post_plan on xz(0) { posts = rect(4 mm, 2 mm, center: [-33 mm, 27 mm]) + rect(4 mm, 2 mm, center: [6 mm, 21.2 mm]) }
-  hf_posts = extrude(hf_post_plan, 6.1 mm)
-  sketch hf_foot_plan on xz(4.6 mm) { feet = rect(4 mm, 6.8 mm, center: [-33 mm, 24.6 mm]) + rect(4 mm, 6.2 mm, center: [6 mm, 23.3 mm]) }
-  hf_feet = extrude(hf_foot_plan, 1.5 mm)
-  sketch hf_win_plan on xz(3.2 mm) { windows = rect(4 mm, 4.8 mm, center: [-33 mm, 23.6 mm]) + rect(4 mm, 4.2 mm, center: [6 mm, 24.3 mm]) }
-  // J hook lips (0.8 mm), inside the windows' footprint
-  sketch hf_lip_plan on xz(3.8 mm) { lips = rect(4 mm, 1 mm, center: [-33 mm, 21.7 mm]) + rect(4 mm, 1 mm, center: [6 mm, 25.9 mm]) }
-  hf_lips = extrude(hf_lip_plan, 0.8 mm)
-  hf_windows = cut(hf_win_plan, depth: 6 mm)
+  // J-shaped harness retention fingers, 12 mm wide: a post off the back wall, a foot parallel to it and a 0.8 mm lip at the tip. Each faces the opposite way to the one before, so the pair captures the wires.
+  // why: the owner asked for L-shaped harness fingers with no undercut, alternating 180 deg every instance, set low to clamp the 22 AWG wires, with a slight hook (J), with the draft angle, and triple the width (12 mm).
+  // Each finger is a block drafted 3 deg toward the front (post outer face, tip and ends lean in: front core). The cavity under the foot and the gap under the lip are cut from the back through the wall with 3 deg draft (post inner face, foot underside, lip inner face: back core through a shut-off window). Back-face sketches mirror x.
+  // Vertical run left of the board (12 V pair stacked, twisted CAN pair beside it): feet 6.4 mm off the wall. Run above the board (12 V pair side by side): feet 4.6 mm off the wall.
+  sketch vf0_plan on xz(0) { block = rect(12 mm, 12 mm, center: [-56.500 mm, -20.000 mm]) }
+  vf0 = extrude(vf0_plan, 7.9 mm, draft: draft_a)
+  sketch vf0_cav_plan on tub.end { cavity = rect(9.145 mm, 12.600 mm, center: [56.032 mm, -20.000 mm]) }
+  vf0_cavity = cut(vf0_cav_plan, depth: 8.40 mm, draft: draft_a)
+  sketch vf0_gap_plan on tub.end { gap = rect(11.105 mm, 12.600 mm, center: [55.052 mm, -20.000 mm]) }
+  vf0_gap = cut(vf0_gap_plan, depth: 7.60 mm, draft: draft_a)
+  sketch vf1_plan on xz(0) { block = rect(12.3 mm, 12 mm, center: [-55.850 mm, 13.500 mm]) }
+  vf1 = extrude(vf1_plan, 7.9 mm, draft: draft_a)
+  sketch vf1_cav_plan on tub.end { cavity = rect(9.445 mm, 12.600 mm, center: [56.318 mm, 13.500 mm]) }
+  vf1_cavity = cut(vf1_cav_plan, depth: 8.40 mm, draft: draft_a)
+  sketch vf1_gap_plan on tub.end { gap = rect(11.405 mm, 12.600 mm, center: [57.298 mm, 13.500 mm]) }
+  vf1_gap = cut(vf1_gap_plan, depth: 7.60 mm, draft: draft_a)
+  sketch hf0_plan on xz(0) { block = rect(12 mm, 7.3 mm, center: [-31.000 mm, 24.350 mm]) }
+  hf0 = extrude(hf0_plan, 6.1 mm, draft: draft_a)
+  sketch hf0_cav_plan on tub.end { cavity = rect(12.600 mm, 4.351 mm, center: [31.000 mm, 23.929 mm]) }
+  hf0_cavity = cut(hf0_cav_plan, depth: 6.60 mm, draft: draft_a)
+  sketch hf0_gap_plan on tub.end { gap = rect(12.600 mm, 6.405 mm, center: [31.000 mm, 22.902 mm]) }
+  hf0_gap = cut(hf0_gap_plan, depth: 5.80 mm, draft: draft_a)
+  sketch hf1_plan on xz(0) { block = rect(12 mm, 6.7 mm, center: [4.000 mm, 23.550 mm]) }
+  hf1 = extrude(hf1_plan, 6.1 mm, draft: draft_a)
+  sketch hf1_cav_plan on tub.end { cavity = rect(12.600 mm, 3.751 mm, center: [-4.000 mm, 23.971 mm]) }
+  hf1_cavity = cut(hf1_cav_plan, depth: 6.60 mm, draft: draft_a)
+  sketch hf1_gap_plan on tub.end { gap = rect(12.600 mm, 5.805 mm, center: [-4.000 mm, 24.998 mm]) }
+  hf1_gap = cut(hf1_gap_plan, depth: 5.80 mm, draft: draft_a)
 
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush from the back (insert axis = pull direction).

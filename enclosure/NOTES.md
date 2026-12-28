@@ -31,13 +31,14 @@ Design rules: one pull direction (front to back) for every feature except the si
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
 - To reflash: remove the 4 display screws from behind, lift the display out, unplug the pigtail's USB-C, and plug in your PC there (switch on UART1).
 
-## Harness retention fingers (J-shaped, alternating)
-- There are 4 J-shaped fingers on the inside of the back wall. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip pointing back at the wall. The wires snap past the lip.
+## Harness retention fingers (J-shaped, alternating, drafted)
+- There are 4 J-shaped fingers on the inside of the back wall, each 12 mm wide along the wire. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip (1.4 mm long) pointing back at the wall. The wires snap past the lip.
 - Each finger faces the opposite way to the one before. One post sits on one side of the bundle and the next post sits on the other side, so the pair holds the bundle from both sides.
 - They sit low and clamp the 22 AWG wires down onto the rib tops:
-  - **Vertical run, left of the board (z = -20 and -13):** the black wire lies on the rib tops with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 6.4 mm off the wall, about 3.2 mm above the rib tops, which is the bundle depth.
-  - **Run above the board (x = -33 and 6):** the 12 V pair lies side by side on the rib tops. The foot underside is 4.6 mm off the wall, 1.6 mm above the rib tops.
-- Behind each foot and lip, a window goes through the ribs and the back wall (a shut-off). A core from behind forms the underside, so the fingers have no undercut. The posts, feet and lips have straight sides so the windows line up with them.
+  - **Vertical run, left of the board (z = -20 and 13.5):** the black wire lies on the rib tops with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 6.4 mm off the wall, about 3.2 mm above the rib tops, which is the bundle depth.
+  - **Run above the board (x = -31 and 4):** the 12 V pair lies side by side on the rib tops. The foot underside is 4.6 mm off the wall, 1.6 mm above the rib tops.
+- Every face has the 3 deg draft. Each finger starts as a block drafted toward the front, so the post's outer face, the tip and both ends lean in; the front core forms these.
+- The cavity under the foot and the gap under the lip are cut from the back through the wall, also with 3 deg draft. This gives the post's inner face, the foot's underside and the lip's inner face their draft the other way; a back core forms these through a shut-off window. No undercut.
 - The lip sizes are a first guess. Check the snap-in force on the first print, and trim the lip if a wire is hard to seat.
 
 ## Micro-Fit 3.0 connector
