@@ -7,7 +7,7 @@
 | ![iso](images/views/02_iso_front.png) | ![bottom connector](images/views/05_bottom_connector.png) |
 | ![internals](images/views/06_internals_iso.png) | ![ribs](images/views/08_housing_ribs.png) |
 
-One ASA housing, printed back-down on its 4 insert pads (thin support under the outside ribs): a 198 x 116 mm glass frame with a centred 173 x 107 mm tub behind it that hugs the screen, 27 mm deep overall. A Pololu D30V30F5 5 V buck sits inside the tub, so there is no rear pod. Power and CAN come in through a Micro-Fit 3.0 4-pin connector on the bottom, pointing down. Hex ribs on the outside of the back wall stiffen it and keep the inside smooth for the harness. Mounts with 4 M5 screws into McMaster 94180A363 brass heat-set inserts in pads that stand 1 mm proud of the ribs (154 x 80 mm pattern). The buck's USB-C pigtail needs a sideways-angled plug.
+One ASA housing, printed back-down on its 4 insert pads (thin support under the outside ribs): a 198 x 116 mm glass frame with a centred 173 x 107 mm tub behind it that hugs the screen, 27 mm deep overall. A Pololu D30V30F5 5 V buck sits inside the tub, so there is no rear pod. Power and CAN come in through a Micro-Fit 3.0 4-pin connector inset 6 mm into the bottom, pointing down, with zip-tie anchors along the bottom for its cable. Side windows line up with the board's two USB-C ports for flashing. Hex ribs on the outside of the back wall stiffen it and keep the inside smooth for the harness. Mounts with 4 M5 screws into McMaster 94180A363 brass heat-set inserts in pads that stand 1 mm proud of the ribs (154 x 80 mm pattern). The buck's USB-C pigtail needs a sideways-angled plug.
 
 - STEP files: [fab/](fab/)
 - CAD: `cad/` (Partdown text), 3D model at https://claude.ai/artifact/6Z8pcXC1U1K4bxSQ2XRaGW

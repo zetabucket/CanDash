@@ -2,7 +2,7 @@
 
 ## Parts (rev 9: one housing, no rear pod, Pololu buck inside)
 Display sizes are from Waveshare's official drawing (touch version). The display hangs on its own 4 rear M3 brass inserts (126.20 x 65.65 mm pattern).
-Design rules: one pull direction (front to back) for every feature except the side connector cutout, about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
+Design rules: one pull direction (front to back) for every feature except the Micro-Fit pocket, the zip-tie anchors and the USB side windows (side actions, all owner requests), about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
 
 | Part | Print | Notes |
 |---|---|---|
@@ -29,7 +29,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 - 5 V out: a short USB-C pigtail soldered to the Pololu's VOUT and GND, into the board's UART1 USB-C port. It needs a **sideways-angled USB-C plug, with the cable leaving upward** along the port's wide side. There is no longer room to turn a cable toward the back wall.
 - At the Pololu input, add the SMBJ24A TVS (about 39 V clamp, under the 45 V rating) and a 33 to 47 uF low-ESR electrolytic across VIN and GND, to absorb load-dump spikes and the LC ringing from the long 12 V feed.
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
-- To reflash: remove the 4 display screws from behind, lift the display out, unplug the pigtail's USB-C, and plug in your PC there (switch on UART1).
+- To reflash: plug a USB-C cable straight in through the side windows in the right-hand wall (seen from the front). The upper window lines up with UART1, which normally carries the Pololu pigtail; reach in and unplug the pigtail first, or move the pigtail to the native USB-C port and keep UART1 free for flashing. **Don't connect a PC while the Pololu is powered**: the PC's 5 V and the Pololu's 5 V would meet on the board's VBUS. The lower window's position for the native USB-C port is an estimate (param `usb2_z`); measure the board and adjust it.
 
 ## Harness retention fingers (J-shaped, alternating, drafted)
 - There are 4 J-shaped fingers on the inside of the back wall, each 12 mm wide along the wire. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip (1.4 mm long) pointing back at the wall. The wires snap past the lip.
@@ -44,11 +44,16 @@ Design rules: one pull direction (front to back) for every feature except the si
 
 ## Micro-Fit 3.0 connector
 - Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals, so the live +12 V side is the shrouded female.
-- It sits in the bottom wall at x = -54 mm (left of centre, seen from the front), mating face down, in the gap between the lower-left display standoff and the driver board. A 15 x 13 mm spot face takes the wall to 1.5 mm, so the flange seats flat. **This cutout and spot face are undercuts (side action), which the owner accepted.**
+- It sits in the bottom wall at x = -54 mm (left of centre, seen from the front), mating face down, **inset 6 mm**: the flange seats on the flat top of a 12.8 x 10.8 mm pocket, so the pocket walls shroud the mating receptacle and take side loads off the connector. A 1.2 mm box around the pocket sits inside the tub, behind the driver board. **The pocket and cutout are undercuts (side action), which the owner accepted.**
 - The housing envelope, panel thickness range and the 7.9 x 8.4 mm cutout are estimates, because I couldn't get Molex's drawing. Check them against the 43020-0400 drawing before printing or tooling.
 - It isn't sealed; pointing it down keeps water from collecting in the mating face. Leave about 30 mm below the housing for the mating plug and its wires.
 
+## Zip-tie anchors (bottom face)
+- Four debossed anchors along the bottom face, at x = -74, -34, 6 and 46 mm (y = -6), for tying the Micro-Fit's cable to the bottom in either direction. Each has two 5.2 x 3 mm pockets joined by a 5.2 x 1.8 mm tunnel under a 4 mm bar with a 1.5 mm skin. They take ties up to 4.8 mm wide. A low boss inside the bottom wall behind each one gives the tunnel its depth.
+- The bar is a 1.5 mm skin of printed ASA. Use it to locate the cable, not to carry it: support the cable's weight at the dash too.
+
 ## Not yet measured (rough, adjustable parameters in the model)
+- Native USB-C port position on the board (param `usb2_z`), for the lower side window.
 - Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These set the standoff length and housing depth.
 - Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
 - Pololu mounting hole positions and pin order (estimated from the drawing outline).
@@ -56,4 +61,4 @@ Design rules: one pull direction (front to back) for every feature except the si
 ## Ribs and stiffness
 - Hex grid on the **outside** of the back wall: 22 mm cells, 1.4 mm thick at the root, 3 mm tall, with 3 deg draft and a perimeter rib 5.5 mm in from the back edge. The inside wall is smooth, so the wires don't touch the ribs. Each display screw counterbore has a ring that ties the ribs in and keeps the screw path open. The 4 insert pads stand 1 mm proud of the rib tops.
 - Natural frequencies are hand estimates; no FE was run. With the pod gone the unit is lighter and the back wall is closed, so the lowest mode (whole unit on the 4 corner inserts, about 70 to 85 Hz before) should only go up. In the car, the dash bracket will probably set the lowest mode, so make it stiffer than the unit.
-- Model checks: the only undercuts are at the side connector, the housing prints back-down on its 4 pads with a thin support layer under the ribs, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.
+- Model checks: the only undercuts are the Micro-Fit pocket, the zip-tie anchors and the USB side windows, the housing prints back-down on its 4 pads with a thin support layer under the ribs, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.

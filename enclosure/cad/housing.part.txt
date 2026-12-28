@@ -197,16 +197,47 @@ part "Housing" {
   // Tapered hole: 7.06 mm at the mouth, 4 deg a side (8 deg included); d is the floor size
   ins_holes = hole(pad_face, at: [[77 mm, -40 mm], [-77 mm, -40 mm], [77 mm, 40 mm], [-77 mm, 40 mm]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
 
-  // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) through the bottom wall, mating face down
-  // why: the owner asked for the Micro-Fit to exit from the bottom (it was on the left side wall), and accepted that this cutout and spot face need a side action (not in line with the front-to-back pull)
-  // It sits in the gap between the lower-left display standoff and the driver board's left edge, so the harness runs straight up to the board's CAN connector.
-  // A flat spot face takes the wall to 1.5 mm there, so the flange seats flat (not on the 3 deg draft) and the wall suits a thin-panel latch. Confirm the panel range and cutout against the Molex drawing.
+  // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) in a pocket in the bottom wall, mating face down
+  // why: the owner asked for the Micro-Fit to exit from the bottom, and accepted that this pocket and cutout need a side action (not in line with the front-to-back pull)
+  // why: the owner asked to inset the Micro-Fit so the mated plug can't take inadvertent loads. The flange sits at the top of a 6 mm pocket, so the pocket walls shroud the mating receptacle and take side loads off the connector.
+  // It sits in the gap between the lower-left display standoff and the driver board, moved 2.9 mm toward the back wall so the pocket's box clears the board.
+  // Confirm the panel range and cutout against the Molex drawing.
   let mf_x = -54.1 mm
-  let mf_y = -8.5 mm
-  sketch mf_face_plan on xy(-51.96 mm) { face = rect(15 mm, 13 mm, center: [mf_x, mf_y], corner: 1.5 mm) }
-  mf_face = cut(mf_face_plan, depth: 5 mm)
-  sketch mf_cut_plan on xy(-45 mm) { cutout = rect(8.4 mm, 7.9 mm, center: [mf_x, mf_y], corner: 0.4 mm) }
-  mf_cutout = cut(mf_cut_plan, depth: 10 mm)
+  let mf_y = -5.6 mm
+  param mf_inset = 6 mm in 3..8 mm "Micro-Fit flange height above the bottom face (pocket depth)"
+  let mf_seat = -51.96 mm + mf_inset
+  // Box around the pocket, inside the tub: 1.2 mm walls, 1.5 mm panel over the flange
+  sketch mf_box_plan on xy(-51 mm) { box = rect(15.2 mm, 13.2 mm, center: [mf_x, mf_y], corner: 1.5 mm) }
+  mf_box = extrude(mf_box_plan, mf_seat + 1.5 mm + 51 mm)
+  // Pocket from the bottom face up to the flange seat: the 12 x 10 mm flange plus 0.4 mm a side
+  sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(12.8 mm, 10.8 mm, center: [mf_x, mf_y], corner: 0.8 mm) }
+  mf_pocket = cut(mf_pocket_plan, depth: 10 mm)
+  sketch mf_cut_plan on xy(mf_seat + 3 mm) { cutout = rect(8.4 mm, 7.9 mm, center: [mf_x, mf_y], corner: 0.4 mm) }
+  mf_cutout = cut(mf_cut_plan, depth: 6 mm)
+
+  // Debossed zip-tie anchors on the bottom face, for tying the Micro-Fit's cable along the bottom either way
+  // why: the owner asked for debossed zip-tie mounting features on the bottom so they can route the connector's cable.
+  // Each anchor: two 5.2 x 3 mm pockets in the bottom face joined by a 5.2 x 1.8 mm tunnel under a 4 mm bar (1.5 mm skin), for ties up to 4.8 mm wide.
+  // A low boss inside the bottom wall gives the tunnel its depth. The bosses stay behind the driver board (y > -12.4) and below its parts.
+  let zt_y = -6 mm
+  let zt_z = -52.35 mm
+  let zt_pts = [[-74 mm, zt_y], [-34 mm, zt_y], [6 mm, zt_y], [46 mm, zt_y]]
+  sketch zt_boss_plan on xy(-51 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-34 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
+  zt_bosses = extrude(zt_boss_plan, 3.45 mm)
+  sketch zt_pocket_plan on xy(zt_z + 3.3 mm) { pockets = repeat(rect(5.2 mm, 3 mm), at: [[-74 mm, zt_y - 3.5 mm], [-74 mm, zt_y + 3.5 mm], [-34 mm, zt_y - 3.5 mm], [-34 mm, zt_y + 3.5 mm], [6 mm, zt_y - 3.5 mm], [6 mm, zt_y + 3.5 mm], [46 mm, zt_y - 3.5 mm], [46 mm, zt_y + 3.5 mm]]) }
+  zt_pockets = cut(zt_pocket_plan, depth: 6 mm)
+  sketch zt_tunnel_plan on xz(-zt_y + 5 mm) { tunnels = repeat(rect(5.2 mm, 1.8 mm), at: [[-74 mm, zt_z + 2.4 mm], [-34 mm, zt_z + 2.4 mm], [6 mm, zt_z + 2.4 mm], [46 mm, zt_z + 2.4 mm]]) }
+  zt_tunnels = cut(zt_tunnel_plan, depth: 10 mm)
+
+  // Side windows in the +X wall, in line with the board's two USB-C ports, so a cable plugs straight in for flashing
+  // why: the owner asked for cutouts on the side at UART1 and the USB-C port so it's easy to plug in and flash the board. They need a side action.
+  // UART1 (modelled) at z = 4.6; the native USB-C position is an estimate until measured. Each window passes a USB-C overmould up to about 12.5 x 7.5 mm.
+  param usb2_z = -10.4 mm in -30..20 mm "Native USB-C port height (estimate: measure on the board)"
+  sketch usb_win_plan on yz(95 mm) {
+    uart1 = rect(10 mm, 14 mm, center: [-10.1 mm, 4.6 mm], corner: 2 mm)
+    usb = rect(10 mm, 14 mm, center: [-10.1 mm, usb2_z], corner: 2 mm)
+  }
+  usb_windows = cut(usb_win_plan, depth: 25 mm)
 
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame print_bed = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
