@@ -12,7 +12,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 ## Screws
 | Where | Screw | Into |
 |---|---|---|
-| Display to housing (4) | M3 x 16 socket head machine screw, counterbored 3.2 mm | Display's own brass inserts |
+| Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 14 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
 | Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
 | Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush. The bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
 

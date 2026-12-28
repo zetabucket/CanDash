@@ -52,5 +52,5 @@ Alarm limits are placeholders. Set them to your motor, inverter and cell limits 
 | Harness only | Housing ribs | Buck mount |
 | ![Section connector](enclosure/images/views/10_section_connector.png) | ![Section buck](enclosure/images/views/11_section_buck.png) | ![Housing back inserts](enclosure/images/views/12_housing_back_inserts.png) |
 | Section connector | Section buck | Housing back inserts |
-| ![Section insert](enclosure/images/views/13_section_insert.png) |  |  |
-| Section insert |  |  |
+| ![Section insert](enclosure/images/views/13_section_insert.png) | ![Section display standoffs](enclosure/images/views/14_section_display_standoffs.png) |  |
+| Section insert | Display standoffs |  |

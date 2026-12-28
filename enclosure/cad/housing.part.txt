@@ -135,12 +135,14 @@ part "Housing" {
   ribs = extrude(ribs_plan, 3 mm, draft: draft_a)
 
 
-  // Four standoffs off the back wall to the display's M3 inserts
-  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
+  // Four thin-walled standoffs off the back wall to the display's M3 inserts
+  // why: the owner asked for a deep counterbore with a thin wall instead of a solid post needing a long screw. The head sits at the bottom of a 6.2 mm counterbore, 2 mm from the post tip, so a short screw reaches the insert.
+  param floor_t = 2 mm in 1.5..3 mm "Screw seat thickness at the standoff tip"
+  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
   standoffs = extrude(standoff_plan, standoff, draft: draft_a)
   frame back_face = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
-  // M3 x 16 socket head (counterbored 3.2 mm into the standoff); about 4 mm into the display insert
-  display_screws = hole(back_face, at: [[m3_x, -m3_top], [-m3_x, -m3_top], [m3_x, -m3_bot], [-m3_x, -m3_bot]], d: 3.4 mm, counterbore_d: 6.5 mm, counterbore_depth: 3.2 mm, depth: wall + standoff + 1 mm)
+  // M3 x 6 socket head (5.5 mm head) at the bottom of the counterbore: 2 mm seat plus about 4 mm into the display insert. Wall about 1.7 mm at the root and 1 mm at the tip (3 deg draft outside)
+  display_screws = hole(back_face, at: [[m3_x, -m3_top], [-m3_x, -m3_top], [m3_x, -m3_bot], [-m3_x, -m3_bot]], d: 3.4 mm, counterbore_d: 6.2 mm, counterbore_depth: wall + standoff - floor_t, depth: wall + standoff + 1 mm)
 
   // why: the owner switched to the Pololu D30V30F5 and asked to repackage, so the rear pod, its opening, its 4 screw bosses and the tie anchors are gone. The back wall is closed and ribbed all over.
   // Two M2 standoffs for the Pololu, 6 mm tall so its pin tails clear the 3 mm ribs. M2 thread-forming screws into 1.6 mm pilots.
