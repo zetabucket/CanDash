@@ -131,7 +131,8 @@ part "Housing" {
     h7 = c56 + c57 + c58 + c59
     raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
     // drop slivers under 1 mm wide, which the draft would close up
-    grid = offset(offset(raw, -0.5 mm), 0.5 mm)
+    // why: the owner's rule is 1 mm inner radii on edges along the pull, so the cell corners are rounded 1 mm (close by 1 mm)
+    grid = offset(offset(offset(offset(raw, -0.5 mm), 0.5 mm), 1 mm), -1 mm)
   }
   ribs = extrude(ribs_plan, rib_h, down: true, draft: draft_a)
 
@@ -159,29 +160,29 @@ part "Housing" {
   // why: the owner asked for L-shaped harness fingers with no undercut, alternating 180 deg every instance, set low to clamp the 22 AWG wires, with a slight hook (J), with the draft angle, and triple the width (12 mm).
   // Each finger is a block drafted 3 deg toward the front (post outer face, tip and ends lean in: front core). The cavity under the foot and the gap under the lip are cut from the back through the wall with 3 deg draft (post inner face, foot underside, lip inner face: back core through a shut-off window). Back-face sketches mirror x.
   // Vertical run over the board's lower-left edge, straight up from the Micro-Fit (12 V pair stacked, twisted CAN pair beside it): feet 6.4 mm off the wall. Run above the board (12 V pair side by side): feet 4.6 mm off the wall.
-  sketch vf0_plan on xz(0) { block = rect(12 mm, 12 mm, center: [-46.500 mm, -21.150 mm]) }
+  sketch vf0_plan on xz(0) { block = rect(12 mm, 12 mm, center: [-46.500 mm, -21.150 mm], corner: 2 mm) }
   vf0 = extrude(vf0_plan, 4.9 mm, draft: draft_a)
-  sketch vf0_cav_plan on tub.end { cavity = rect(8.988 mm, 12.600 mm, center: [46.111 mm, -21.150 mm]) }
+  sketch vf0_cav_plan on tub.end { cavity = rect(8.988 mm, 14.200 mm, center: [46.111 mm, -21.150 mm], corner: 1 mm) }
   vf0_cavity = cut(vf0_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch vf0_gap_plan on tub.end { gap = rect(11.105 mm, 12.600 mm, center: [45.052 mm, -21.150 mm]) }
+  sketch vf0_gap_plan on tub.end { gap = rect(11.105 mm, 14.200 mm, center: [45.052 mm, -21.150 mm], corner: 1 mm) }
   vf0_gap = cut(vf0_gap_plan, depth: 4.60 mm, draft: draft_a)
-  sketch vf1_plan on xz(0) { block = rect(12.3 mm, 12 mm, center: [-45.850 mm, 16.955 mm]) }
+  sketch vf1_plan on xz(0) { block = rect(12.3 mm, 12 mm, center: [-45.850 mm, 16.955 mm], corner: 2 mm) }
   vf1 = extrude(vf1_plan, 4.9 mm, draft: draft_a)
-  sketch vf1_cav_plan on tub.end { cavity = rect(9.288 mm, 12.600 mm, center: [46.239 mm, 16.955 mm]) }
+  sketch vf1_cav_plan on tub.end { cavity = rect(9.288 mm, 14.200 mm, center: [46.239 mm, 16.955 mm], corner: 1 mm) }
   vf1_cavity = cut(vf1_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch vf1_gap_plan on tub.end { gap = rect(11.405 mm, 12.600 mm, center: [47.298 mm, 16.955 mm]) }
+  sketch vf1_gap_plan on tub.end { gap = rect(11.405 mm, 14.200 mm, center: [47.298 mm, 16.955 mm], corner: 1 mm) }
   vf1_gap = cut(vf1_gap_plan, depth: 4.60 mm, draft: draft_a)
-  sketch hf0_plan on xz(0) { block = rect(12 mm, 7.3 mm, center: [-35.200 mm, 36.558 mm]) }
+  sketch hf0_plan on xz(0) { block = rect(12 mm, 7.3 mm, center: [-35.200 mm, 36.558 mm], corner: 2 mm) }
   hf0 = extrude(hf0_plan, 3.1 mm, draft: draft_a)
-  sketch hf0_cav_plan on tub.end { cavity = rect(12.600 mm, 4.193 mm, center: [35.200 mm, 36.216 mm]) }
+  sketch hf0_cav_plan on tub.end { cavity = rect(14.200 mm, 4.193 mm, center: [35.200 mm, 36.216 mm], corner: 1 mm) }
   hf0_cavity = cut(hf0_cav_plan, depth: 3.60 mm, draft: draft_a)
-  sketch hf0_gap_plan on tub.end { gap = rect(12.600 mm, 6.405 mm, center: [35.200 mm, 35.110 mm]) }
+  sketch hf0_gap_plan on tub.end { gap = rect(14.200 mm, 6.405 mm, center: [35.200 mm, 35.110 mm], corner: 1 mm) }
   hf0_gap = cut(hf0_gap_plan, depth: 2.80 mm, draft: draft_a)
-  sketch hf1_plan on xz(0) { block = rect(12 mm, 6.7 mm, center: [-13.200 mm, 35.758 mm]) }
+  sketch hf1_plan on xz(0) { block = rect(12 mm, 6.7 mm, center: [-13.200 mm, 35.758 mm], corner: 2 mm) }
   hf1 = extrude(hf1_plan, 3.1 mm, draft: draft_a)
-  sketch hf1_cav_plan on tub.end { cavity = rect(12.600 mm, 3.593 mm, center: [13.200 mm, 36.100 mm]) }
+  sketch hf1_cav_plan on tub.end { cavity = rect(14.200 mm, 3.593 mm, center: [13.200 mm, 36.100 mm], corner: 1 mm) }
   hf1_cavity = cut(hf1_cav_plan, depth: 3.60 mm, draft: draft_a)
-  sketch hf1_gap_plan on tub.end { gap = rect(12.600 mm, 5.805 mm, center: [13.200 mm, 37.205 mm]) }
+  sketch hf1_gap_plan on tub.end { gap = rect(14.200 mm, 5.805 mm, center: [13.200 mm, 37.205 mm], corner: 1 mm) }
   hf1_gap = cut(hf1_gap_plan, depth: 2.80 mm, draft: draft_a)
 
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
@@ -199,6 +200,8 @@ part "Housing" {
   // Inside bosses 4 mm shorter than before, so the material under the insert stays 15 mm
   sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 13 mm), at: ins_pts) }
   ins_bosses = extrude(ins_boss_plan, 9 mm, draft: draft_a)
+  // why: the owner's rule is 1 mm inner radii on edges along the pull, so each boss blends into the tub corner
+  ins_root = fillet(edges(ins_bosses, hollow, concave), 1 mm)
   frame pad_face = place(origin: [0, pad_top, 0], z: [0, 1, 0], x: [1, 0, 0])
   // Tapered hole: 7.06 mm at the mouth, 4 deg a side (8 deg included); d is the floor size
   ins_holes = hole(pad_face, at: [[ins_x, -ins_z], [-ins_x, -ins_z], [ins_x, ins_z], [-ins_x, ins_z]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
@@ -238,11 +241,13 @@ part "Housing" {
   let zt_w = 12 mm
   let zt_back_y = y_front + frame_d
   // Foot: from the front face, below the glass, down to the anchor's bottom
-  sketch zt_foot_plan on xz(-y_front) { feet = repeat(rect(zt_w, -height / 2 + 1.3 mm - zt_bot, center: [0 mm, (-height / 2 + 1.3 mm + zt_bot) / 2], corner: 1 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  sketch zt_foot_plan on xz(-y_front) { feet = repeat(rect(zt_w, -height / 2 + 1.3 mm - zt_bot, center: [0 mm, (-height / 2 + 1.3 mm + zt_bot) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
   zt_feet = extrude(zt_foot_plan, zt_end_y - y_front, down: true, draft: draft_a)
   // Block behind the frame, up into the bottom wall
-  sketch zt_block_plan on xz(-zt_back_y) { blocks = repeat(rect(zt_w - 2 * frame_d * tan(draft_a), tub_bot + 1.2 mm + height / 2, center: [0 mm, (tub_bot + 1.2 mm - height / 2) / 2], corner: 1 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  sketch zt_block_plan on xz(-zt_back_y) { blocks = repeat(rect(zt_w - 2 * frame_d * tan(draft_a), tub_bot + 1.2 mm + height / 2, center: [0 mm, (tub_bot + 1.2 mm - height / 2) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
   zt_blocks = extrude(zt_block_plan, zt_end_y - zt_back_y, down: true, draft: draft_a)
+  // why: the owner's rule is 1 mm inner radii on edges along the pull, so each block blends into the bottom face
+  zt_root = fillet(edges(zt_blocks, tub, concave), 1 mm)
   // Tie passage, from the back face (narrows toward the front), floor = bar top at the bar
   let zt_pass_floor = zt_bar_top - (2 mm - zt_bar_y) * tan(draft_a)
   sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + 0.8 mm - zt_pass_floor, center: [0 mm, (tub_bot + 0.8 mm + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }

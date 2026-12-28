@@ -2,7 +2,7 @@
 
 ## Parts (rev 9: one housing, no rear pod, Pololu buck inside)
 Display sizes are from Waveshare's official drawing (touch version). The display hangs on its own 4 rear M3 brass inserts (126.20 x 65.65 mm pattern).
-Design rules: one pull direction (front to back) for every feature except the Micro-Fit pocket and the USB side windows (side actions, both owner requests), about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
+Design rules: one pull direction (front to back) for every feature except the Micro-Fit pocket and the USB side windows (side actions, both owner requests), about 2 mm walls, 3 deg draft everywhere, 1 mm inside and 2 mm outside radii on edges that run along the pull (the owner's rule; exceptions below), no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
 
 | Part | Print | Notes |
 |---|---|---|
@@ -54,6 +54,10 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - Four anchors along the bottom face, at x = -74, -30, 6 and 46 mm, for tying the Micro-Fit's cable to the bottom in either direction. Each is a 12 mm wide block that runs forward to the front face. It ends in a small foot about 1.9 mm below the glass frame's bottom edge. A 6 mm wide, 2.1 mm high tie passage runs front-to-back over a 3 mm long bar near the front. They take ties up to 4.8 mm wide, and the cable sits under the bar.
 - No undercuts (the owner's rule). The glass frame overhangs the bottom face by 1.9 mm, so nothing behind it may face forward. Every outside face of the block drafts toward the back. The tie passage is cut from the back face, so a rear core forms it and leaves a groove in the bottom face behind the bar. The space in front of the bar is below the frame edge and is formed from the front.
 - The bar is about 1 mm of ASA. Use it to locate the cable, not to carry it: support the cable's weight at the dash too.
+
+## Edge radii (edges that run along the pull)
+- Done: the outside corners (7 mm frame, 8 mm tub), the hex cells (1 mm), the finger blocks (2 mm) and their shut-off windows (1 mm), the zip-tie blocks (1.5 mm, the most that fits a 3.1 mm block) and their passages (1 mm), and 1 mm blends where the insert bosses meet the tub corners and the zip-tie blocks meet the bottom face. Round bosses, standoffs and pads need nothing.
+- Still sharp, because the feature is smaller than the radius: the 1.4 mm rib ends and the finger hook tips, and the edges of the 0.8 mm tie groove in the bottom face. The Micro-Fit pocket and the USB windows are side-action features, so their edges run across the pull.
 
 ## Not yet measured (rough, adjustable parameters in the model)
 - **Check before printing:** the back of the driver board must be clear in an 18 x 13 mm patch around the Micro-Fit (x = -55 to -36 mm, y = -12 to 0) for about 12 mm up from the inside floor. The model's board parts are a rough 14 mm block over the whole board, which the connector, its pocket box, the vertical harness run and its two fingers overlap or sit against.
