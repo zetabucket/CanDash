@@ -20,6 +20,7 @@
 
 #include "dash_ui.h"
 #include "fuse_model.h"
+#include "faults.h"
 #include "limit_watch.h"
 
 #include <cctype>
@@ -148,11 +149,22 @@ struct Ui {
     // ZombieVerter limit watch: full-screen red flash at 1 Hz plus a banner naming the breach.
     LimitWatch limits;
     lv_obj_t* limFlash = nullptr;
-    lv_obj_t* limBanner = nullptr;
-    lv_obj_t* limTxt = nullptr;
     bool limFlashOn = false;
-    uint32_t limTxtMs = 0;
-    char limLast[96] = "";
+
+    // Fault banner in the status bar: ZombieVerter faults, NO DATA, limit breaches.
+    lv_obj_t* fltBox = nullptr;
+    lv_obj_t* fltTxt = nullptr;
+    lv_obj_t* fltCnt = nullptr;
+    uint16_t fltSelKey = 0;      // message picked by tapping (0xFFFF = none)
+    int fltSelIdx = -1;
+    uint32_t fltSelMs = 0;
+    uint32_t fltPrevRed = 0;     // for the 5 s flash on a new red fault
+    bool fltPrevNoDataRed = false;
+    uint32_t fltFlashUntil = 0;
+    uint32_t fltCol = 0;
+    char fltLast[128] = "";
+    char fltCntLast[12] = "";
+    int fltShown = 0;           // messages currently in the list
 
     lv_obj_t* overlay = nullptr;  // editor or settings
     bool blink = false;
@@ -542,6 +554,8 @@ void refreshTile(TileW& t, uint32_t now) {
 }
 
 // ---------------------------------------------------------------- status bar
+void onFaultTap(lv_event_t*);
+
 void buildStatus() {
     g.status = box(g.scr, 0, 450, W, 30, C_PANEL, 0, 0);
     lv_obj_set_style_border_side(g.status, LV_BORDER_SIDE_TOP, 0);
@@ -567,6 +581,20 @@ void buildStatus() {
     lv_obj_add_flag(g.pageLbl, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_ext_click_area(g.pageLbl, 12);
     lv_obj_add_event_cb(g.pageLbl, onPageTap, LV_EVENT_SHORT_CLICKED, nullptr);
+
+    // Fault banner over the message area, drawn above the link text: tap to cycle when there is
+    // more than one message.
+    g.fltBox = box(g.status, 132, 2, 450, 26, C_ALARM, 0, 4);
+    lv_obj_add_flag(g.fltBox, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(g.fltBox, LV_OBJ_FLAG_EVENT_BUBBLE);  // long press still opens Settings
+    lv_obj_add_event_cb(g.fltBox, onFaultTap, LV_EVENT_SHORT_CLICKED, nullptr);
+    g.fltTxt = label(g.fltBox, &dash_font_label_16, C_VALUE, "");
+    lv_obj_set_width(g.fltTxt, 390);
+    lv_label_set_long_mode(g.fltTxt, LV_LABEL_LONG_CLIP);
+    lv_obj_align(g.fltTxt, LV_ALIGN_LEFT_MID, 6, 0);
+    g.fltCnt = label(g.fltBox, &dash_font_label_16, C_VALUE, "");
+    lv_obj_align(g.fltCnt, LV_ALIGN_RIGHT_MID, -6, 0);
+    lv_obj_add_flag(g.fltBox, LV_OBJ_FLAG_HIDDEN);
 }
 
 void refreshStatus(uint32_t now) {
@@ -685,13 +713,6 @@ void buildLimitFlash() {
     lv_obj_set_style_bg_opa(g.limFlash, LV_OPA_50, 0);  // readouts stay readable through it
     lv_obj_clear_flag(g.limFlash, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
-    g.limBanner = box(sys, 132, 452, 500, 26, C_ALARM, 0, 4);
-    lv_obj_clear_flag(g.limBanner, LV_OBJ_FLAG_CLICKABLE);
-    g.limTxt = label(g.limBanner, &dash_font_label_16, C_VALUE, "");
-    lv_obj_set_width(g.limTxt, 488);
-    lv_label_set_long_mode(g.limTxt, LV_LABEL_LONG_CLIP);
-    lv_obj_align(g.limTxt, LV_ALIGN_LEFT_MID, 6, 0);
-    lv_obj_add_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
 }
 
 void fmtLimitValue(char* b, size_t n, const ParamInfo* pi, float v) {
@@ -700,39 +721,90 @@ void fmtLimitValue(char* b, size_t n, const ParamInfo* pi, float v) {
     std::snprintf(b, n, "%.*f%s%s", dec, (double)v, pi && pi->unit[0] ? " " : "", pi ? pi->unit : "");
 }
 
+// Limit breach lines for the fault banner (dash-side, red).
+char gLimTxt[kLimitRuleCount][72];
+
+void onFaultTap(lv_event_t*) {
+    // Cycle through the messages; after 10 s untouched the banner goes back to the top one.
+    if (g.fltShown <= 1) return;
+    g.fltSelIdx = g.fltSelIdx < 0 ? 1 : (g.fltSelIdx + 1) % g.fltShown;
+    g.fltSelMs = g.host->nowMs();
+}
+
 void refreshLimits(uint32_t now) {
     g.host->lockData();
     int n = g.limits.update(*g.store, now);
+    FaultInputs fi = readFaults(*g.store, now);
     g.host->unlockData();
-    bool on = n > 0 && (now % 1000) < 500;  // 1 Hz, 50 % duty
+
+    // Message list: limit breaches and ZombieVerter faults, red first.
+    FaultMsg zv[40];
+    int nz = faultList(fi, zv, 40);
+    FaultMsg all[56];
+    int na = 0;
+    for (int i = 0; i < nz && zv[i].tier == FaultTier::Red; ++i) all[na++] = zv[i];
+    for (int i = 0; i < n && na < 56; ++i) {
+        const LimitBreach& b = g.limits.breach(i);
+        const ParamInfo* vi = findParam(b.rule->valueId);
+        const ParamInfo* li = findParam(b.rule->limitId);
+        char v[24], l[24];
+        fmtLimitValue(v, sizeof(v), vi, b.value);
+        fmtLimitValue(l, sizeof(l), vi, b.limit);
+        std::snprintf(gLimTxt[i], sizeof(gLimTxt[i]), "LIMIT  %s %s %s %s %s", vi ? vi->name : "?", v,
+                      b.rule->above ? ">" : "<", li ? li->name : "?", l);
+        all[na++] = FaultMsg{FaultTier::Red, (uint16_t)(0x400 + i), gLimTxt[i], "Past the ZombieVerter's own limit."};
+    }
+    for (int i = 0; i < nz && na < 56; ++i)
+        if (zv[i].tier != FaultTier::Red) all[na++] = zv[i];
+    g.fltShown = na;
+
+    // Red flash: continuous while a limit is breached, 5 s when a new red fault appears.
+    uint32_t redNow = fi.red;
+    bool noDataRed = nz > 0 && zv[0].key == 0 && zv[0].tier == FaultTier::Red;
+    if ((redNow & ~g.fltPrevRed) || (noDataRed && !g.fltPrevNoDataRed)) g.fltFlashUntil = now + 5000;
+    g.fltPrevRed = redNow;
+    g.fltPrevNoDataRed = noDataRed;
+    bool flashing = n > 0 || (int32_t)(g.fltFlashUntil - now) > 0;
+    bool on = flashing && (now % 1000) < 500;  // 1 Hz, 50 % duty
     if (on != g.limFlashOn) {
         g.limFlashOn = on;
         if (on) lv_obj_clear_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
         else lv_obj_add_flag(g.limFlash, LV_OBJ_FLAG_HIDDEN);
     }
-    if (n == 0) {
-        if (g.limLast[0]) {
-            g.limLast[0] = 0;
-            lv_obj_add_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
+
+    if (na == 0) {
+        if (g.fltLast[0]) {
+            g.fltLast[0] = 0;
+            lv_obj_add_flag(g.fltBox, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_clear_flag(g.msg, LV_OBJ_FLAG_HIDDEN);
         }
+        g.fltSelIdx = -1;
         return;
     }
-    if (g.limLast[0] && (uint32_t)(now - g.limTxtMs) < 250) return;  // text at 4 Hz is plenty
-    g.limTxtMs = now;
-    const LimitBreach& b = g.limits.breach(0);
-    const ParamInfo* vi = findParam(b.rule->valueId);
-    const ParamInfo* li = findParam(b.rule->limitId);
-    char v[24], l[24], t[96];
-    fmtLimitValue(v, sizeof(v), vi, b.value);
-    fmtLimitValue(l, sizeof(l), vi, b.limit);
-    int k = std::snprintf(t, sizeof(t), "LIMIT  %s %s %s %s", vi ? vi->name : "?", v, b.rule->above ? ">" : "<",
-                          li ? li->name : "?");
-    if (k > 0 && k < (int)sizeof(t)) k += std::snprintf(t + k, sizeof(t) - k, " %s", l);
-    if (n > 1 && k > 0 && k < (int)sizeof(t)) std::snprintf(t + k, sizeof(t) - k, "   +%d more", n - 1);
-    if (std::strcmp(t, g.limLast) != 0) {
-        std::snprintf(g.limLast, sizeof(g.limLast), "%s", t);
-        lv_label_set_text(g.limTxt, t);
-        lv_obj_clear_flag(g.limBanner, LV_OBJ_FLAG_HIDDEN);
+    if (g.fltSelIdx >= na || (g.fltSelIdx >= 0 && (uint32_t)(now - g.fltSelMs) > 10000)) g.fltSelIdx = -1;
+    int sel = g.fltSelIdx < 0 ? 0 : g.fltSelIdx;
+    const FaultMsg& m = all[sel];
+    // Headline and action line alternate every 2.5 s (they don't fit together at this width).
+    bool action = (now / 2500) % 2 == 1;
+    char t[128];
+    std::snprintf(t, sizeof(t), "%s", action ? m.action : m.headline);
+    uint32_t bg = m.tier == FaultTier::Red ? C_ALARM : m.tier == FaultTier::Amber ? C_WARN : C_BUTTON;
+    uint32_t fg = m.tier == FaultTier::Amber ? C_BG : C_VALUE;
+    char cnt[12] = "";
+    if (na > 1) std::snprintf(cnt, sizeof(cnt), "%d/%d", sel + 1, na);
+    if (std::strcmp(t, g.fltLast) != 0 || bg != g.fltCol || std::strcmp(cnt, g.fltCntLast) != 0) {
+        if (!g.fltLast[0]) {
+            lv_obj_clear_flag(g.fltBox, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(g.msg, LV_OBJ_FLAG_HIDDEN);
+        }
+        std::snprintf(g.fltLast, sizeof(g.fltLast), "%s", t);
+        std::snprintf(g.fltCntLast, sizeof(g.fltCntLast), "%s", cnt);
+        g.fltCol = bg;
+        bgCol(g.fltBox, bg);
+        lv_label_set_text(g.fltTxt, t);
+        txtCol(g.fltTxt, fg);
+        lv_label_set_text(g.fltCnt, cnt);
+        txtCol(g.fltCnt, fg);
     }
 }
 

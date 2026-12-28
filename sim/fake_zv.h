@@ -11,6 +11,9 @@ struct FakeZv {
     enum Scenario { Drive, Hot, Charge } scenario = Drive;
     bool online = true;
     float t = 0;  // seconds
+    // RX7 fault interface v3: active masks, check-enabled masks, contactor watchdog state
+    uint32_t fltRed = 0, fltAmber = 0, fltRedEn = 0x3FFF, fltAmbEn = 0x3FF;
+    int contStat = 3;  // Ok
 
     float value(uint16_t id) {
         float speed = 60 + 40 * std::sin(t * 0.3f);
@@ -46,6 +49,24 @@ struct FakeZv {
             case 2089: return scenario == Charge ? 27.6f : 0;           // AC_Amps
             case 2078: return 41;                                       // ChgTemp
             case 2090: return 54;                                       // ChgT
+            case 2306: return contStat;                                 // ContStat
+            case 2400: return fltRed;                                   // FltRed
+            case 2401: return fltAmber;                                 // FltAmber
+            case 2402: return fltRedEn;
+            case 2403: return fltAmbEn;
+            // Limit settings (read back by the limit watch). Without these every limit reads 0
+            // and the sim shows false breaches.
+            case 20: return 403;                                        // udclim
+            case 19: return 300;                                        // udcmin
+            case 21: return 400;                                        // idcmax
+            case 22: return -150;                                       // idcmin
+            case 15: return 10000;                                      // revlim
+            case 23: return 85;                                         // tmphsmax
+            case 24: return 120;                                        // tmpmmax (Hot scenario passes it)
+            case 93: return 4.2f;                                       // BMS_VmaxLimit
+            case 92: return 3.0f;                                       // BMS_VminLimit
+            case 95: return 55;                                         // BMS_TmaxLimit
+            case 94: return 0;                                          // BMS_TminLimit
             default: return 0;
         }
     }

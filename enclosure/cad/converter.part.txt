@@ -1,23 +1,25 @@
 partdown 3
-part "12 V to 5 V USB-C buck, 10 W class (5 V 2 A), potted inline module" {
+part "Pololu D30V30F5 5 V 3.4 A step-down regulator (item 4892)" {
   bought
-  mass 25 g
-  color "#1b1b1b"
-  // why: the owner asked for a smaller 10 W buck in place of the 25 W JRBLVL unit
-  // Generic envelope for the common potted 5 V 2 A Type-C modules: about 40 x 25 x 12 mm, input leads out one end, USB-C lead out the other. Measure the one you buy.
-  // Placed in pod/world coordinates: flat on the pod back wall (inner face y = 24), held by one zip tie through two wall windows, with foam tape under it
-  param body_l = 40 mm
-  param body_w = 25 mm
-  param body_t = 12 mm
-  let cx = 20 mm
-  let yb = 24 mm
+  mass 3.3 g
+  color "#1f5f2a"
+  // why: the owner chose the Pololu D30V30F5 (45 V max input, reverse protected to -40 V) in place of the potted 10 W USB-C module, and asked to repackage without the rear pod
+  // 17.8 x 20.3 mm board, 9 mm overall, two 2.18 mm holes for M2 (Pololu drawing). rough: hole positions and pin order are estimated; check them against the board you buy.
+  // Placed in housing/world coordinates: flat on two 6 mm M2 standoffs off the inside of the back wall, in the free band above the driver board. Pin row along the bottom edge.
+  let cx = 30 mm
+  let zb = 27 mm
+  let bw = 17.8 mm
+  let bh = 20.3 mm
 
-  sketch body_plan on xz(-yb) { body = rect(body_l, body_w, center: [cx, 0], corner: 2 mm) }
-  body = extrude(body_plan, body_t)
-  // Strain-relief boots: input pair at -X, USB-C cable at +X
-  sketch in_boot_plan on yz(cx - body_l / 2) { boot = rect(6 mm, 5 mm, center: [yb - 6 mm, 0]) }
-  in_boot = extrude(in_boot_plan, 0.5 mm, down: true)
-  sketch out_boot_plan on yz(cx + body_l / 2) { boot = circle(d: 5.5 mm, center: [yb - 6 mm, 0]) }
-  out_boot = extrude(out_boot_plan, 4 mm)
+  sketch pcb_plan on xz(7.6 mm) { pcb = rect(bw, bh, center: [cx, zb + bh / 2]) - repeat(circle(d: 2.18 mm), at: [[cx - bw / 2 + 2 mm, zb + bh - 2 mm], [cx + bw / 2 - 2 mm, zb + bh - 2 mm]]) }
+  pcb = extrude(pcb_plan, 1.6 mm, down: true)
+  // Components (inductor, regulator, caps) on the front side, clear of the pin row
+  sketch parts_plan on xz(15 mm) { parts = rect(bw - 1 mm, bh - 7 mm, center: [cx, zb + 3 mm + (bh - 7 mm) / 2 + 0.5 mm]) }
+  parts = extrude(parts_plan, 7.4 mm, down: true)
+  color parts "#2b2b2b"
+  // 0.1 in pin row (estimated order, left to right from the front: VIN, GND, GND, VOUT, EN, PG)
+  sketch pins_plan on xz(8.2 mm) { pads = repeat(circle(d: 1.6 mm), at: [[cx - 6.35 mm, zb + 1.3 mm], [cx - 3.81 mm, zb + 1.3 mm], [cx - 1.27 mm, zb + 1.3 mm], [cx + 1.27 mm, zb + 1.3 mm], [cx + 3.81 mm, zb + 1.3 mm], [cx + 6.35 mm, zb + 1.3 mm]]) }
+  pins = extrude(pins_plan, 3.6 mm, down: true)
+  color pins "#c9a227"
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

@@ -1,69 +1,48 @@
 # Enclosure design notes
 
-## Parts (rev 8: 3 deg draft, hex ribs, flanged brass M5 inserts, 10 W buck, pod 24 mm deep)
+## Parts (rev 9: one housing, no rear pod, Pololu buck inside)
 Display sizes are from Waveshare's official drawing (touch version). The display hangs on its own 4 rear M3 brass inserts (126.20 x 65.65 mm pattern).
-Design rules: one pull direction for every feature (front to back, so a front core and a back cavity would mould it, and both parts print back-down with no supports). About 2 mm walls, 3 deg draft everywhere, no vents, plastite thread-forming screws with counterbored heads, no heat-set inserts except the 4 brass M5 mounting inserts. Zip-tie channels open through the wall behind them (shut-off), so they have no undercut.
+Design rules: one pull direction (front to back) for every feature except the side connector cutout, about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing tub, 198 x 116 x 27 mm | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud. 4 standoffs to the display inserts. 4 M3 plastite bosses for the pod at +/-58.5, +/-16 mm. Tie anchors: CAN (left), 5 V USB-C (lower right). |
-| Rear pod, 132 x 66 x 24 mm | ASA, back face on bed, no supports | No flange: 4 full-depth screw tubes, heads 6 mm down a counterbore from the back (M3 x 25 plastite). Mini-Fit Jr 4-pin panel-mount plug (Molex 39-01-2046) in the floor, mating face down. It slides into a floor slot that opens toward the housing, and the housing closes the slot, so no side action is needed. 10 W buck flat on the back wall between the AMPS bosses, held by one zip tie through two wall windows with foam tape under it. AMPS 30 x 38 (M5 plastite). Tie anchors: 12 V in, CAN, buck out, USB-C coil. |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
 | Where | Screw | Into |
 |---|---|---|
 | Display to housing (4) | M3 x 16 socket head machine screw, counterbored 3.2 mm | Display's own brass inserts |
-| Pod to housing (4) | McMaster 99397A M3.12 tri-lobe, Torx Plus T10 pan head (5.6 x 2.4 mm), about 25 mm long, at the bottom of 6 mm counterbores (long T10 driver) | 2.65 mm pilot (McMaster No. 37 drill), 7 mm housing bosses, 3.3 mm clearance in the pod |
-| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (87, 46 mm), installed flush | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
-| AMPS mount (4) | M5 plastite-style from the AMPS plate (McMaster part to be chosen) | 4.2 mm pilot for now, 11 mm bosses |
+| Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77, 40 mm), a 154 x 80 mm pattern, installed flush. The bosses merge into the tub side walls | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 14 mm bosses |
 
-## Mini-Fit Jr pinout (pins chosen here, confirm on your harness drawing)
-| Pin | Signal | Goes to |
-|---|---|---|
-| 1 | +12 V switched (ignition) | Converter red lead (butt splice) |
-| 2 | GND | Converter black lead |
-| 3 | CAN-H | Board CAN H terminal (CAN1 bus, ZombieVerter pin 44) |
-| 4 | CAN-L | Board CAN L terminal (ZombieVerter pin 43) |
+## Micro-Fit 3.0 pinout (pins chosen here, confirm on your harness drawing)
+| Pin | Signal | Wire | Goes to |
+|---|---|---|---|
+| 1 | +12 V switched (ignition), fused 2 A at the source | Red | Pololu VIN |
+| 2 | GND | Black | Pololu GND |
+| 3 | CAN-H (CAN1, ZombieVerter pin 44) | Yellow | Board CAN H |
+| 4 | CAN-L (ZombieVerter pin 43) | Green | Board CAN L |
 
-- Fuse the +12 V feed at the source: 2 A is plenty (board ~0.45 A at 5 V, so ~0.25 A at 12 V).
 ## Internal harness (illustrative in the model)
+- 22 AWG TXL. Red/black run straight up from the connector in the gap left of the driver board, then across the free band above the board to the Pololu's pin row. Yellow/green are a twisted pair (about 45 mm, 3 twists) up the same gap to the board's CAN connector.
+- 5 V out: a short USB-C pigtail soldered to the Pololu's VOUT and GND, into the board's UART1 USB-C port. It needs a **sideways-angled USB-C plug, with the cable leaving upward** along the port's wide side. There is no longer room to turn a cable toward the back wall.
+- At the Pololu input, add the SMBJ24A TVS (about 39 V clamp, under the 45 V rating) and a 33 to 47 uF low-ESR electrolytic across VIN and GND, to absorb load-dump spikes and the LC ringing from the long 12 V feed.
+- Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
+- To reflash: remove the 4 display screws from behind, lift the display out, unplug the pigtail's USB-C, and plug in your PC there (switch on UART1).
 
-22 AWG TXL, shown routed through the pod tie points and the housing opening (108 x 58 mm):
-
-| Pin | Colour | Goes to |
-|---|---|---|
-| 1 | Red | Converter +12 V in (fuse 2 A upstream) |
-| 2 | Black | Converter GND |
-| 3 | Yellow | Board CAN connector, CAN-H |
-| 4 | Green | Board CAN connector, CAN-L |
-
-Yellow/green are a twisted pair, about 1 twist per inch (25 mm lay), untwisted only for the last few mm at each end.
-
-- Converter USB-C plugs into the board's UART USB-C port. The lead is 270 mm, so coil it and tie it to the pod wall slots.
-- CAN: twisted pair to the connector. Check whether the Waveshare board has a 120 ohm resistor fitted or switched in. It should only be fitted if the display is at the end of the bus.
-- To reflash: remove the 4 display screws from behind, lift the display out, unplug the converter's USB-C, and plug in your PC there (switch on UART1).
+## Micro-Fit 3.0 connector
+- Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals, so the live +12 V side is the shrouded female.
+- It sits in the bottom wall at x = -54 mm (left of centre, seen from the front), mating face down, in the gap between the lower-left display standoff and the driver board. A 15 x 13 mm spot face takes the wall to 1.5 mm, so the flange seats flat. **This cutout and spot face are undercuts (side action), which the owner accepted.**
+- The housing envelope, panel thickness range and the 7.9 x 8.4 mm cutout are estimates, because I couldn't get Molex's drawing. Check them against the 43020-0400 drawing before printing or tooling.
+- It isn't sealed; pointing it down keeps water from collecting in the mating face. Leave about 30 mm below the housing for the mating plug and its wires.
 
 ## Not yet measured (rough, adjustable parameters in the model)
-- Converter tab slot spacing (41 mm assumed)
-- Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These four set the standoff length and housing depth.
+- Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These set the standoff length and housing depth.
+- Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
+- Pololu mounting hole positions and pin order (estimated from the drawing outline).
 
-## Mini-Fit Jr notes (rev 6)
-- Panel side: 39-01-2046 plug housing (5559) with 5558 male terminals. Vehicle side: 39-01-2040 receptacle (5557) with 5556 female terminals. The live +12 V side is the shrouded female.
-- Molex lists a 0.8 to 2.0 mm panel. The pod floor is 2.0 mm nominal, which is at the top of that range. Check the fit on the first print.
-- The panel cutout and housing envelope were taken from Molex drawings and are approximate. Check them against the 39-01-2046 sales drawing.
-- It isn't sealed. Pointing it down is meant to stop water collecting in the mating face.
-
-## Rev 7 notes
-- Buck: a generic 10 W (5 V 2 A) potted USB-C module, modelled at about 40 x 25 x 12 mm. Measure the one you buy. 
-- Ribs: 3 mm tall and 1.4 mm thick at the root, on the inside of the housing back wall (the driver board sits about 4 mm off the wall) and on the free half of the pod back wall.
-- Natural frequencies are hand estimates; no FE was run. Assumptions: ASA at 2.0 GPa, and 1.4 GPa hot. The bracket is rigid. The whole unit (about 0.43 kg) hangs on the corner inserts, and only the top and bottom walls carry it, as beams.
-  - Whole unit on the corner inserts: about 83 Hz cold, 69 Hz hot. This is the lowest mode.
-  - Pod back wall with the buck on it: about 150 to 175 Hz.
-  - Pod swaying on its 4 tubes: about 290 Hz or higher.
-  - The largest unribbed panel is well above 1 kHz.
-  - All of these are above 20 Hz. In the car, the lowest mode will probably be set by your dash bracket, so make the bracket stiffer than the unit.
-
-## Rev 8 notes
-- Ribs are now a hex grid: 22 mm cells, 1.4 mm thick, 3 mm tall, on the inside of the housing back wall and the pod back wall. The grid runs out to the side walls and merges into them at the floor, but does not climb the walls, so nothing undercuts the front-to-back pull. The grid stops around the display opening, the insert bosses, the screw bosses, the tie points, the buck and the USB-C lead path.
-- The 4 corner M5 inserts are modelled as flanged brass heat-set inserts (body 6.4 mm, flange 9.5 mm, 8.5 mm long, M5 thread). They sit in 12 mm bosses at (88, 47 mm), with a 10 x 1 mm flange recess so the flange ends flush. Check the dimensions against the insert you buy.
-- Checks in the model: no undercuts on the housing or pod, both print back-down with no supports, no parts overlap in the assembly. These are model checks, not a substitute for a qualified review.
+## Ribs and stiffness
+- Hex grid: 22 mm cells, 1.4 mm thick at the root, 3 mm tall, over the whole inside of the back wall (the driver board sits about 4 mm off the wall). It merges into the side walls at the floor but doesn't climb them.
+- Natural frequencies are hand estimates; no FE was run. With the pod gone the unit is lighter and the back wall is closed, so the lowest mode (whole unit on the 4 corner inserts, about 70 to 85 Hz before) should only go up. In the car, the dash bracket will probably set the lowest mode, so make it stiffer than the unit.
+- Model checks: the only undercuts are at the side connector, the housing prints back-down with no supports, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.

@@ -11,6 +11,7 @@
 #include "fuse_model.h"
 #include "dimmer.h"
 #include "limit_watch.h"
+#include "faults.h"
 #include "demo_zv.h"
 #include "params_table.h"
 #include "signal_store.h"
@@ -295,7 +296,7 @@ static void testPollListBounded() {
     SdoPoller p;
     for (int page = 0; page < kPages; ++page) {
         buildPollList(c, page, p);
-        CHECK(p.subscriptionCount() <= kSlots + 4 + 2 * kLimitRuleCount);
+        CHECK(p.subscriptionCount() <= kSlots + 4 + 2 * kLimitRuleCount + 5);
         CHECK(p.subscriptionCount() <= SdoPoller::kMaxSubs);
     }
 }
@@ -434,6 +435,79 @@ static void testLimitWatch() {
     }
 }
 
+static void testFaults() {
+    FaultMsg m[40];
+    SignalStore s;
+    uint32_t t = 10000;
+    // Never received, HV state unknown: amber NO DATA only
+    FaultInputs in = readFaults(s, t);
+    CHECK(in.supported && !in.received && in.stale);
+    int n = faultList(in, m, 40);
+    CHECK(n == 1 && m[0].tier == FaultTier::Amber && std::strcmp(m[0].headline, "NO DATA FROM VCU") == 0);
+    // Stock firmware: ZombieVerter says the parameter doesn't exist
+    SignalStore stock;
+    stock.markUnsupported(kIdFltRed);
+    n = faultList(readFaults(stock, t), m, 40);
+    CHECK(n == 1 && m[0].tier == FaultTier::Amber && std::strcmp(m[0].headline, "NO FAULT DATA FROM VCU") == 0);
+    // Healthy: all clear, all checks on
+    s.set(kIdOpmode, 1, t, SignalSource::Sdo);
+    s.set(kIdFltRed, 0, t, SignalSource::Sdo);
+    s.set(kIdFltAmber, 0, t, SignalSource::Sdo);
+    s.set(kIdFltRedEn, 0x3FFF, t, SignalSource::Sdo);
+    s.set(kIdFltAmbEn, 0x3FF, t, SignalSource::Sdo);
+    s.set(kIdContStat, 3, t, SignalSource::Sdo);
+    in = readFaults(s, t);
+    CHECK(in.received && !in.stale && in.hvOn);
+    CHECK(faultList(in, m, 40) == 0);
+    // Red and amber together: red first, by bit; text from the table
+    s.set(kIdFltRed, (1 << 10) | (1 << 0), t, SignalSource::Sdo);  // INVHOT + CONTWELD
+    s.set(kIdFltAmber, 1 << 9, t, SignalSource::Sdo);              // ISOLOW
+    n = faultList(readFaults(s, t), m, 40);
+    CHECK(n == 3);
+    CHECK(m[0].tier == FaultTier::Red && std::strcmp(m[0].headline, "HV CONTACTOR WELDED") == 0 && m[0].key == 0x100);
+    CHECK(m[1].tier == FaultTier::Red && std::strcmp(m[1].headline, "INVERTER OVERHEATING") == 0);
+    CHECK(m[2].tier == FaultTier::Amber && std::strcmp(m[2].headline, "ISOLATION LOW") == 0 && m[2].key == 0x209);
+    // Unknown bits from a newer ZombieVerter still show, red stays red
+    s.set(kIdFltRed, 1 << 15, t, SignalSource::Sdo);
+    s.set(kIdFltAmber, 1 << 12, t, SignalSource::Sdo);
+    n = faultList(readFaults(s, t), m, 40);
+    CHECK(n == 2 && std::strcmp(m[0].headline, "VCU FAULT R15") == 0 && m[0].tier == FaultTier::Red);
+    CHECK(std::strcmp(m[1].headline, "VCU WARNING A12") == 0 && m[1].tier == FaultTier::Amber);
+    // Stale with HV on: red NO DATA first, last known faults after it
+    s.set(kIdFltRed, 1 << 1, t, SignalSource::Sdo);  // BUSLOST
+    s.set(kIdFltAmber, 0, t, SignalSource::Sdo);
+    n = faultList(readFaults(s, t + kFaultStaleMs + 1), m, 40);
+    CHECK(n == 2 && m[0].tier == FaultTier::Red && m[0].key == 0 && std::strcmp(m[1].headline, "HV POWER LOST") == 0);
+    // Stale with HV off: amber
+    s.set(kIdOpmode, 0, t, SignalSource::Sdo);
+    n = faultList(readFaults(s, t + kFaultStaleMs + 1), m, 40);
+    CHECK(m[0].tier == FaultTier::Amber && m[0].key == 0);
+    // Info: bleeding, and checks switched off
+    s.set(kIdFltRed, 0, t, SignalSource::Sdo);
+    s.set(kIdContStat, 2, t, SignalSource::Sdo);
+    s.set(kIdFltRedEn, 0x3FFF & ~(1 << 4), t, SignalSource::Sdo);  // HVIL off
+    s.set(kIdFltAmbEn, 0x3FF & ~(1 << 7), t, SignalSource::Sdo);    // KEYPADLOST off
+    n = faultList(readFaults(s, t), m, 40);
+    CHECK(n == 2 && m[0].tier == FaultTier::Info && std::strcmp(m[0].headline, "HV DISCHARGING") == 0);
+    CHECK(std::strcmp(m[1].headline, "2 FAULT CHECKS OFF") == 0);
+    // Table matches the interface: 14 red, 10 amber, names in bit order
+    CHECK(std::strcmp(redFault(0)->name, "CONTWELD") == 0 && std::strcmp(redFault(13)->name, "SOCCRIT") == 0);
+    CHECK(std::strcmp(amberFault(0)->name, "BATTCOLD") == 0 && std::strcmp(amberFault(9)->name, "ISOLOW") == 0);
+    CHECK(!redFault(14) && !amberFault(10));
+    // The ids are in the parameter table, with bitfield names for the editor
+    const ParamInfo* fr = findParam(kIdFltRed);
+    CHECK(fr && fr->bitfield && fr->kind == ParamKind::Value);
+    char b[64];
+    enumText(*fr, (1 << 0) | (1 << 1), b, sizeof(b));
+    CHECK(std::strcmp(b, "CONTWELD+BUSLOST") == 0);
+    CHECK(findParam(kIdContStat) && findParam(kIdFltAmber) && findParam(kIdFltRedEn) && findParam(kIdFltAmbEn));
+    // Demo raises INVHOT exactly when it passes its own tmphsmax
+    DemoZv d;
+    d.advanceTo(1690);
+    bool k = false;
+    CHECK(d.tInv > 70 && ((int)d.value(kIdFltRed, &k) & (1 << 10)) && k);
+}
+
 static void testDimmer() {
     Dimmer d;
     CHECK(!d.active() && d.percent() == 100);
@@ -480,6 +554,7 @@ int main() {
     testFuseModel();
     testDimmer();
     testLimitWatch();
+    testFaults();
     std::printf("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

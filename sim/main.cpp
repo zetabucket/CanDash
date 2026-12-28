@@ -303,6 +303,26 @@ int main(int argc, char** argv) {
     lv_obj_invalidate(lv_scr_act());
     run(200);
 
+    // 11. ZombieVerter faults on the status bar (RX7 interface v2).
+    zv.fltRed = 1u << 0;     // CONTWELD
+    zv.fltAmber = 1u << 9;   // ISOLOW
+    run(1500);
+    shot(out, "16_fault_banner");
+    run(2500);               // the action line alternates with the headline
+    shot(out, "17_fault_banner_action");
+    press(300, 465, 120);    // tap: next message
+    run(300);
+    shot(out, "18_fault_banner_next");
+    zv.fltRed = zv.fltAmber = 0;
+    run(1500);
+    zv.contStat = 2;         // bleeding: info message
+    zv.fltRedEn = 0x3FFF & ~(1u << 4);
+    run(1500);
+    shot(out, "19_fault_info");
+    zv.contStat = 3;
+    zv.fltRedEn = 0x3FFF;
+    run(1500);
+
     // 12. WLTP demo. Interlock: refused while the ZombieVerter answers.
     uiOpenSettings();
     run(200);

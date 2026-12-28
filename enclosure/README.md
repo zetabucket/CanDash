@@ -4,17 +4,17 @@
 
 | | |
 |---|---|
-| ![iso](images/views/02_iso_front.png) | ![connector](images/views/05_bottom_connector.png) |
+| ![iso](images/views/02_iso_front.png) | ![bottom connector](images/views/05_bottom_connector.png) |
 | ![internals](images/views/06_internals_iso.png) | ![ribs](images/views/08_housing_ribs.png) |
 
-Two ASA parts, both printed back-down with no supports: a housing tub (198 x 116 x 27 mm) holding the display, and a rear pod (132 x 66 x 24 mm) with a 10 W 12 V to 5 V buck and a downward-facing Mini-Fit Jr 4-pin connector. Mounts with 4 M5 screws into McMaster 94180A363 brass heat-set inserts at the back corners (174 x 92 mm pattern).
+One ASA housing, printed back-down with no supports: a 198 x 116 mm glass frame with a centred 173 x 107 mm tub behind it that hugs the screen, 27 mm deep overall. A Pololu D30V30F5 5 V buck sits inside the tub, so there is no rear pod. Power and CAN come in through a Micro-Fit 3.0 4-pin connector on the bottom, pointing down. Mounts with 4 M5 screws into McMaster 94180A363 brass heat-set inserts in the back (154 x 80 mm pattern). The buck's USB-C pigtail needs a sideways-angled plug.
 
 - STEP files: [fab/](fab/)
 - CAD: `cad/` (Partdown text), 3D model at https://claude.ai/artifact/6Z8pcXC1U1K4bxSQ2XRaGW
 - More views: [images/views](images/views)
 - Screws, harness and design notes: [NOTES.md](NOTES.md)
 
-| Mini-Fit pin | Signal | Wire |
+| Micro-Fit pin | Signal | Wire |
 |---|---|---|
 | 1 | +12 V switched, fused 2 A | Red |
 | 2 | GND | Black |

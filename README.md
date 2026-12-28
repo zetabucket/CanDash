@@ -10,7 +10,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 ## Quick start
 1. Set the UART switch to **UART1**, plug into the UART USB-C port.
 2. `esptool.py --chip esp32s3 -p COMx write_flash 0x0 bin/rx7_dash_merged.bin`
-3. Wire CAN H/L/GND to ZombieVerter CAN1 (pins 44/43, 500 kbit/s). Power from a fused, ignition-switched 12 V to 5 V USB-C converter.
+3. Wire CAN H/L/GND to ZombieVerter CAN1 (pins 44/43, 500 kbit/s). Power from a fused, ignition-switched 12 V feed through a 5 V buck (the enclosure uses a Pololu D30V30F5).
 
 | Touch | Does |
 |---|---|
@@ -22,7 +22,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 | Path | What |
 |---|---|
 | `firmware/` | ESP-IDF 5.3 project, LVGL 8.4 UI |
-| `sim/`, `test/` | Desktop simulator and 549 unit checks |
+| `sim/`, `test/` | Desktop simulator and 571 unit checks |
 | `enclosure/` | Printed housing CAD ([README](enclosure/README.md)) |
 | `bin/` | Prebuilt image |
 
@@ -34,6 +34,7 @@ Tiles show any ZombieVerter value or parameter, assigned from the touchscreen an
 - [Frame rate](docs/frame-rate.md)
 - [WLTP demo](docs/demo.md)
 - [Fuse I²t strip](docs/fuse.md)
+- [Fault display](docs/faults.md)
 - [ZombieVerter limit flash](docs/limits.md)
 - [Brightness](docs/brightness.md)
 
@@ -47,8 +48,8 @@ Alarm limits are placeholders. Set them to your motor, inverter and cell limits 
 | Front | Iso front | Back |
 | ![Right side](enclosure/images/views/04_right_side.png) | ![Bottom connector](enclosure/images/views/05_bottom_connector.png) | ![Internals iso](enclosure/images/views/06_internals_iso.png) |
 | Right side | Bottom connector | Internals iso |
-| ![Harness only](enclosure/images/views/07_harness_only.png) | ![Housing ribs](enclosure/images/views/08_housing_ribs.png) | ![Pod interior](enclosure/images/views/09_pod_interior.png) |
-| Harness only | Housing ribs | Pod interior |
+| ![Harness only](enclosure/images/views/07_harness_only.png) | ![Housing ribs](enclosure/images/views/08_housing_ribs.png) | ![Buck mount](enclosure/images/views/09_buck_mount.png) |
+| Harness only | Housing ribs | Buck mount |
 | ![Section connector](enclosure/images/views/10_section_connector.png) | ![Section buck](enclosure/images/views/11_section_buck.png) | ![Housing back inserts](enclosure/images/views/12_housing_back_inserts.png) |
 | Section connector | Section buck | Housing back inserts |
 | ![Section insert](enclosure/images/views/13_section_insert.png) |  |  |
