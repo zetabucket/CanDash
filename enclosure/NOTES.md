@@ -6,7 +6,7 @@ Design rules: one pull direction (front to back) for every feature except the si
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 173 x 107 mm, centred, 27 mm deep overall | ASA, back face on bed, no supports | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and hugs the LCD module with a 1.5 mm gap on the sides and bottom (`mod_gap`), leaving about 3.5 mm spare above the module for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
 | Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
@@ -30,6 +30,13 @@ Design rules: one pull direction (front to back) for every feature except the si
 - At the Pololu input, add the SMBJ24A TVS (about 39 V clamp, under the 45 V rating) and a 33 to 47 uF low-ESR electrolytic across VIN and GND, to absorb load-dump spikes and the LC ringing from the long 12 V feed.
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
 - To reflash: remove the 4 display screws from behind, lift the display out, unplug the pigtail's USB-C, and plug in your PC there (switch on UART1).
+
+## Harness retention fingers
+- 4 L-shaped fingers on the inside of the back wall, each a 2 mm post and a 1.5 mm foot parallel to the wall:
+  - 2 on the vertical run left of the driver board (z = -20 and -10). Their feet sit 13 mm off the wall and hold the 12 V pair and the twisted CAN pair.
+  - 2 on the run above the board (x = -33 and 6). Their feet sit 10.5 mm off the wall and hold the 12 V pair on its way to the Pololu.
+- Behind each foot, a window goes through the ribs and the back wall (a shut-off). A core from behind forms the underside of the foot, so the fingers have no undercut. The posts and feet have straight sides so the windows line up with them.
+- Slide the wires in from the open side of each L before fitting the display.
 
 ## Micro-Fit 3.0 connector
 - Panel side: 43020-0400 plug housing (dual row, 4 circuits, panel mount ears) with 43031 male terminals. Vehicle side: 43025-0400 receptacle with 43030 female terminals, so the live +12 V side is the shrouded female.

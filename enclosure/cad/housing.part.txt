@@ -152,6 +152,23 @@ part "Housing" {
   pol_bosses = extrude(pol_boss_plan, 6 mm, draft: draft_a)
   pol_pilots = hole(back_face, at: [[22.9 mm, -45.3 mm], [37.1 mm, -45.3 mm]], d: m2_pilot, depth: 7 mm)
 
+  // L-shaped harness retention fingers: a post off the back wall and a foot parallel to it, the wires sit between foot and ribs
+  // why: the owner asked for L-shaped harness fingers with the housing cut so they have no undercut. Behind each foot a window goes through the ribs and back wall (shut-off), so a core from behind forms the underside of the foot. The posts and feet have straight sides (no draft) so the windows line up with them.
+  // Vertical run (12 V pair and twisted CAN pair, left of the driver board): posts at x = -61.5 (z = -20 and -10), feet reach to x = -50.5 at 13 mm off the wall
+  sketch vf_post_plan on xz(0) { posts = repeat(rect(2 mm, 4 mm), at: [[-61.5 mm, -20 mm], [-61.5 mm, -10 mm]]) }
+  vf_posts = extrude(vf_post_plan, 14.5 mm)
+  sketch vf_foot_plan on xz(13 mm) { feet = repeat(rect(12 mm, 4 mm), at: [[-56.5 mm, -20 mm], [-56.5 mm, -10 mm]]) }
+  vf_feet = extrude(vf_foot_plan, 1.5 mm)
+  sketch vf_win_plan on xz(3.2 mm) { windows = repeat(rect(10 mm, 4 mm), at: [[-55.5 mm, -20 mm], [-55.5 mm, -10 mm]]) }
+  vf_windows = cut(vf_win_plan, depth: 6 mm)
+  // Horizontal run (12 V pair above the driver board to the Pololu): posts at z = 28 (x = -33 and 6), feet reach down to z = 20.3 at 10.5 mm off the wall
+  sketch hf_post_plan on xz(0) { posts = repeat(rect(4 mm, 2 mm), at: [[-33 mm, 28 mm], [6 mm, 28 mm]]) }
+  hf_posts = extrude(hf_post_plan, 12 mm)
+  sketch hf_foot_plan on xz(10.5 mm) { feet = repeat(rect(4 mm, 8.7 mm), at: [[-33 mm, 24.65 mm], [6 mm, 24.65 mm]]) }
+  hf_feet = extrude(hf_foot_plan, 1.5 mm)
+  sketch hf_win_plan on xz(3.2 mm) { windows = repeat(rect(4 mm, 6.7 mm), at: [[-33 mm, 23.65 mm], [6 mm, 23.65 mm]]) }
+  hf_windows = cut(hf_win_plan, depth: 6 mm)
+
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush from the back (insert axis = pull direction).
   // McMaster hole: 0.278 in (7.06 mm) max at the top, 8 deg included taper, 11.9 mm min material thickness.
