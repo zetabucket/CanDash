@@ -29,7 +29,7 @@ part "Housing" {
   // why: the owner asked to shrink the housing against the screen. Only a shallow frame holds the glass;
   // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom.
   // why: the owner asked for the housing to be centred, so the tub is symmetric about the frame's centre (about 3.5 mm spare above the module top, for the touch flex and the module's unmeasured height on the glass)
-  param mod_gap = 1.5 mm in 1..5 mm "Gap from the LCD module's sides and bottom to the tub wall"
+  param mod_gap = 4.1 mm in 1..6 mm "Gap from the LCD module's sides and bottom to the tub wall"
   let frame_d = rim + display.glass_t + wall
   let tub_w = 165.72 mm + 2 * mod_gap + 2 * wall
   let tub_bot = -1.02 mm - 48.8 mm - mod_gap - wall
@@ -37,14 +37,19 @@ part "Housing" {
   let tub_h = tub_top - tub_bot
   let tub_cy = (tub_top + tub_bot) / 2
   // M5 mounting inserts, moved in to sit inside the narrower tub
-  let ins_pts = [[77 mm, 40 mm], [-77 mm, 40 mm], [77 mm, -40 mm], [-77 mm, -40 mm]]
+  // why: the owner wants the body's outer corner radius concentric with any 4-corner feature. The tub grew 2.6 mm a side (mod_gap 1.5 to 4.1 mm) so an 8 mm corner radius
+  // centred on each M5 insert leaves a 2 mm wall round it and still clears the LCD module's corners.
+  param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
+  let ins_x = tub_w / 2 - corner_r
+  let ins_z = tub_top - corner_r
+  let ins_pts = [[ins_x, ins_z], [-ins_x, ins_z], [ins_x, -ins_z], [-ins_x, -ins_z]]
 
   // Tub from the front face back, narrowing toward the back (pull direction: +Y off a front core)
   // Glass frame: rim, glass and a 2 mm ledge behind the glass's margin
   sketch body_plan on xz(-y_front) { outline = rect(width, height, corner: 7 mm) }
   body = extrude(body_plan, frame_d, down: true, draft: draft_a)
   // Tub behind it, around the LCD module and driver board
-  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [0, tub_cy], corner: 6 mm) }
+  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [0, tub_cy], corner: corner_r) }
   tub = extrude(tub_plan, depth, down: true, draft: draft_a)
   back_round = fillet(edges(tub.end, tub.sides), 3 mm)
   front_round = fillet(edges(body.start, body.sides), 1 mm)
@@ -54,7 +59,7 @@ part "Housing" {
   // Hexagonal ribs on the OUTSIDE of the back wall, so the harness lies on a smooth inner wall.
   // why: the owner asked for the hex ribs on the outside so the wires don't touch them, with the ribs and wire fingers spaced so no finger cutout breaks a rib.
   // 22 mm cells, 1.4 mm at the root, 3 mm tall (y = 2 to 5), 3 deg draft (pull +Y off the back). The grid is set so every finger's shut-off window sits inside one cell.
-  // A 1.4 mm perimeter rib closes the grid, kept 5.5 mm in from the tub's back edge (inside the 3 mm round and the draft). A 1.4 mm ring around each display screw counterbore ties the ribs in and keeps the screw path open; the insert pads stand 1 mm proud of the rib tops.
+  // A 1.4 mm perimeter rib closes the grid, kept 5.5 mm in from the tub's back edge at the sides and 6 mm at top and bottom (inside the 3 mm round and the draft). A 1.4 mm ring around each display screw counterbore ties the ribs in and keeps the screw path open; the insert pads stand 1 mm proud of the rib tops.
   sketch ribs_plan on xz(-wall) {
     c0 = polygon([[-90.20 mm, -47.36 mm], [-100.50 mm, -53.31 mm], [-100.50 mm, -65.20 mm], [-90.20 mm, -71.15 mm], [-79.90 mm, -65.20 mm], [-79.90 mm, -53.31 mm]])
     c1 = polygon([[-68.20 mm, -47.36 mm], [-78.50 mm, -53.31 mm], [-78.50 mm, -65.20 mm], [-68.20 mm, -71.15 mm], [-57.90 mm, -65.20 mm], [-57.90 mm, -53.31 mm]])
@@ -124,7 +129,7 @@ part "Housing" {
     h5 = c40 + c41 + c42 + c43 + c44 + c45 + c46 + c47
     h6 = c48 + c49 + c50 + c51 + c52 + c53 + c54 + c55
     h7 = c56 + c57 + c58 + c59
-    raw = (rect(tub_w - 11 mm, tub_h - 11 mm, center: [0, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 11 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 13.8 mm, center: [0, tub_cy], corner: 1.6 mm))
+    raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
     // drop slivers under 1 mm wide, which the draft would close up
     grid = offset(offset(raw, -0.5 mm), 0.5 mm)
   }
@@ -182,21 +187,21 @@ part "Housing" {
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush with the outside pad faces (insert axis = pull direction).
   // McMaster hole: 0.278 in (7.06 mm) max at the top, 8 deg included taper, 11.9 mm min material thickness.
-  // why: the owner chose this insert. Pattern 154 x 80 mm since the tub was shrunk to the screen; the bosses merge into the side walls
+  // why: the owner chose this insert. Each insert sits on the centre of a tub corner radius (pattern about 161.9 x 95.8 mm); the bosses merge into the corner walls
   param ins_hole = 7.06 mm in 6.8..7.2 mm "Insert hole, top diameter (McMaster max 0.278 in)"
   param ins_depth = 12 mm in 11.9..13 mm "Insert hole depth (>= 11.9 mm min material)"
   // why: the owner asked for the insert faces to stand 1 mm proud of the outside ribs, so the unit seats on the 4 pads, not on the ribs.
   param pad_proud = 1 mm in 0.5..3 mm "Insert pads stand this far proud of the rib tops"
   let pad_top = wall + rib_h + pad_proud
   // Outside pads start at the inner wall face (so they meet the back edge round and the inside boss), then stand to pad_top
-  sketch ins_pad_plan on xz(0) { pads = repeat(circle(d: 14 mm), at: ins_pts) }
+  sketch ins_pad_plan on xz(0) { pads = repeat(circle(d: 13 mm), at: ins_pts) }
   ins_pads = extrude(ins_pad_plan, pad_top, down: true, draft: draft_a)
   // Inside bosses 4 mm shorter than before, so the material under the insert stays 15 mm
-  sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 14 mm), at: ins_pts) }
+  sketch ins_boss_plan on xz(0) { posts = repeat(circle(d: 13 mm), at: ins_pts) }
   ins_bosses = extrude(ins_boss_plan, 9 mm, draft: draft_a)
   frame pad_face = place(origin: [0, pad_top, 0], z: [0, 1, 0], x: [1, 0, 0])
   // Tapered hole: 7.06 mm at the mouth, 4 deg a side (8 deg included); d is the floor size
-  ins_holes = hole(pad_face, at: [[77 mm, -40 mm], [-77 mm, -40 mm], [77 mm, 40 mm], [-77 mm, 40 mm]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
+  ins_holes = hole(pad_face, at: [[ins_x, -ins_z], [-ins_x, -ins_z], [ins_x, ins_z], [-ins_x, ins_z]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
 
   // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) in a pocket in the bottom wall, mating face down
   // why: the owner asked for the Micro-Fit to exit from the bottom, and accepted that this pocket and cutout need a side action (not in line with the front-to-back pull)
@@ -207,10 +212,10 @@ part "Housing" {
   let mf_x = -44.1 mm
   let mf_y = -5.6 mm
   param mf_inset = 9 mm in 3..10 mm "Micro-Fit flange height above the bottom face (pocket depth)"
-  let mf_seat = -51.96 mm + mf_inset
+  let mf_seat = tub_bot + 1.36 mm + mf_inset
   // Box around the pocket, inside the tub: 1.2 mm walls, 1.5 mm panel over the flange
-  sketch mf_box_plan on xy(-51 mm) { box = rect(18.7 mm, 13.2 mm, center: [mf_x - 1.35 mm, mf_y], corner: 1.5 mm) }
-  mf_box = extrude(mf_box_plan, mf_seat + 1.5 mm + 51 mm)
+  sketch mf_box_plan on xy(tub_bot + 2.32 mm) { box = rect(18.7 mm, 13.2 mm, center: [mf_x - 1.35 mm, mf_y], corner: 1.5 mm) }
+  mf_box = extrude(mf_box_plan, mf_seat + 1.5 mm - tub_bot - 2.32 mm)
   // why: the owner asked for the pocket 50% deeper (6 to 9 mm) and drafted.
   // Pocket from the bottom face up to the flange seat, 3 deg draft (wider at the mouth). At the seat: the 12 x 10 mm flange plus 0.15 to 0.4 mm a side, and 2.3 mm more on the -X side for the mating receptacle's latch arm (0.9 mm clear). The box top stays 0.5 mm under the display standoff.
   sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 10.3 mm, center: [mf_x - 1.35 mm, mf_y], corner: 0.8 mm) }
@@ -224,9 +229,9 @@ part "Housing" {
   // Each anchor: two 5.2 x 3 mm pockets in the bottom face joined by a 5.2 x 1.8 mm tunnel under a 4 mm bar (1.5 mm skin), for ties up to 4.8 mm wide.
   // A low boss inside the bottom wall gives the tunnel its depth. The bosses stay behind the driver board (y > -12.4) and below its parts.
   let zt_y = -6 mm
-  let zt_z = -52.35 mm
+  let zt_z = tub_bot + 0.97 mm
   let zt_pts = [[-74 mm, zt_y], [-30 mm, zt_y], [6 mm, zt_y], [46 mm, zt_y]]
-  sketch zt_boss_plan on xy(-51 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-30 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
+  sketch zt_boss_plan on xy(tub_bot + 2.32 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-30 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
   zt_bosses = extrude(zt_boss_plan, 3.45 mm)
   sketch zt_pocket_plan on xy(zt_z + 3.3 mm) { pockets = repeat(rect(5.2 mm, 3 mm, corner: 1 mm), at: [[-74 mm, zt_y - 3.5 mm], [-74 mm, zt_y + 3.5 mm], [-30 mm, zt_y - 3.5 mm], [-30 mm, zt_y + 3.5 mm], [6 mm, zt_y - 3.5 mm], [6 mm, zt_y + 3.5 mm], [46 mm, zt_y - 3.5 mm], [46 mm, zt_y + 3.5 mm]]) }
   zt_pockets = cut(zt_pocket_plan, depth: 6 mm)
