@@ -25,7 +25,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 | 4 | CAN-L (ZombieVerter pin 43) | Green | Board CAN L |
 
 ## Internal harness (illustrative in the model)
-- 22 AWG TXL. Red/black run straight up from the connector in the gap left of the driver board, then across the free band above the board to the Pololu's pin row. Yellow/green are a twisted pair (about 45 mm, 3 twists) up the same gap to the board's CAN connector.
+- 22 AWG TXL. Red/black run straight up from the connector along the back wall at x = -45 (behind the driver board's left edge), then across the free band above the board to the Pololu's pin row. Yellow/green are a twisted pair (about 45 mm, 3 twists) up the same gap to the board's CAN connector.
 - 5 V out: a short USB-C pigtail soldered to the Pololu's VOUT and GND, into the board's UART1 USB-C port. It needs a **sideways-angled USB-C plug, with the cable leaving upward** along the port's wide side. There is no longer room to turn a cable toward the back wall.
 - At the Pololu input, add the SMBJ24A TVS (about 39 V clamp, under the 45 V rating) and a 33 to 47 uF low-ESR electrolytic across VIN and GND, to absorb load-dump spikes and the LC ringing from the long 12 V feed.
 - Check whether the Waveshare board has a 120 ohm CAN terminator fitted or switched in. It should only be fitted if the display is at the end of the bus.
@@ -35,8 +35,9 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - There are 4 J-shaped fingers on the inside of the back wall, each 12 mm wide along the wire. Each has a 2 mm post, a 1.5 mm foot parallel to the wall, and a 0.8 mm lip at the tip (1.4 mm long) pointing back at the wall. The wires snap past the lip.
 - Each finger faces the opposite way to the one before. One post sits on one side of the bundle and the next post sits on the other side, so the pair holds the bundle from both sides.
 - They sit low and clamp the 22 AWG wires down onto the smooth inside of the back wall (the ribs are now outside):
-  - **Vertical run, left of the board (z = -21.15 and 16.96):** the black wire lies on the wall with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 3.4 mm off the wall, which is the bundle depth plus about 0.6 mm.
-  - **Run above the board (x = -23.2 and -1.2, now at z = 36):** the 12 V pair lies side by side on the wall. The foot underside is 1.6 mm off the wall.
+  - **Vertical run at x = -45, straight up from the Micro-Fit (z = -21.15 and 16.96):** the black wire lies on the wall with the red stacked on it. The twisted CAN pair runs beside them. The foot underside is 3.4 mm off the wall, which is the bundle depth plus about 0.6 mm.
+  - **Run above the board (x = -35.2 and -13.2, at z = 36):** the 12 V pair lies side by side on the wall. The foot underside is 1.6 mm off the wall.
+- The fingers and the outside hex grid moved 10 mm in +x with the Micro-Fit, so the wires come straight up from it.
 - Each finger's shut-off window (the opening through the back wall left by the back core) sits inside one outside hex cell, at least 2 mm clear of the rib walls, so no window breaks a rib. The rib grid was placed from the finger positions for this.
 - Every face has the 3 deg draft. Each finger starts as a block drafted toward the front, so the post's outer face, the tip and both ends lean in; the front core forms these.
 - The cavity under the foot and the gap under the lip are cut from the back through the wall, also with 3 deg draft. This gives the post's inner face, the foot's underside and the lip's inner face their draft the other way; a back core forms these through a shut-off window. No undercut.
@@ -54,7 +55,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - The bar is a 1.5 mm skin of printed ASA. Use it to locate the cable, not to carry it: support the cable's weight at the dash too.
 
 ## Not yet measured (rough, adjustable parameters in the model)
-- **Check before printing:** the back of the driver board must be clear in an 18 x 13 mm patch around the Micro-Fit (x = -55 to -36 mm, y = -12 to 0) for about 12 mm up from the inside floor. The model's board parts are a rough 14 mm block over the whole board, which the connector, its pocket box and the harness overlap.
+- **Check before printing:** the back of the driver board must be clear in an 18 x 13 mm patch around the Micro-Fit (x = -55 to -36 mm, y = -12 to 0) for about 12 mm up from the inside floor. The model's board parts are a rough 14 mm block over the whole board, which the connector, its pocket box, the vertical harness run and its two fingers overlap or sit against.
 - Native USB-C port position on the board (param `usb2_z`), for the lower side window.
 - Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These set the standoff length and housing depth.
 - Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
