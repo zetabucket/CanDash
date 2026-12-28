@@ -2,7 +2,7 @@
 
 ## Parts (rev 9: one housing, no rear pod, Pololu buck inside)
 Display sizes are from Waveshare's official drawing (touch version). The display hangs on its own 4 rear M3 brass inserts (126.20 x 65.65 mm pattern).
-Design rules: one pull direction (front to back) for every feature except the Micro-Fit pocket, the zip-tie anchors and the USB side windows (side actions, all owner requests), about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
+Design rules: one pull direction (front to back) for every feature except the Micro-Fit pocket and the USB side windows (side actions, both owner requests), about 2 mm walls, 3 deg draft everywhere, no vents, thread-forming screws for internal joints, and the 4 brass M5 mounting inserts.
 
 | Part | Print | Notes |
 |---|---|---|
@@ -51,8 +51,9 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - It isn't sealed; pointing it down keeps water from collecting in the mating face. Leave about 30 mm below the housing for the mating plug and its wires.
 
 ## Zip-tie anchors (bottom face)
-- Four debossed anchors along the bottom face, at x = -74, -30, 6 and 46 mm (y = -6), for tying the Micro-Fit's cable to the bottom in either direction. Each has two 5.2 x 3 mm pockets with 1 mm corner radii, joined by a 5.2 x 1.8 mm tunnel (0.8 mm radii, the most that fits) under a 4 mm bar with a 1.5 mm skin. They take ties up to 4.8 mm wide. A low boss inside the bottom wall behind each one gives the tunnel its depth.
-- The bar is a 1.5 mm skin of printed ASA. Use it to locate the cable, not to carry it: support the cable's weight at the dash too.
+- Four anchors along the bottom face, at x = -74, -30, 6 and 46 mm, for tying the Micro-Fit's cable to the bottom in either direction. Each is a 12 mm wide block that runs forward to the front face. It ends in a small foot about 1.9 mm below the glass frame's bottom edge. A 6 mm wide, 2.1 mm high tie passage runs front-to-back over a 3 mm long bar near the front. They take ties up to 4.8 mm wide, and the cable sits under the bar.
+- No undercuts (the owner's rule). The glass frame overhangs the bottom face by 1.9 mm, so nothing behind it may face forward. Every outside face of the block drafts toward the back. The tie passage is cut from the back face, so a rear core forms it and leaves a groove in the bottom face behind the bar. The space in front of the bar is below the frame edge and is formed from the front.
+- The bar is about 1 mm of ASA. Use it to locate the cable, not to carry it: support the cable's weight at the dash too.
 
 ## Not yet measured (rough, adjustable parameters in the model)
 - **Check before printing:** the back of the driver board must be clear in an 18 x 13 mm patch around the Micro-Fit (x = -55 to -36 mm, y = -12 to 0) for about 12 mm up from the inside floor. The model's board parts are a rough 14 mm block over the whole board, which the connector, its pocket box, the vertical harness run and its two fingers overlap or sit against.
@@ -64,4 +65,4 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 ## Ribs and stiffness
 - Hex grid on the **outside** of the back wall: 22 mm cells, 1.4 mm thick at the root, 3 mm tall, with 3 deg draft and a perimeter rib 5.5 mm in from the back edge. The inside wall is smooth, so the wires don't touch the ribs. Each display screw counterbore has a ring that ties the ribs in and keeps the screw path open. The 4 insert pads stand 1 mm proud of the rib tops.
 - Natural frequencies are hand estimates; no FE was run. With the pod gone the unit is lighter and the back wall is closed, so the lowest mode (whole unit on the 4 corner inserts, about 70 to 85 Hz before) should only go up. In the car, the dash bracket will probably set the lowest mode, so make it stiffer than the unit.
-- Model checks: the only undercuts are the Micro-Fit pocket, the zip-tie anchors and the USB side windows, the housing prints back-down on its 4 pads with a thin support layer under the ribs, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.
+- Model checks: the only undercuts are the Micro-Fit pocket and the USB side windows, the housing prints back-down on its 4 pads with a thin support layer under the ribs, and no parts overlap apart from the intended insert knurl interference. These are model checks, not a substitute for a qualified review.

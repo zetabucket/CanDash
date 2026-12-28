@@ -223,20 +223,34 @@ part "Housing" {
   sketch mf_cut_plan on xy(mf_seat + 3 mm) { cutout = rect(8.4 mm, 7.9 mm, center: [mf_x, mf_y], corner: 0.4 mm) }
   mf_cutout = cut(mf_cut_plan, depth: 6 mm)
 
-  // Debossed zip-tie anchors on the bottom face, for tying the Micro-Fit's cable along the bottom either way
-  // why: the owner asked for debossed zip-tie mounting features on the bottom so they can route the connector's cable.
-  // why: the owner asked for the zip-tie deboss cutouts to have 1 mm radii (the 1.8 mm tall tunnel takes 0.8 mm, the most that fits)
-  // Each anchor: two 5.2 x 3 mm pockets in the bottom face joined by a 5.2 x 1.8 mm tunnel under a 4 mm bar (1.5 mm skin), for ties up to 4.8 mm wide.
-  // A low boss inside the bottom wall gives the tunnel its depth. The bosses stay behind the driver board (y > -12.4) and below its parts.
-  let zt_y = -6 mm
-  let zt_z = tub_bot + 0.97 mm
-  let zt_pts = [[-74 mm, zt_y], [-30 mm, zt_y], [6 mm, zt_y], [46 mm, zt_y]]
-  sketch zt_boss_plan on xy(tub_bot + 2.32 mm) { bosses = repeat(rect(8.2 mm, 12 mm, corner: 1 mm), at: [[-74 mm, -6 mm], [-30 mm, -6 mm], [6 mm, -6 mm], [46 mm, -6 mm]]) }
-  zt_bosses = extrude(zt_boss_plan, 3.45 mm)
-  sketch zt_pocket_plan on xy(zt_z + 3.3 mm) { pockets = repeat(rect(5.2 mm, 3 mm, corner: 1 mm), at: [[-74 mm, zt_y - 3.5 mm], [-74 mm, zt_y + 3.5 mm], [-30 mm, zt_y - 3.5 mm], [-30 mm, zt_y + 3.5 mm], [6 mm, zt_y - 3.5 mm], [6 mm, zt_y + 3.5 mm], [46 mm, zt_y - 3.5 mm], [46 mm, zt_y + 3.5 mm]]) }
-  zt_pockets = cut(zt_pocket_plan, depth: 6 mm)
-  sketch zt_tunnel_plan on xz(-zt_y + 5 mm) { tunnels = repeat(rect(5.2 mm, 1.8 mm, corner: 0.8 mm), at: [[-74 mm, zt_z + 2.4 mm], [-30 mm, zt_z + 2.4 mm], [6 mm, zt_z + 2.4 mm], [46 mm, zt_z + 2.4 mm]]) }
-  zt_tunnels = cut(zt_tunnel_plan, depth: 10 mm)
+  // Zip-tie anchors on the bottom face, for tying the Micro-Fit's cable along the bottom either way
+  // why: the owner asked for zip-tie mounting features on the bottom so they can route the connector's cable.
+  // why: the owner's rule is no undercuts on zip-tie features. The glass frame overhangs the bottom face by about 1.9 mm,
+  //   so nothing behind it may face forward. Each anchor is a block that runs forward to the front face (a small foot under
+  //   the frame edge), with every outside face drafted to release toward the back. Two cuts make the tie loop:
+  //   - the tie passage, debossed 0.8 mm into the bottom wall, cut from the back face, so a rear core forms it,
+  //   - the space in front of the bar, below the frame edge, cut from the front, so the front half forms it.
+  // Each anchor takes ties up to 4.8 mm wide; the tie runs front-to-back over the bar and around the cable under it.
+  let zt_bar_y = -16 mm
+  let zt_end_y = -13 mm
+  let zt_bar_top = -height / 2 - 0.3 mm
+  let zt_bot = zt_bar_top - 1.6 mm - (zt_end_y - y_front) * tan(draft_a)
+  let zt_w = 12 mm
+  let zt_back_y = y_front + frame_d
+  // Foot: from the front face, below the glass, down to the anchor's bottom
+  sketch zt_foot_plan on xz(-y_front) { feet = repeat(rect(zt_w, -height / 2 + 1.3 mm - zt_bot, center: [0 mm, (-height / 2 + 1.3 mm + zt_bot) / 2], corner: 1 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  zt_feet = extrude(zt_foot_plan, zt_end_y - y_front, down: true, draft: draft_a)
+  // Block behind the frame, up into the bottom wall
+  sketch zt_block_plan on xz(-zt_back_y) { blocks = repeat(rect(zt_w - 2 * frame_d * tan(draft_a), tub_bot + 1.2 mm + height / 2, center: [0 mm, (tub_bot + 1.2 mm - height / 2) / 2], corner: 1 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  zt_blocks = extrude(zt_block_plan, zt_end_y - zt_back_y, down: true, draft: draft_a)
+  // Tie passage, from the back face (narrows toward the front), floor = bar top at the bar
+  let zt_pass_floor = zt_bar_top - (2 mm - zt_bar_y) * tan(draft_a)
+  sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + 0.8 mm - zt_pass_floor, center: [0 mm, (tub_bot + 0.8 mm + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }
+  zt_passes = cut(zt_pass_plan, depth: 2 mm - zt_back_y, draft: draft_a)
+  // Space in front of the bar, from the front face (narrows toward the back)
+  let zt_front_top = zt_bar_top + 0.4 mm + (zt_bar_y - y_front) * tan(draft_a)
+  sketch zt_front_plan on xz(-y_front) { fronts = repeat(rect(7.7 mm, zt_front_top - zt_bot + 2 mm, center: [0 mm, (zt_front_top + zt_bot - 2 mm) / 2], corner: 1 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  zt_fronts = cut(zt_front_plan, depth: zt_bar_y - y_front, draft: draft_a)
 
   // Side windows in the +X wall, in line with the board's two USB-C ports, so a cable plugs straight in for flashing
   // why: the owner asked for cutouts on the side at UART1 and the USB-C port so it's easy to plug in and flash the board. They need a side action.
