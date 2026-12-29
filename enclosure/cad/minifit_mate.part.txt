@@ -4,21 +4,31 @@ part "Molex Micro-Fit 3.0 mating receptacle, 4 circuit dual row (43025-0400), wi
   mass 3 g
   color "#e8e4d8"
   // why: the owner asked for a model of the mating Micro-Fit connector and its plug, to check interference with the inset pocket.
-  // rough: envelope estimated (14 mm long per Molex; about 9.6 x 7.6 mm body, latch arm on one side). Confirm against the 43025-0400 drawing.
-  // Mated position: its front face meets the panel plug's mating end (zo - 1.8 mm), body hanging down out of the pocket.
-  let zo = -45.64 mm
+  // why: the owner's rule is to check bulkhead connectors on real dimensions. Envelope measured from Molex's 43025-0400 STEP (TraceParts 1.0.6):
+  //   6.86 x 7.15 mm body, 8.28 mm rear flange, 5.4 mm terminal towers 6.7 mm long, latch arm 0.8 mm thick standing 4.88 to 5.68 mm off the axis,
+  //   with its hook just past the plug's key and a press tab 6.7 mm off the axis at the wire end.
+  // Fully mated: the body shoulder meets the plug's mating end; latch side toward the back wall (+Y).
+  let zt = -43.64 mm
   let xc = -44.1 mm
-  let yc = -5.6 mm
-  let zm = zo - 1.8 mm
-  sketch body_plan on xy(zm - 14 mm) { body = rect(9.6 mm, 7.6 mm, center: [xc, yc], corner: 0.6 mm) }
-  body = extrude(body_plan, 14 mm)
-  // Latch arm on the -X side, rising 0.8 mm past the mating face (below the plug flange) to hook the plug's latch ramp; press tab at its lower end, below the pocket
-  sketch arm_plan on xy(zm - 10 mm) { arm = rect(2.4 mm, 3.6 mm, center: [xc - 6.7 mm, yc]) }
-  arm = extrude(arm_plan, 10.8 mm)
-  sketch tab_plan on xy(zm - 11.5 mm) { tab = rect(3 mm, 3.6 mm, center: [xc - 6.9 mm, yc]) }
-  tab = extrude(tab_plan, 2 mm)
+  let yc = -6.8 mm
+  let zb = zt - 12.02 mm
+  sketch body_plan on xy(zb - 4 mm) { body = rect(6.86 mm, 7.15 mm, center: [xc, yc - 0.155 mm]) }
+  body = extrude(body_plan, 7.3 mm)
+  sketch rear_plan on xy(zb - 4 mm) { rear = rect(8.28 mm, 7.55 mm, center: [xc, yc - 0.355 mm]) }
+  rear = extrude(rear_plan, 1.17 mm)
+  sketch tower_plan on xy(zb + 3.2 mm) { towers = rect(5.4 mm, 5.4 mm, center: [xc, yc]) }
+  towers = extrude(tower_plan, 6.8 mm)
+  // Latch arm on the +Y side: root, arm, hook past the plug's key, press tab at the wire end
+  sketch root_plan on xy(zb + 1 mm) { root = rect(4.36 mm, 1.6 mm, center: [xc, yc + 4.15 mm]) }
+  root = extrude(root_plan, 2 mm)
+  sketch arm_plan on xy(zb - 2.25 mm) { arm = rect(3.86 mm, 0.8 mm, center: [xc, yc + 5.28 mm]) }
+  arm = extrude(arm_plan, 11.67 mm)
+  sketch hook_plan on xy(zb + 8.25 mm) { hook = rect(3.86 mm, 1 mm, center: [xc, yc + 4.5 mm]) }
+  hook = extrude(hook_plan, 1.17 mm)
+  sketch tab_plan on xy(zb - 2.25 mm) { tab = rect(3.86 mm, 1.02 mm, center: [xc, yc + 6.19 mm]) }
+  tab = extrude(tab_plan, 0.85 mm)
   // Four 18 AWG leads, 30 mm out of the back of the housing
-  sketch lead_plan on xy(zm - 44 mm) { leads = repeat(circle(d: 2 mm), at: [[xc - 1.5 mm, yc - 1.5 mm], [xc + 1.5 mm, yc - 1.5 mm], [xc - 1.5 mm, yc + 1.5 mm], [xc + 1.5 mm, yc + 1.5 mm]]) }
+  sketch lead_plan on xy(zb - 34 mm) { leads = repeat(circle(d: 2 mm), at: [[xc - 1.5 mm, yc - 1.5 mm], [xc + 1.5 mm, yc - 1.5 mm], [xc - 1.5 mm, yc + 1.5 mm], [xc + 1.5 mm, yc + 1.5 mm]]) }
   leads = extrude(lead_plan, 30 mm)
   color leads "#3a3a3a"
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

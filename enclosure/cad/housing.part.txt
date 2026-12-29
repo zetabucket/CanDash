@@ -211,23 +211,35 @@ part "Housing" {
 
   // Micro-Fit 3.0 4-circuit panel-mount plug (Molex 43020-0400) in a pocket in the bottom wall, mating face down
   // why: the owner asked for the Micro-Fit to exit from the bottom, and accepted that this pocket and cutout need a side action (not in line with the front-to-back pull)
-  // why: the owner asked to inset the Micro-Fit so the mated plug can't take inadvertent loads. The flange sits at the top of a 9 mm pocket, so the pocket walls shroud the mating receptacle and take side loads off the connector.
-  // why: the owner asked to move it 10 mm away from the lower-left display standoff, so it now sits under the driver board's lower-left corner, 2.9 mm toward the back wall.
+  // why: the owner asked to inset the Micro-Fit so the mated plug can't take inadvertent loads. The panel sits at the top of a pocket about 10 mm deep, so the pocket walls shroud the mating receptacle and take side loads off the connector.
+  // why: the owner asked to move it 10 mm away from the lower-left display standoff, so it sits under the driver board's lower-left corner.
+  // why: the owner's rule is to check bulkhead connectors against the maker's CAD. Sized from Molex's 43020-0400 and 43025-0400 STEP models (TraceParts 1.0.6):
+  //   - the plug installs from INSIDE the housing, mating end first: its 8.24 mm stop flange rests on the panel's inside face and its two ear barbs snap out under the panel, 2.27 mm below the flange,
+  //   - so the panel is 2 mm thick (0.27 mm float; confirm the range on the Molex drawing),
+  //   - the cutout is a cross: 7 x 7 mm for the 6.85 mm body, 11.6 x 3.8 mm for the ears (about 0.1 mm preload on each ear), and a notch for the polarising key,
+  //   - the latch (key and receptacle latch arm) faces the back wall; the pocket clears the arm by 0.4 mm, the receptacle body by 0.3 mm and the ear barbs by 0.5 mm.
   // CHECK ON THE REAL BOARD: the model's board parts are a rough 14 mm block over the whole board, which this pocket box, the connector and the harness overlap. Confirm the board's back is clear here before printing.
-  // Confirm the panel range and cutout against the Molex drawing.
   let mf_x = -44.1 mm
-  let mf_y = -5.6 mm
-  param mf_inset = 9 mm in 3..10 mm "Micro-Fit flange height above the bottom face (pocket depth)"
+  let mf_y = -6.8 mm
+  param mf_inset = 9 mm in 3..10 mm "Micro-Fit panel height above the bottom face, less 1.36 mm (pocket depth)"
+  param mf_panel = 2 mm in 1.5..2.27 mm "Micro-Fit panel thickness (flange to ear barbs is 2.27 mm)"
   let mf_seat = tub_bot + 1.36 mm + mf_inset
-  // Box around the pocket, inside the tub: 1.2 mm walls, 1.5 mm panel over the flange
-  sketch mf_box_plan on xy(tub_bot + 2.32 mm) { box = rect(18.7 mm, 13.2 mm, center: [mf_x - 1.35 mm, mf_y], corner: 1.5 mm) }
-  mf_box = extrude(mf_box_plan, mf_seat + 1.5 mm - tub_bot - 2.32 mm)
-  // why: the owner asked for the pocket 50% deeper (6 to 9 mm) and drafted.
-  // Pocket from the bottom face up to the flange seat, 3 deg draft (wider at the mouth). At the seat: the 12 x 10 mm flange plus 0.15 to 0.4 mm a side, and 2.3 mm more on the -X side for the mating receptacle's latch arm (0.9 mm clear). The box top stays 0.5 mm under the display standoff.
-  sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 10.3 mm, center: [mf_x - 1.35 mm, mf_y], corner: 0.8 mm) }
+  // Box around the pocket, inside the tub: 1 mm walls, running into the back wall on the latch side
+  sketch mf_box_plan on xy(tub_bot + 2.32 mm) { box = rect(18.7 mm, 6.2 mm - mf_y, center: [mf_x, (mf_y - 5.4 mm + 0.8 mm) / 2], corner: 2 mm) }
+  mf_box = extrude(mf_box_plan, mf_seat + mf_panel - tub_bot - 2.32 mm)
+  // Below the driver board's edge the box steps out 0.7 mm on the board side, so the drafted pocket keeps a 1 mm wall
+  sketch mf_foot_plan on xy(tub_bot + 2.32 mm) { foot = rect(18.7 mm, 2.6 mm, center: [mf_x, mf_y - 4.8 mm], corner: 1 mm) }
+  mf_foot = extrude(mf_foot_plan, -50 mm - tub_bot - 2.32 mm)
+  // why: the owner asked for the pocket 50% deeper and drafted.
+  // Pocket from the bottom face up to the panel, 3 deg draft (wider at the mouth).
+  sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 11.13 mm, center: [mf_x, mf_y + 1.535 mm], corner: 1 mm) }
   mf_pocket = cut(mf_pocket_plan, depth: 13 mm, draft: -draft_a)
-  sketch mf_cut_plan on xy(mf_seat + 3 mm) { cutout = rect(8.4 mm, 7.9 mm, center: [mf_x, mf_y], corner: 0.4 mm) }
-  mf_cutout = cut(mf_cut_plan, depth: 6 mm)
+  sketch mf_cut_plan on xy(mf_seat + mf_panel + 1 mm) {
+    body = rect(7 mm, 7 mm, center: [mf_x, mf_y], corner: 0.3 mm)
+    ears = rect(11.6 mm, 3.8 mm, center: [mf_x, mf_y], corner: 0.3 mm)
+    key = rect(1.8 mm, 1.8 mm, center: [mf_x, mf_y + 4.2 mm], corner: 0.3 mm)
+  }
+  mf_cutout = cut(mf_cut_plan, depth: mf_panel + 2 mm)
 
   // Zip-tie anchors on the bottom face, for tying the Micro-Fit's cable along the bottom either way
   // why: the owner asked for zip-tie mounting features on the bottom so they can route the connector's cable.

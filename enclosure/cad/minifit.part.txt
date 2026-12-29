@@ -4,28 +4,28 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   mass 1 g
   color "#1e1e1e"
   // why: the owner asked for a Micro-Fit 3.0 in the main housing, exiting from the bottom; the cutout needs a side action, which the owner accepted
-  // rough: envelope estimated for 3.00 mm pitch, 2 x 2 circuits. Confirm body size, panel thickness range and cutout against the 43020-0400 drawing before cutting tooling.
-  // Placed in housing/world coordinates in the bottom tub wall, mating face pointing down (-Z), between the lower-left display standoff and the driver board.
-  // Ears along X; the flange sits on the flat top of a 9 mm pocket in the bottom wall (the owner asked for it to be inset).
-  let zo = -45.64 mm
+  // why: the owner's rule is to check bulkhead connectors on real dimensions. Envelope measured from Molex's 43020-0400 STEP (TraceParts 1.0.6):
+  //   6.84 mm square body 16.88 mm long, an 8.24 mm square stop flange on the wire half, two ears whose barbs stand 2.27 mm from the flange
+  //   (7.04 mm from the axis), a polarising key on the latch side, and a 4-cavity shroud at the mating end.
+  // Placed in housing/world coordinates: mating end down (-Z), installed from inside the tub, flange on the panel's inside face, latch side toward the back wall (+Y).
+  let zt = -43.64 mm
   let xc = -44.1 mm
-  let yc = -5.6 mm
+  let yc = -6.8 mm
 
-  // Body: mating end 1.8 mm below the wall, wire end about 12 mm inside
-  sketch body_plan on xy(zo - 1.8 mm) { body = rect(7.6 mm, 7.6 mm, center: [xc, yc], corner: 0.5 mm) }
-  body = extrude(body_plan, 14 mm)
-  // Stop flange under the wall
-  sketch flange_plan on xy(zo - 0.9 mm) { flange = rect(12 mm, 10 mm, center: [xc, yc], corner: 0.8 mm) }
-  flange = extrude(flange_plan, 0.85 mm)
-  // Panel ears inside the wall
-  sketch ear_plan on xy(zo + 1.7 mm) { ears = repeat(rect(2 mm, 4.5 mm), at: [[xc + 4.6 mm, yc], [xc - 4.6 mm, yc]]) }
-  ears = extrude(ear_plan, 2 mm)
-  // Latch ramp on the -X side of the body, just above the mating end, where the receptacle's latch arm hooks over it
-  // why: the owner asked for the mating connector to be modelled; the latch faces -X so the arm has room in the pocket away from the driver board
-  sketch latch_plan on xy(zo - 1.75 mm) { ramp = rect(1.6 mm, 2.6 mm, center: [xc - 4.6 mm, yc]) }
-  latch = extrude(latch_plan, 0.7 mm)
-  // Terminal cavities in the mating face, 2 x 2 at 3.00 mm pitch
-  sketch cav_plan on xy(zo + 3.2 mm) { cavities = repeat(rect(2.2 mm, 2.2 mm), at: [[xc - 1.5 mm, yc - 1.5 mm], [xc + 1.5 mm, yc - 1.5 mm], [xc - 1.5 mm, yc + 1.5 mm], [xc + 1.5 mm, yc + 1.5 mm]]) }
-  cavities = cut(cav_plan, depth: 5 mm)
+  sketch body_plan on xy(zt - 8.44 mm) { body = rect(6.84 mm, 6.84 mm, center: [xc, yc]) }
+  body = extrude(body_plan, 16.88 mm)
+  sketch flange_plan on xy(zt) { flange = rect(8.24 mm, 8.24 mm, center: [xc, yc]) }
+  flange = extrude(flange_plan, 8.44 mm)
+  sketch key_plan on xy(zt - 7.74 mm) { key = rect(1.4 mm, 1.4 mm, center: [xc, yc + 4.12 mm]) }
+  key = extrude(key_plan, 2.81 mm)
+  // Ears: cantilevers from the flange end, barbs under the panel
+  sketch ear_plan on xz(-yc - 1.78 mm) {
+    right = polygon([[xc + 4 mm, zt + 5.7 mm], [xc + 5.15 mm, zt + 5.7 mm], [xc + 5.96 mm, zt - 2.25 mm], [xc + 7.04 mm, zt - 2.3 mm], [xc + 5.82 mm, zt - 6 mm], [xc + 4.9 mm, zt - 6 mm], [xc + 4.9 mm, zt - 2.3 mm], [xc + 4.3 mm, zt + 4.6 mm], [xc + 4 mm, zt + 4.6 mm]])
+    left = polygon([[xc - 4 mm, zt + 5.7 mm], [xc - 5.15 mm, zt + 5.7 mm], [xc - 5.96 mm, zt - 2.25 mm], [xc - 7.04 mm, zt - 2.3 mm], [xc - 5.82 mm, zt - 6 mm], [xc - 4.9 mm, zt - 6 mm], [xc - 4.9 mm, zt - 2.3 mm], [xc - 4.3 mm, zt + 4.6 mm], [xc - 4 mm, zt + 4.6 mm]])
+  }
+  ears = extrude(ear_plan, 3.56 mm)
+  // Mating shroud: the receptacle's terminal towers go 6.42 mm in
+  sketch shroud_plan on xy(zt - 2.02 mm) { shroud = rect(5.5 mm, 5.5 mm, center: [xc, yc]) }
+  shroud = cut(shroud_plan, depth: 6.5 mm)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
