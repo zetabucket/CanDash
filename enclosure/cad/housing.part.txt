@@ -12,7 +12,14 @@ part "Housing" {
   param draft_a = 3 deg in 0.5..5 deg "Draft"
   param clear = 4 mm in 2..10 mm "Gap from the tallest board part to the back wall"
   param fit = 0.5 mm in 0.2..1.5 mm "Gap around the glass edge"
-  param rim = 1 mm in 0..3 mm "Rim stands proud of the glass"
+  // why: the owner test-fitted a print and asked for the rim 0.4 mm less proud of the screen (1 to 0.6 mm)
+  param rim = 0.6 mm in 0..3 mm "Rim stands proud of the glass"
+  // why: the owner asked for the bezel 5 mm wider all round, for better screen support; the outer corner radius grows with it
+  param bezel = 5 mm in 0..10 mm "Extra bezel width all round"
+  // why: the owner measured the print: glass pocket 0.3 mm shorter and 0.3 mm wider, with 6.5 mm corners to match the glass
+  param pocket_dw = 0.3 mm in -1..1 mm "Glass pocket width change"
+  param pocket_dh = -0.3 mm in -1..1 mm "Glass pocket height change"
+  param glass_r = 6.5 mm in 3..10 mm "Glass corner radius"
   // M3 plastite-style (McMaster 99397A, M3.12 x 1.27 tri-lobe, Torx Plus T10 pan head 5.6 x 2.4 mm): 2.65 mm pilot, 7 mm boss
   param m3_pilot = 2.65 mm in 2.2..2.8 mm "M3 plastite pilot hole (McMaster 99397A M3.12: No. 37 drill, 2.64 mm)"
 
@@ -25,6 +32,8 @@ part "Housing" {
   let depth = wall - y_front
   let width = display.glass_w + 2 * fit + 2 * wall
   let height = display.glass_h + 2 * fit + 2 * wall
+  let fw = width + 2 * bezel
+  let fh = height + 2 * bezel
   let standoff = display.comp_h - display.boss_h + clear
   // why: the owner asked to shrink the housing against the screen. Only a shallow frame holds the glass;
   // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom.
@@ -49,7 +58,7 @@ part "Housing" {
 
   // Tub from the front face back, narrowing toward the back (pull direction: +Y off a front core)
   // Glass frame: rim, glass and a 2 mm ledge behind the glass's margin
-  sketch body_plan on xz(-y_front) { outline = rect(width, height, corner: 7 mm) }
+  sketch body_plan on xz(-y_front) { outline = rect(fw, fh, corner: 7 mm + bezel) }
   body = extrude(body_plan, frame_d, down: true, draft: draft_a)
   // Tub behind it, around the LCD module and driver board
   sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [0, tub_cy], corner: corner_r) }
@@ -57,6 +66,11 @@ part "Housing" {
   back_round = fillet(edges(tub.end, tub.sides), 3 mm)
   front_round = fillet(edges(body.start, body.sides), 1 mm)
   hollow = shell(open: body.start, wall: wall)
+  // Glass pocket, set by the glass (not the wider bezel): fill the front of the frame, then cut the pocket with the same draft
+  sketch bezel_fill_plan on xz(-y_front) { fill = rect(fw - 2 * wall, fh - 2 * wall, corner: 7 mm + bezel - wall) }
+  bezel_fill = extrude(bezel_fill_plan, rim + display.glass_t, down: true)
+  sketch pocket_plan on xz(-y_front) { pocket = rect(display.glass_w + 2 * fit + pocket_dw, display.glass_h + 2 * fit + pocket_dh, corner: glass_r) }
+  glass_pocket = cut(pocket_plan, depth: rim + display.glass_t, draft: draft_a)
 
   param rib_h = 3 mm in 2..5 mm "Outside rib height"
   // Hexagonal ribs on the OUTSIDE of the back wall, so the harness lies on a smooth inner wall.
@@ -150,14 +164,14 @@ part "Housing" {
   display_screws = hole(back_face, at: [[m3_x, -m3_top], [-m3_x, -m3_top], [m3_x, -m3_bot], [-m3_x, -m3_bot]], d: 3.4 mm, counterbore_d: 6.2 mm, counterbore_depth: wall + standoff - floor_t, depth: wall + standoff + 1 mm)
 
   // why: the owner switched to the Pololu D30V30F5 and asked to repackage, so the rear pod, its opening, its 4 screw bosses and the tie anchors are gone. The back wall is closed and ribbed all over on the outside.
-  // Two M2 standoffs for the Pololu, 6 mm tall so its pin tails and the 5 V pigtail clear the wall. M2 thread-forming screws into 1.6 mm pilots.
+  // Two M2 standoffs for the Pololu, 2 mm tall so its pin tails and the 5 V pigtail clear the wall (the board is 6.1 mm overall per Pololu's drawing, so it fits the thinner housing). M2 thread-forming screws into 1.6 mm pilots.
   param m2_pilot = 1.6 mm in 1.4..1.8 mm "M2 thread-forming pilot hole"
   let pol_pts = [[22.9 mm, 45.3 mm], [37.1 mm, 45.3 mm]]
   sketch pol_boss_plan on xz(0) { posts = repeat(circle(d: 6 mm), at: pol_pts) }
-  pol_bosses = extrude(pol_boss_plan, 6 mm, draft: draft_a)
+  pol_bosses = extrude(pol_boss_plan, 2 mm, draft: draft_a)
   // Pilots from the standoff tip, blind 1 mm short of the outside face
-  sketch pol_pilot_plan on xz(6 mm) { pilots = repeat(circle(d: m2_pilot), at: pol_pts) }
-  pol_pilots = cut(pol_pilot_plan, depth: 7 mm)
+  sketch pol_pilot_plan on xz(2 mm) { pilots = repeat(circle(d: m2_pilot), at: pol_pts) }
+  pol_pilots = cut(pol_pilot_plan, depth: 3 mm)
 
   // J-shaped harness retention fingers, 12 mm wide: a post off the back wall, a foot parallel to it and a 0.8 mm lip at the tip. Each faces the opposite way to the one before, so the pair captures the wires.
   // why: the owner asked for L-shaped harness fingers with no undercut, alternating 180 deg every instance, set low to clamp the 22 AWG wires, with a slight hook (J), with the draft angle, and triple the width (12 mm).
@@ -216,7 +230,7 @@ part "Housing" {
   // why: the owner's rule is to check bulkhead connectors against the maker's CAD. Sized from Molex's 43020-0400 and 43025-0400 STEP models (TraceParts 1.0.6):
   //   - the plug installs from INSIDE the housing, mating end first: its 8.24 mm stop flange rests on the panel's inside face and its two ear barbs snap out under the panel, 2.27 mm below the flange,
   //   - so the panel is 2 mm thick (0.27 mm float; confirm the range on the Molex drawing),
-  //   - the cutout is a cross: 7 x 7 mm for the 6.85 mm body, 11.6 x 3.8 mm for the ears (about 0.1 mm preload on each ear), and a notch for the polarising key,
+  //   - the cutout is Molex's recommended panel cutout (below),
   //   - the latch (key and receptacle latch arm) faces the back wall; the pocket clears the arm by 0.4 mm, the receptacle body by 0.3 mm and the ear barbs by 0.5 mm.
   // CHECK ON THE REAL BOARD: the model's board parts are a rough 14 mm block over the whole board, which this pocket box, the connector and the harness overlap. Confirm the board's back is clear here before printing.
   let mf_x = -44.1 mm
@@ -234,10 +248,11 @@ part "Housing" {
   // Pocket from the bottom face up to the panel, 3 deg draft (wider at the mouth).
   sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 11.13 mm, center: [mf_x, mf_y + 1.535 mm], corner: 1 mm) }
   mf_pocket = cut(mf_pocket_plan, depth: 13 mm, draft: -draft_a)
+  // why: the owner sent Molex's recommended panel cutout (4 circuits): body 7.21 x 7.11, ear slot 10.90 x 4.06, key notch 1.98 wide to 8.71 overall, corners 0.18 max
   sketch mf_cut_plan on xy(mf_seat + mf_panel + 1 mm) {
-    body = rect(7 mm, 7 mm, center: [mf_x, mf_y], corner: 0.3 mm)
-    ears = rect(11.6 mm, 3.8 mm, center: [mf_x, mf_y], corner: 0.3 mm)
-    key = rect(1.8 mm, 1.8 mm, center: [mf_x, mf_y + 4.2 mm], corner: 0.3 mm)
+    body = rect(7.21 mm, 7.11 mm, center: [mf_x, mf_y], corner: 0.15 mm)
+    ears = rect(10.9 mm, 4.06 mm, center: [mf_x, mf_y], corner: 0.15 mm)
+    key = rect(1.98 mm, 5.155 mm, center: [mf_x, mf_y + 2.5775 mm], corner: 0.15 mm)
   }
   mf_cutout = cut(mf_cut_plan, depth: mf_panel + 2 mm)
 
@@ -249,17 +264,17 @@ part "Housing" {
   //   - the tie passage, debossed 0.8 mm into the bottom wall, cut from the back face, so a rear core forms it,
   //   - the space in front of the bar, below the frame edge, cut from the front, so the front half forms it.
   // Each anchor takes ties up to 4.8 mm wide; the tie runs front-to-back over the bar and around the cable under it.
-  let zt_bar_y = -16 mm
-  let zt_end_y = -13 mm
-  let zt_bar_top = -height / 2 - 0.3 mm
+  let zt_bar_y = y_front + frame_d + 4.2 mm
+  let zt_end_y = y_front + frame_d + 7.2 mm
+  let zt_bar_top = -fh / 2 - 0.3 mm
   let zt_bot = zt_bar_top - 1.6 mm - (zt_end_y - y_front) * tan(draft_a)
   let zt_w = 12 mm
   let zt_back_y = y_front + frame_d
   // Foot: from the front face, below the glass, down to the anchor's bottom
-  sketch zt_foot_plan on xz(-y_front) { feet = repeat(rect(zt_w, -height / 2 + 1.3 mm - zt_bot, center: [0 mm, (-height / 2 + 1.3 mm + zt_bot) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  sketch zt_foot_plan on xz(-y_front) { feet = repeat(rect(zt_w, -fh / 2 + 1.3 mm - zt_bot, center: [0 mm, (-fh / 2 + 1.3 mm + zt_bot) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
   zt_feet = extrude(zt_foot_plan, zt_end_y - y_front, down: true, draft: draft_a)
   // Block behind the frame, up into the bottom wall
-  sketch zt_block_plan on xz(-zt_back_y) { blocks = repeat(rect(zt_w - 2 * frame_d * tan(draft_a), tub_bot + 1.2 mm + height / 2, center: [0 mm, (tub_bot + 1.2 mm - height / 2) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
+  sketch zt_block_plan on xz(-zt_back_y) { blocks = repeat(rect(zt_w - 2 * frame_d * tan(draft_a), tub_bot + 1.2 mm + fh / 2, center: [0 mm, (tub_bot + 1.2 mm - fh / 2) / 2], corner: 1.5 mm), at: [[-74 mm, 0 mm], [-30 mm, 0 mm], [6 mm, 0 mm], [46 mm, 0 mm]]) }
   zt_blocks = extrude(zt_block_plan, zt_end_y - zt_back_y, down: true, draft: draft_a)
   // why: the owner's rule is 1 mm inner radii on edges along the pull, so each block blends into the bottom face
   zt_root = fillet(edges(zt_blocks, tub, concave), 1 mm)
@@ -276,9 +291,13 @@ part "Housing" {
   // why: the owner asked for cutouts on the side at UART1 and the USB-C port so it's easy to plug in and flash the board. They need a side action.
   // UART1 (modelled) at z = 4.6; the native USB-C position is an estimate until measured. Each window passes a USB-C overmould up to about 12.5 x 7.5 mm.
   param usb2_z = -10.4 mm in -30..20 mm "Native USB-C port height (estimate: measure on the board)"
+  // why: the owner test-fitted a print: the ports sit 8 mm closer to the screen than the old windows (now 5.9 mm behind the glass front), and asked for one window with no web between the two ports.
+  // The window's front edge stops at the back of the glass frame.
+  let usb_y = y_glass + 5.9 mm
+  let usb_y0 = y_front + frame_d
+  let usb_y1 = usb_y + 5 mm
   sketch usb_win_plan on yz(95 mm) {
-    uart1 = rect(10 mm, 14 mm, center: [-10.1 mm, 4.6 mm], corner: 2 mm)
-    usb = rect(10 mm, 14 mm, center: [-10.1 mm, usb2_z], corner: 2 mm)
+    usb = rect(usb_y1 - usb_y0, 4.6 mm - usb2_z + 14 mm, center: [(usb_y0 + usb_y1) / 2, (4.6 mm + usb2_z) / 2], corner: 2 mm)
   }
   usb_windows = cut(usb_win_plan, depth: 25 mm)
 

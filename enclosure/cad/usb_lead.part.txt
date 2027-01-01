@@ -5,7 +5,7 @@ part "5 V USB-C pigtail, Pololu VOUT/GND to the board's UART1 port" {
   color "#1a1a1a"
   // why: the owner chose the Pololu D30V30F5 (bare board, no USB-C), so a short USB-C pigtail is soldered to its VOUT and GND pins. Path drawn by hand, for illustration only.
   // why: the plug must be a sideways-angled USB-C (cable leaving upward, along the port's wide side). With the pod gone there is no room to turn a cable toward the back wall.
-  wire = tube(along: spline([[62.00 mm, -10.10 mm, 10.80 mm], [62.00 mm, -10.10 mm, 14.00 mm], [60.00 mm, -9.20 mm, 19.00 mm], [56.30 mm, -8.60 mm, 22.20 mm], [52.00 mm, -8.80 mm, 23.80 mm], [42.00 mm, -9.00 mm, 24.00 mm], [34.50 mm, -9.20 mm, 24.00 mm], [31.00 mm, -9.40 mm, 24.60 mm]]), d: 3.6 mm)
+  wire = tube(along: spline([[62.00 mm, -10.10 mm, 10.80 mm], [62.00 mm, -9.60 mm, 14.00 mm], [60.50 mm, -7.60 mm, 18.50 mm], [57.50 mm, -6.00 mm, 22.00 mm], [52.00 mm, -5.80 mm, 24.20 mm], [42.00 mm, -5.80 mm, 24.60 mm], [34.50 mm, -5.00 mm, 24.60 mm], [31.00 mm, -3.40 mm, 25.20 mm]]), d: 3.6 mm)
   // Angled USB-C plug at UART1 (+X edge of the board, seen from the front)
   sketch usbc_plan on yz(59.5 mm) { overmould = rect(6.5 mm, 12 mm, center: [-10.1 mm, 4.6 mm], corner: 2 mm) }
   usbc = extrude(usbc_plan, 7 mm)
