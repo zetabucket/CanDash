@@ -8,9 +8,10 @@ part "Molex Micro-Fit 3.0 plug housing, 4 circuit dual row, panel mount ears (43
   //   6.84 mm square body 16.88 mm long, an 8.24 mm square stop flange on the wire half, two ears whose barbs stand 2.27 mm from the flange
   //   (7.04 mm from the axis), a polarising key on the latch side, and a 4-cavity shroud at the mating end.
   // Placed in housing/world coordinates: mating end down (-Z), installed from inside the tub, flange on the panel's inside face, latch side toward the back wall (+Y).
-  let zt = -40.14 mm
+  let zt = -42.14 mm
   let xc = -44.1 mm
-  let yc = -6.8 mm
+  // why: the owner asked to move the Micro-Fit 1.5 mm back, away from the screen, and the bottom wall 2 mm down
+  let yc = -5.3 mm
 
   sketch body_plan on xy(zt - 8.44 mm) { body = rect(6.84 mm, 6.84 mm, center: [xc, yc]) }
   body = extrude(body_plan, 16.88 mm)

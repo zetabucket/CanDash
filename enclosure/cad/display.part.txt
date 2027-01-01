@@ -22,8 +22,8 @@ part "Waveshare ESP32-S3-Touch-LCD-7" {
   let m3_top = mod_z + 48.8 mm - 18.31 mm
   let m3_bot = m3_top - 65.65 mm
 
-  // why: the owner measured the glass corners at about 6.5 mm
-  sketch glass_plan on xz(-glass_t) { glass = rect(glass_w, glass_h, corner: 6.5 mm) }
+  // why: the owner asked for the screen corner radius 2 mm larger (was measured at about 6.5 mm)
+  sketch glass_plan on xz(-glass_t) { glass = rect(glass_w, glass_h, corner: 8.5 mm) }
   glass = extrude(glass_plan, glass_t)
   sketch lcd_plan on xz(-(glass_t + mod_t)) { lcd = rect(165.72 mm, 97.6 mm, center: [0, mod_z]) }
   lcd = extrude(lcd_plan, mod_t)
@@ -39,7 +39,7 @@ part "Waveshare ESP32-S3-Touch-LCD-7" {
   parts = extrude(parts_plan, comp_h - 2.6 mm)
   // UART1 USB-C (the one the converter plugs into) on the +X edge of the board, as seen from the front
   // why: the owner's test fit puts the ports 5.9 mm behind the glass front (this overlaps the guessed module thickness, which is unmeasured)
-  sketch usb_plan on xz(-(5.9 mm - 1.6 mm)) { usb = rect(8 mm, 9 mm, center: [55 mm, 4.6 mm]) }
+  sketch usb_plan on xz(-(5.9 mm - 1.6 mm)) { usb = rect(8 mm, 9 mm, center: [55 mm, 1.65 mm]) }
   usb = extrude(usb_plan, 3.2 mm)
   color glass.start "#0b0d10"
   frame glass_front = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
