@@ -10,8 +10,8 @@ part "Molex Micro-Fit 3.0 mating receptacle, 4 circuit dual row (43025-0400), wi
   // Fully mated: the body shoulder meets the plug's mating end; latch side toward the back wall (+Y).
   let zt = -42.14 mm
   let xc = -44.1 mm
-  // why: the owner asked to move the Micro-Fit 1.5 mm back, away from the screen, and the bottom wall 2 mm down
-  let yc = -5.3 mm
+  // why: the bottom wall moved 2 mm down, and the Micro-Fit sits as far back as keeps a 1 mm wall behind its pocket
+  let yc = -6.7 mm
   let zb = zt - 12.02 mm
   sketch body_plan on xy(zb - 4 mm) { body = rect(6.86 mm, 7.15 mm, center: [xc, yc - 0.155 mm]) }
   body = extrude(body_plan, 7.3 mm)

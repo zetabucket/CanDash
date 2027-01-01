@@ -70,7 +70,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 
 - From the owner's second test print: the right-hand tub wall (+X, seen from the front) moved out 2 mm, and that side's two inserts moved with it, so the tub is 173 x 107 mm, 1 mm off centre to the right, with a 157 x 91 mm insert pattern (still concentric with the corners).
 
-- From the second test print (the owner's mark-ups): bottom tub wall 2 mm lower with its inserts (tub 173 x 107 mm, insert pattern 157 x 91 mm, still concentric with the corners); Micro-Fit 1.5 mm further back, away from the screen, with a 3 mm pad on the outside of the back wall behind its pocket; screen opening corner radius 8.5 mm (was 6.5).
+- From the second test print (the owner's mark-ups): bottom tub wall 2 mm lower with its inserts (tub 173 x 107 mm, insert pattern 157 x 91 mm, still concentric with the corners); Micro-Fit at y = -6.7 mm, as far back as it goes with a 1 mm wall behind its pocket and nothing standing proud of the back face (the owner first moved it back 1.5 mm, then asked for no bulge); screen opening corner radius 8.5 mm (was 6.5).
 - USB-C window realigned to Waveshare's dimension drawing: with the display rotated, UART1 sits at about z = -1.65 mm and the native port at about z = +13.5 mm. The window is 50% taller than the span plus 14 mm. A 1 mm relief channel in the back of the bezel flange, along the plug's path from the wall to the frame edge, lets a plug overmould (about 6.5 mm thick) go in past the flange; it leaves 1 mm behind the glass.
 
 ## Display rotated 180 deg

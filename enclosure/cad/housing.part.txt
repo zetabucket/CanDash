@@ -253,8 +253,8 @@ part "Housing" {
   //   - the latch (key and receptacle latch arm) faces the back wall; the pocket clears the arm by 0.4 mm, the receptacle body by 0.3 mm and the ear barbs by 0.5 mm.
   // CHECK ON THE REAL BOARD: the model's board parts are a rough 14 mm block over the whole board, which this pocket box, the connector and the harness overlap. Confirm the board's back is clear here before printing.
   let mf_x = -44.1 mm
-  // why: the owner asked to move the Micro-Fit 1.5 mm back, away from the screen
-  let mf_y = -5.3 mm
+  // why: the owner moved the Micro-Fit back, then asked for it forward just enough that nothing bulges past the back face: the pocket keeps a 1 mm wall to the back face
+  let mf_y = -6.7 mm
   param mf_inset = 9 mm in 3..10 mm "Micro-Fit panel height above the bottom face, less 1.36 mm (pocket depth)"
   param mf_panel = 2 mm in 1.5..2.27 mm "Micro-Fit panel thickness (flange to ear barbs is 2.27 mm)"
   let mf_seat = tub_bot + 1.36 mm + mf_inset
@@ -265,9 +265,6 @@ part "Housing" {
   sketch mf_foot_plan on xy(tub_bot + 2.32 mm) { foot = rect(18.7 mm, 2.6 mm, center: [mf_x, mf_y - 4.8 mm], corner: 1 mm) }
   mf_foot = extrude(mf_foot_plan, 3.68 mm)
   // why: the owner asked for the pocket 50% deeper and drafted.
-  // why: moving the Micro-Fit 1.5 mm back puts the pocket's latch side within 0.2 mm of the back face, so a 2 mm pad on the outside of the back wall backs it up (inside the rib height)
-  sketch mf_back_plan on xz(-(wall - 1 mm)) { pad = rect(21 mm, mf_seat + mf_panel + 3 mm - tub_bot, center: [mf_x, (mf_seat + mf_panel + 3 mm + tub_bot) / 2], corner: 2 mm) }
-  mf_back_pad = extrude(mf_back_plan, 3 mm, down: true, draft: draft_a)
   // Pocket from the bottom face up to the panel, 3 deg draft (wider at the mouth).
   sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 11.13 mm, center: [mf_x, mf_y + 1.535 mm], corner: 1 mm) }
   mf_pocket = cut(mf_pocket_plan, depth: 13 mm, draft: -draft_a)
