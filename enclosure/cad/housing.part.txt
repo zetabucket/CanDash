@@ -39,9 +39,10 @@ part "Housing" {
   // behind it the tub hugs the LCD module (165.72 x 97.6) on the sides and bottom.
   // why: the owner asked for the housing to be centred, so the tub is symmetric about the frame's centre (about 3.5 mm spare above the module top, for the touch flex and the module's unmeasured height on the glass)
   // why: the owner asked for a whole-number M5 insert pattern, with the tub sized to stay concentric with the inserts.
-  // The tub is set from the insert pattern and the corner radius; the gap to the LCD module (about 4.14 mm at the sides, 4.18 mm at the bottom) follows.
-  param ins_px = 162 mm in 150..170 mm "M5 insert pattern, x (whole mm)"
-  param ins_pz = 96 mm in 85..100 mm "M5 insert pattern, z (whole mm)"
+  // The tub is set from the insert pattern and the corner radius; the gap to the LCD module (about 0.64 mm at the sides, 0.68 mm at the bottom) follows.
+  // why: the owner asked for the tub wall brought in for more screen support behind the glass (a wider ledge); 3.5 mm is the most that clears the LCD module on the drawing
+  param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm)"
+  param ins_pz = 89 mm in 80..100 mm "M5 insert pattern, z (whole mm)"
   param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
   let frame_d = rim + display.glass_t + wall
   let tub_w = ins_px + 2 * corner_r
@@ -205,7 +206,7 @@ part "Housing" {
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
   // 8.33 mm knurl OD, 7.19 mm pilot), installed flush with the outside pad faces (insert axis = pull direction).
   // McMaster hole: 0.278 in (7.06 mm) max at the top, 8 deg included taper, 11.9 mm min material thickness.
-  // why: the owner chose this insert. Each insert sits on the centre of a tub corner radius (a 162 x 96 mm pattern); the bosses merge into the corner walls
+  // why: the owner chose this insert. Each insert sits on the centre of a tub corner radius (a 155 x 89 mm pattern); the bosses merge into the corner walls
   param ins_hole = 7.06 mm in 6.8..7.2 mm "Insert hole, top diameter (McMaster max 0.278 in)"
   param ins_depth = 12 mm in 11.9..13 mm "Insert hole depth (>= 11.9 mm min material)"
   // why: the owner asked for the insert faces to stand 1 mm proud of the outside ribs, so the unit seats on the 4 pads, not on the ribs.
@@ -243,7 +244,7 @@ part "Housing" {
   mf_box = extrude(mf_box_plan, mf_seat + mf_panel - tub_bot - 2.32 mm)
   // Below the driver board's edge the box steps out 0.7 mm on the board side, so the drafted pocket keeps a 1 mm wall
   sketch mf_foot_plan on xy(tub_bot + 2.32 mm) { foot = rect(18.7 mm, 2.6 mm, center: [mf_x, mf_y - 4.8 mm], corner: 1 mm) }
-  mf_foot = extrude(mf_foot_plan, -50 mm - tub_bot - 2.32 mm)
+  mf_foot = extrude(mf_foot_plan, 3.68 mm)
   // why: the owner asked for the pocket 50% deeper and drafted.
   // Pocket from the bottom face up to the panel, 3 deg draft (wider at the mouth).
   sketch mf_pocket_plan on xy(mf_seat) { pocket = rect(15.1 mm, 11.13 mm, center: [mf_x, mf_y + 1.535 mm], corner: 1 mm) }
