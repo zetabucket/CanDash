@@ -8,7 +8,7 @@ part "Molex Micro-Fit 3.0 mating receptacle, 4 circuit dual row (43025-0400), wi
   //   6.86 x 7.15 mm body, 8.28 mm rear flange, 5.4 mm terminal towers 6.7 mm long, latch arm 0.8 mm thick standing 4.88 to 5.68 mm off the axis,
   //   with its hook just past the plug's key and a press tab 6.7 mm off the axis at the wire end.
   // Fully mated: the body shoulder meets the plug's mating end; latch side toward the back wall (+Y).
-  let zt = -43.64 mm
+  let zt = -40.14 mm
   let xc = -44.1 mm
   let yc = -6.8 mm
   let zb = zt - 12.02 mm

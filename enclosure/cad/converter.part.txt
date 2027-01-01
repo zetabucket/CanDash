@@ -4,22 +4,22 @@ part "Pololu D30V30F5 5 V 3.4 A step-down regulator (item 4892)" {
   mass 3.3 g
   color "#1f5f2a"
   // why: the owner chose the Pololu D30V30F5 (45 V max input, reverse protected to -40 V) in place of the potted 10 W USB-C module, and asked to repackage without the rear pod
-  // 17.8 x 20.3 mm board, 9 mm overall, two 2.18 mm holes for M2 (Pololu drawing). rough: hole positions and pin order are estimated; check them against the board you buy.
-  // Placed in housing/world coordinates: flat on two 6 mm M2 standoffs off the inside of the back wall, in the free band above the driver board. Pin row along the bottom edge.
-  let cx = 30 mm
-  let zb = 27 mm
+  // 17.8 x 20.3 mm board, 1.57 mm thick, 6.1 mm overall (Pololu drawing), two 2.18 mm holes for M2 (Pololu drawing). rough: hole positions and pin order are estimated; check them against the board you buy.
+  // Placed in housing/world coordinates: flat on two 2 mm M2 standoffs off the inside of the back wall, in the free column right of the driver board (the owner rotated the display 180 deg, which put the board over the old spot). Pin row along the bottom edge.
+  let cx = 70 mm
+  let zb = 6 mm
   let bw = 17.8 mm
   let bh = 20.3 mm
 
-  sketch pcb_plan on xz(7.6 mm) { pcb = rect(bw, bh, center: [cx, zb + bh / 2]) - repeat(circle(d: 2.18 mm), at: [[cx - bw / 2 + 2 mm, zb + bh - 2 mm], [cx + bw / 2 - 2 mm, zb + bh - 2 mm]]) }
-  pcb = extrude(pcb_plan, 1.6 mm, down: true)
+  sketch pcb_plan on xz(3.57 mm) { pcb = rect(bw, bh, center: [cx, zb + bh / 2]) - repeat(circle(d: 2.18 mm), at: [[cx - bw / 2 + 2 mm, zb + bh - 2 mm], [cx + bw / 2 - 2 mm, zb + bh - 2 mm]]) }
+  pcb = extrude(pcb_plan, 1.57 mm, down: true)
   // Components (inductor, regulator, caps) on the front side, clear of the pin row
-  sketch parts_plan on xz(15 mm) { parts = rect(bw - 1 mm, bh - 7 mm, center: [cx, zb + 3 mm + (bh - 7 mm) / 2 + 0.5 mm]) }
-  parts = extrude(parts_plan, 7.4 mm, down: true)
+  sketch parts_plan on xz(8.1 mm) { parts = rect(bw - 1 mm, bh - 7 mm, center: [cx, zb + 3 mm + (bh - 7 mm) / 2 + 0.5 mm]) }
+  parts = extrude(parts_plan, 4.53 mm, down: true)
   color parts "#2b2b2b"
   // 0.1 in pin row (estimated order, left to right from the front: VIN, GND, GND, VOUT, EN, PG)
-  sketch pins_plan on xz(8.2 mm) { pads = repeat(circle(d: 1.6 mm), at: [[cx - 6.35 mm, zb + 1.3 mm], [cx - 3.81 mm, zb + 1.3 mm], [cx - 1.27 mm, zb + 1.3 mm], [cx + 1.27 mm, zb + 1.3 mm], [cx + 3.81 mm, zb + 1.3 mm], [cx + 6.35 mm, zb + 1.3 mm]]) }
-  pins = extrude(pins_plan, 3.6 mm, down: true)
+  sketch pins_plan on xz(3.6 mm) { pads = repeat(circle(d: 1.6 mm), at: [[cx - 6.35 mm, zb + 1.3 mm], [cx - 3.81 mm, zb + 1.3 mm], [cx - 1.27 mm, zb + 1.3 mm], [cx + 1.27 mm, zb + 1.3 mm], [cx + 3.81 mm, zb + 1.3 mm], [cx + 6.35 mm, zb + 1.3 mm]]) }
+  pins = extrude(pins_plan, 3 mm, down: true)
   color pins "#c9a227"
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

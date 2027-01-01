@@ -6,7 +6,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 198 x 116 x 4.8 mm, tub behind it 178 x 112 mm with 8 mm corner radii, centred, 31 mm deep overall to the insert pads | ASA, back down on the 4 insert pads, with a 1 mm support layer under the rib tops (the cells bridge about 20 mm) | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and is sized from the whole-number M5 insert pattern so its 8 mm corner radii stay concentric with the inserts, which leaves about 4.1 mm to the LCD module at the sides and bottom and about 6.2 mm spare above it for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Housing: glass frame 208 x 126 x 4.4 mm (12 mm corners), tub behind it 171 x 105 mm with 8 mm corner radii, centred, 22.6 mm deep overall to the insert pads | ASA, back down on the 4 insert pads, with a 1 mm support layer under the rib tops (the cells bridge about 20 mm) | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and is sized from the whole-number M5 insert pattern so its 8 mm corner radii stay concentric with the inserts, which leaves about 4.1 mm to the LCD module at the sides and bottom and about 6.2 mm spare above it for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
 | Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
@@ -14,7 +14,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 |---|---|---|
 | Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 14 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
 | Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
-| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (81, 48 mm), a 162 x 96 mm pattern, each centred on a tub corner radius (the body's outer corner is concentric with the insert, the owner's rule), installed flush with 13 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub corners | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 13 mm bosses |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77.5, 44.5 mm), a 155 x 89 mm pattern, each centred on a tub corner radius (the body's outer corner is concentric with the insert, the owner's rule), installed flush with 13 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub corners | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 13 mm bosses |
 
 ## Micro-Fit 3.0 pinout (pins chosen here, confirm on your harness drawing)
 | Pin | Signal | Wire | Goes to |
@@ -59,9 +59,27 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - Done: the outside corners (7 mm frame, 8 mm tub), the hex cells (1 mm), the finger blocks (2 mm) and their shut-off windows (1 mm), the zip-tie blocks (1.5 mm, the most that fits a 3.1 mm block) and their passages (1 mm), and 1 mm blends where the insert bosses meet the tub corners and the zip-tie blocks meet the bottom face. Round bosses, standoffs and pads need nothing.
 - Still sharp, because the feature is smaller than the radius: the 1.4 mm rib ends and the finger hook tips, and the edges of the 0.8 mm tie groove in the bottom face. The Micro-Fit pocket and the USB windows are side-action features, so their edges run across the pull.
 
+## Changes from the owner's test fit
+- Rim 0.6 mm proud of the glass (was 1). Bezel 5 mm wider all round (frame 208 x 126 mm). Glass pocket 0.3 mm wider and 0.3 mm shorter than before, with 6.5 mm corners to match the glass.
+- 8 mm thinner: the board stack behind the LCD (`comp_h`) is 6 mm, not 14, so the display standoffs are 6 mm and there is about 10 mm from the LCD back to the back wall. The Pololu sits on 2 mm standoffs; Pololu's drawing gives 6.1 mm overall, leaving about 2 mm to the LCD.
+- Tub wall and M5 inserts brought in 3.5 mm (inserts 155 x 89 mm, corners still concentric) for a wider ledge behind the glass. That leaves about 0.6 mm from the tub wall to the LCD module's sides and bottom on Waveshare's drawing.
+- USB: one merged window (no web between the ports), centred 5.9 mm behind the glass front, now 50% taller (43.5 mm) and on the **left** wall (see below). Its front edge stops at the back of the glass frame, so a fat plug overmould may touch the frame there.
+- Micro-Fit cutout is Molex's recommended 4-circuit panel cutout: body 7.21 x 7.11, ear slot 10.90 x 4.06, key notch 1.98 wide to 8.71 overall, corners 0.15 (Molex allows 0.18 max; this overrides the 1 mm inside-radius rule). On the model the ear barbs press about 0.4 mm into the slot edges at a 2 mm panel, which is the ears flexing.
+- The zip-tie anchors still end below the bezel's bottom edge, which now sits about 7 mm below the tub, so they hang about 8 mm below the tub.
+- Heat-set insert holes have a 1 mm x 45 deg lead-in chamfer at the pad face.
+
+## Display rotated 180 deg
+- The owner rotated the display in its face so the driver board no longer lands on the Micro-Fit. The board now sits in the upper part of the tub (about z = -23.6 to 49.8 mm), and the band below it is free.
+- The 4 display standoffs and screws follow the rotated insert pattern (now 1.02 mm above centre instead of below).
+- The board's USB-C ports are now on the left (-X) edge, so the merged USB window moved to the left wall. UART1 sits at about z = -4.6 mm and the native port at about z = +10.4 mm (param `usb2_z`, still an estimate).
+- The USB-C pigtail plugs in with its cable leaving downward, so the native port above it stays usable, then crosses behind the board about 2 mm off the back wall.
+- The Pololu buck moved to the free column right of the board (centre x = 70 mm, pin row at z = 7.3 mm, M2 bosses at (63.1, 24.3) and (76.9, 24.3)).
+- Harness: straight up out of the Micro-Fit, then one horizontal run along the board's bottom edge, 12 V pair stacked under the twisted CAN pair, held by 4 alternating fingers on the rib cell centres (x = -24.2, -2.2, 19.8, 41.8, z = -21.15). At the right end the CAN pair turns up into the CAN plug (now on the board's right edge) and the 12 V pair goes on to the Pololu VIN/GND pins.
+- **Open, model only:** the Micro-Fit and its pocket box still overlap the guessed LCD module (about 1 to 2 mm at the module's bottom edge, depending on the unmeasured module thickness), and the USB plug overmould overlaps the guessed module thickness. Measure glass plus LCD thickness.
+
 ## Not yet measured (rough, adjustable parameters in the model)
-- **Check before printing:** the back of the driver board must be clear in a 19 x 13 mm patch around the Micro-Fit (x = -54 to -35 mm, y = -12.2 to 0) for about 21 mm up from the inside floor (the plug stands 8.4 mm above the 2 mm panel). The model's board parts are a rough 14 mm block over the whole board, which the connector, its pocket box, the vertical harness run and its two fingers overlap or sit against.
-- Native USB-C port position on the board (param `usb2_z`), for the lower side window.
+- **Check before printing:** the driver board's real outline and connector positions after the 180 deg rotation. The model's board is a rough block scaled from a photo of the drawing.
+- Native USB-C port position on the board (param `usb2_z`), for the left side window.
 - Display thickness (not on Waveshare's drawing): glass, LCD module, M3 block height and tallest board part. These set the standoff length and housing depth.
 - Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
 - Pololu mounting hole positions and pin order (estimated from the drawing outline).
