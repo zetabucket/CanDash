@@ -45,11 +45,14 @@ part "Housing" {
   // why: the owner asked for a whole-number M5 insert pattern, with the tub sized to stay concentric with the inserts.
   // The tub is set from the insert pattern and the corner radius; the gap to the LCD module (about 0.64 mm at the sides, 0.68 mm at the bottom) follows.
   // why: the owner asked for the tub wall brought in for more screen support behind the glass (a wider ledge); 3.5 mm is the most that clears the LCD module on the drawing
-  param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm)"
+  param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm), before the right-hand wall move"
   param ins_pz = 89 mm in 80..100 mm "M5 insert pattern, z (whole mm)"
   param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
   let frame_d = rim + pocket_d + wall
-  let tub_w = ins_px + 2 * corner_r
+  // why: the owner's test print needed the right-hand (+X, seen from the front) tub wall 2 mm further out; that side's inserts move with it to stay concentric with the corners
+  param tub_dx = 2 mm in 0..5 mm "Right-hand tub wall moved out"
+  let tub_w = ins_px + 2 * corner_r + tub_dx
+  let tub_cx = tub_dx / 2
   let tub_bot = -(ins_pz / 2 + corner_r)
   let tub_top = -tub_bot
   let tub_h = tub_top - tub_bot
@@ -57,16 +60,17 @@ part "Housing" {
   // M5 mounting inserts, moved in to sit inside the narrower tub
   // why: the owner wants the body's outer corner radius concentric with any 4-corner feature. The tub is sized from the insert pattern so an 8 mm corner radius
   // centred on each M5 insert leaves a 2 mm wall round it and still clears the LCD module's corners.
-  let ins_x = tub_w / 2 - corner_r
+  let ins_xr = tub_cx + tub_w / 2 - corner_r
+  let ins_xl = tub_cx - tub_w / 2 + corner_r
   let ins_z = tub_top - corner_r
-  let ins_pts = [[ins_x, ins_z], [-ins_x, ins_z], [ins_x, -ins_z], [-ins_x, -ins_z]]
+  let ins_pts = [[ins_xr, ins_z], [ins_xl, ins_z], [ins_xr, -ins_z], [ins_xl, -ins_z]]
 
   // Tub from the front face back, narrowing toward the back (pull direction: +Y off a front core)
   // Glass frame: rim, glass and a 2 mm ledge behind the glass's margin
   sketch body_plan on xz(-y_front) { outline = rect(fw, fh, corner: 7 mm + bezel) }
   body = extrude(body_plan, frame_d, down: true, draft: draft_a)
   // Tub behind it, around the LCD module and driver board
-  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [0, tub_cy], corner: corner_r) }
+  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [tub_cx, tub_cy], corner: corner_r) }
   tub = extrude(tub_plan, depth, down: true, draft: draft_a)
   back_round = fillet(edges(tub.end, tub.sides), 3 mm)
   front_round = fillet(edges(body.start, body.sides), 1 mm)
@@ -151,7 +155,7 @@ part "Housing" {
     h5 = c40 + c41 + c42 + c43 + c44 + c45 + c46 + c47
     h6 = c48 + c49 + c50 + c51 + c52 + c53 + c54 + c55
     h7 = c56 + c57 + c58 + c59
-    raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
+    raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [tub_cx, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
     // drop slivers under 1 mm wide, which the draft would close up
     // why: the owner's rule is 1 mm inner radii on edges along the pull, so the cell corners are rounded 1 mm (close by 1 mm)
     grid = offset(offset(offset(offset(raw, -0.5 mm), 0.5 mm), 1 mm), -1 mm)
@@ -229,7 +233,7 @@ part "Housing" {
   ins_root = fillet(edges(ins_bosses, hollow, concave), 1 mm)
   frame pad_face = place(origin: [0, pad_top, 0], z: [0, 1, 0], x: [1, 0, 0])
   // Tapered hole: 7.06 mm at the mouth, 4 deg a side (8 deg included); d is the floor size
-  ins_holes = hole(pad_face, at: [[ins_x, -ins_z], [-ins_x, -ins_z], [ins_x, ins_z], [-ins_x, ins_z]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
+  ins_holes = hole(pad_face, at: [[ins_xr, -ins_z], [ins_xl, -ins_z], [ins_xr, ins_z], [ins_xl, ins_z]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
   // why: the owner asked for a 1 mm chamfer on the heat-set insert holes (lead-in for the insert)
   ins_chamfer = chamfer(edges(ins_pads.end, ins_holes), 1 mm)
 

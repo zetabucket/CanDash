@@ -6,14 +6,14 @@ part "Brass tapered heat-set inserts, McMaster 94180A363, M5, x4 (mounting corne
   // why: the owner chose McMaster 94180A363 for the 4 corner mounting inserts, each centred on a tub corner radius
   // From the McMaster drawing: 11.13 mm long, knurl OD 8.33 mm, pilot OD 7.19 mm, M5 x 0.8 thread.
   // Installed flush with the outside pad faces (y = 6 mm), 1 mm proud of the 3 mm outside ribs. Knurls drawn plain.
-  sketch knurl_plan on xz(-6 mm) { k = repeat(circle(d: 8.33 mm), at: [[77.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [77.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
+  sketch knurl_plan on xz(-6 mm) { k = repeat(circle(d: 8.33 mm), at: [[79.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [79.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
   knurls = extrude(knurl_plan, 7 mm)
-  sketch pilot_plan on xz(1 mm) { p = repeat(circle(d: 7.19 mm), at: [[77.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [77.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
+  sketch pilot_plan on xz(1 mm) { p = repeat(circle(d: 7.19 mm), at: [[79.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [79.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
   pilots = extrude(pilot_plan, 4.13 mm)
   // groove between the two knurl bands
-  sketch groove_plan on xz(-2.8 mm) { g = repeat(circle(d: 8.33 mm) - circle(d: 7.19 mm), at: [[77.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [77.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
+  sketch groove_plan on xz(-2.8 mm) { g = repeat(circle(d: 8.33 mm) - circle(d: 7.19 mm), at: [[79.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [79.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
   grooves = cut(groove_plan, depth: 1.2 mm)
-  sketch bore_plan on xz(5.2 mm) { b = repeat(circle(d: 4.2 mm), at: [[77.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [77.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
+  sketch bore_plan on xz(5.2 mm) { b = repeat(circle(d: 4.2 mm), at: [[79.5 mm, 44.5 mm], [-77.5 mm, 44.5 mm], [79.5 mm, -44.5 mm], [-77.5 mm, -44.5 mm]]) }
   bores = cut(bore_plan, depth: 11.2 mm)
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

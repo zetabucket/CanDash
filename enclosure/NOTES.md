@@ -6,7 +6,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 
 | Part | Print | Notes |
 |---|---|---|
-| Housing: glass frame 208 x 126 x 4.4 mm (12 mm corners), tub behind it 171 x 105 mm with 8 mm corner radii, centred, 31.1 mm deep overall to the insert pads | ASA, back down on the 4 insert pads, with a 1 mm support layer under the rib tops (the cells bridge about 20 mm) | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and is sized from the whole-number M5 insert pattern so its 8 mm corner radii stay concentric with the inserts, which leaves about 4.1 mm to the LCD module at the sides and bottom and about 6.2 mm spare above it for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
+| Housing: glass frame 208 x 126 x 4.4 mm (12 mm corners), tub behind it 173 x 105 mm with 8 mm corner radii, centred, 31.1 mm deep overall to the insert pads | ASA, back down on the 4 insert pads, with a 1 mm support layer under the rib tops (the cells bridge about 20 mm) | Glass drops into the front pocket (0.5 mm gap), rim 1 mm proud, and rests on a 2 mm ledge. The tub is centred on the frame and is sized from the whole-number M5 insert pattern so its 8 mm corner radii stay concentric with the inserts, which leaves about 4.1 mm to the LCD module at the sides and bottom and about 6.2 mm spare above it for the touch flex and its unmeasured height on the glass. 4 standoffs to the display inserts. Closed back wall with a hex rib grid. 2 M2 standoffs for the Pololu buck. 4 L-shaped harness fingers. Micro-Fit 3.0 panel-mount plug through the bottom wall, mating face down. |
 | Buck: Pololu D30V30F5 (item 4892), 5 V 3.4 A, 17.8 x 20.3 x 9 mm | bought | Inside the tub, in the free band above the driver board, at (30, 37 mm). 5 to 45 V in, reverse protected to -40 V. |
 
 ## Screws
@@ -14,7 +14,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 |---|---|---|
 | Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 14 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
 | Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
-| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77.5, 44.5 mm), a 155 x 89 mm pattern, each centred on a tub corner radius (the body's outer corner is concentric with the insert, the owner's rule), installed flush with 13 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub corners | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 13 mm bosses |
+| Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77.5, 44.5 mm), a 157 x 89 mm pattern, each centred on a tub corner radius (the body's outer corner is concentric with the insert, the owner's rule), installed flush with 13 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub corners | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 13 mm bosses |
 
 ## Micro-Fit 3.0 pinout (pins chosen here, confirm on your harness drawing)
 | Pin | Signal | Wire | Goes to |
@@ -67,6 +67,8 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - Micro-Fit cutout is Molex's recommended 4-circuit panel cutout: body 7.21 x 7.11, ear slot 10.90 x 4.06, key notch 1.98 wide to 8.71 overall, corners 0.15 (Molex allows 0.18 max; this overrides the 1 mm inside-radius rule). On the model the ear barbs press about 0.4 mm into the slot edges at a 2 mm panel, which is the ears flexing.
 - The zip-tie anchors still end below the bezel's bottom edge, which now sits about 7 mm below the tub, so they hang about 8 mm below the tub.
 - Heat-set insert holes have a 1 mm x 45 deg lead-in chamfer at the pad face.
+
+- From the owner's second test print: the right-hand tub wall (+X, seen from the front) moved out 2 mm, and that side's two inserts moved with it, so the tub is 173 x 105 mm, 1 mm off centre to the right, with a 157 x 89 mm insert pattern (still concentric with the corners).
 
 ## Display rotated 180 deg
 - The owner rotated the display in its face so the driver board no longer lands on the Micro-Fit. The board now sits in the upper part of the tub (about z = -23.6 to 49.8 mm), and the band below it is free.
