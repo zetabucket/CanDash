@@ -10,16 +10,20 @@ part "Housing" {
   // why: the owner asked for 4 corner brass M5 heat-set inserts (McMaster 94180A363) to mount the unit, and ribs so no mode falls below 20 Hz
   param wall = 2 mm in 1.6..3 mm "Wall"
   param draft_a = 3 deg in 0.5..5 deg "Draft"
-  param clear = 4 mm in 2..10 mm "Gap from the tallest board part to the back wall"
+  // why: the owner set the housing to 27 mm overall (to the insert pads), which leaves 1.9 mm behind the 18.5 mm board envelope; the harness and USB lead run in the free band below the board
+  param clear = 1.9 mm in 1..10 mm "Gap from the tallest board part to the back wall"
   param fit = 0.5 mm in 0.2..1.5 mm "Gap around the glass edge"
   // why: the owner test-fitted a print and asked for the rim 0.4 mm less proud of the screen (1 to 0.6 mm)
   param rim = 0.6 mm in 0..3 mm "Rim stands proud of the glass"
+  // why: the glass pocket was test-fitted by the owner, so its depth is fixed here and no longer follows the display model
+  param pocket_d = 1.8 mm in 0.5..4 mm "Glass pocket depth below the rim (test-fitted)"
   // why: the owner asked for the bezel 5 mm wider all round, for better screen support; the outer corner radius grows with it
   param bezel = 5 mm in 0..10 mm "Extra bezel width all round"
   // why: the owner measured the print: glass pocket 0.3 mm shorter and 0.3 mm wider, with 6.5 mm corners to match the glass
   param pocket_dw = 0.3 mm in -1..1 mm "Glass pocket width change"
   param pocket_dh = -0.3 mm in -1..1 mm "Glass pocket height change"
-  param glass_r = 6.5 mm in 3..10 mm "Glass corner radius"
+  // why: the owner asked for the screen opening corner radius 2 mm larger (6.5 to 8.5 mm)
+  param glass_r = 8.5 mm in 3..12 mm "Glass corner radius"
   // M3 plastite-style (McMaster 99397A, M3.12 x 1.27 tri-lobe, Torx Plus T10 pan head 5.6 x 2.4 mm): 2.65 mm pilot, 7 mm boss
   param m3_pilot = 2.65 mm in 2.2..2.8 mm "M3 plastite pilot hole (McMaster 99397A M3.12: No. 37 drill, 2.64 mm)"
 
@@ -42,104 +46,112 @@ part "Housing" {
   // why: the owner asked for a whole-number M5 insert pattern, with the tub sized to stay concentric with the inserts.
   // The tub is set from the insert pattern and the corner radius; the gap to the LCD module (about 0.64 mm at the sides, 0.68 mm at the bottom) follows.
   // why: the owner asked for the tub wall brought in for more screen support behind the glass (a wider ledge); 3.5 mm is the most that clears the LCD module on the drawing
-  param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm)"
+  param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm), before the right-hand wall move"
   param ins_pz = 89 mm in 80..100 mm "M5 insert pattern, z (whole mm)"
   param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
-  let frame_d = rim + display.glass_t + wall
-  let tub_w = ins_px + 2 * corner_r
-  let tub_bot = -(ins_pz / 2 + corner_r)
-  let tub_top = -tub_bot
+  let frame_d = rim + pocket_d + wall
+  // why: the owner's test print needed the right-hand (+X, seen from the front) tub wall 2 mm further out; that side's inserts move with it to stay concentric with the corners
+  param tub_dx = 2 mm in 0..5 mm "Right-hand tub wall moved out"
+  let tub_w = ins_px + 2 * corner_r + tub_dx
+  let tub_cx = tub_dx / 2
+  // why: the owner's test print needed the bottom tub wall 2 mm lower; the bottom inserts move with it to stay concentric with the corners
+  param tub_dz = 2 mm in 0..5 mm "Bottom tub wall moved down"
+  let tub_top = ins_pz / 2 + corner_r
+  let tub_bot = -(ins_pz / 2 + corner_r + tub_dz)
   let tub_h = tub_top - tub_bot
   let tub_cy = (tub_top + tub_bot) / 2
   // M5 mounting inserts, moved in to sit inside the narrower tub
   // why: the owner wants the body's outer corner radius concentric with any 4-corner feature. The tub is sized from the insert pattern so an 8 mm corner radius
   // centred on each M5 insert leaves a 2 mm wall round it and still clears the LCD module's corners.
-  let ins_x = tub_w / 2 - corner_r
-  let ins_z = tub_top - corner_r
-  let ins_pts = [[ins_x, ins_z], [-ins_x, ins_z], [ins_x, -ins_z], [-ins_x, -ins_z]]
+  let ins_xr = tub_cx + tub_w / 2 - corner_r
+  let ins_xl = tub_cx - tub_w / 2 + corner_r
+  let ins_zt = tub_top - corner_r
+  let ins_zb = tub_bot + corner_r
+  let ins_pts = [[ins_xr, ins_zt], [ins_xl, ins_zt], [ins_xr, ins_zb], [ins_xl, ins_zb]]
 
   // Tub from the front face back, narrowing toward the back (pull direction: +Y off a front core)
   // Glass frame: rim, glass and a 2 mm ledge behind the glass's margin
   sketch body_plan on xz(-y_front) { outline = rect(fw, fh, corner: 7 mm + bezel) }
   body = extrude(body_plan, frame_d, down: true, draft: draft_a)
   // Tub behind it, around the LCD module and driver board
-  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [0, tub_cy], corner: corner_r) }
+  sketch tub_plan on xz(-y_front) { tub = rect(tub_w, tub_h, center: [tub_cx, tub_cy], corner: corner_r) }
   tub = extrude(tub_plan, depth, down: true, draft: draft_a)
   back_round = fillet(edges(tub.end, tub.sides), 3 mm)
   front_round = fillet(edges(body.start, body.sides), 1 mm)
   hollow = shell(open: body.start, wall: wall)
   // Glass pocket, set by the glass (not the wider bezel): fill the front of the frame, then cut the pocket with the same draft
   sketch bezel_fill_plan on xz(-y_front) { fill = rect(fw - 2 * wall, fh - 2 * wall, corner: 7 mm + bezel - wall) }
-  bezel_fill = extrude(bezel_fill_plan, rim + display.glass_t, down: true)
+  bezel_fill = extrude(bezel_fill_plan, rim + pocket_d, down: true)
   sketch pocket_plan on xz(-y_front) { pocket = rect(display.glass_w + 2 * fit + pocket_dw, display.glass_h + 2 * fit + pocket_dh, corner: glass_r) }
-  glass_pocket = cut(pocket_plan, depth: rim + display.glass_t, draft: draft_a)
+  glass_pocket = cut(pocket_plan, depth: rim + pocket_d, draft: draft_a)
 
   param rib_h = 3 mm in 2..5 mm "Outside rib height"
   // Hexagonal ribs on the OUTSIDE of the back wall, so the harness lies on a smooth inner wall.
   // why: the owner asked for the hex ribs on the outside so the wires don't touch them, with the ribs and wire fingers spaced so no finger cutout breaks a rib.
   // 22 mm cells, 1.4 mm at the root, 3 mm tall (y = 2 to 5), 3 deg draft (pull +Y off the back). The grid is set so every finger's shut-off window sits inside one cell.
   // A 1.4 mm perimeter rib closes the grid, kept 5.5 mm in from the tub's back edge at the sides and 6 mm at top and bottom (inside the 3 mm round and the draft). A 1.4 mm ring around each display screw counterbore ties the ribs in and keeps the screw path open; the insert pads stand 1 mm proud of the rib tops.
+  // why: the owner asked for the hex cells realigned with the harness fingers, so the grid is shifted 9.65 mm down to put a row of cell centres on them (z = -30.8)
   sketch ribs_plan on xz(-wall) {
-    c0 = polygon([[-90.20 mm, -47.36 mm], [-100.50 mm, -53.31 mm], [-100.50 mm, -65.20 mm], [-90.20 mm, -71.15 mm], [-79.90 mm, -65.20 mm], [-79.90 mm, -53.31 mm]])
-    c1 = polygon([[-68.20 mm, -47.36 mm], [-78.50 mm, -53.31 mm], [-78.50 mm, -65.20 mm], [-68.20 mm, -71.15 mm], [-57.90 mm, -65.20 mm], [-57.90 mm, -53.31 mm]])
-    c2 = polygon([[-46.20 mm, -47.36 mm], [-56.50 mm, -53.31 mm], [-56.50 mm, -65.20 mm], [-46.20 mm, -71.15 mm], [-35.90 mm, -65.20 mm], [-35.90 mm, -53.31 mm]])
-    c3 = polygon([[-24.20 mm, -47.36 mm], [-34.50 mm, -53.31 mm], [-34.50 mm, -65.20 mm], [-24.20 mm, -71.15 mm], [-13.90 mm, -65.20 mm], [-13.90 mm, -53.31 mm]])
-    c4 = polygon([[-2.20 mm, -47.36 mm], [-12.50 mm, -53.31 mm], [-12.50 mm, -65.20 mm], [-2.20 mm, -71.15 mm], [8.10 mm, -65.20 mm], [8.10 mm, -53.31 mm]])
-    c5 = polygon([[19.80 mm, -47.36 mm], [9.50 mm, -53.31 mm], [9.50 mm, -65.20 mm], [19.80 mm, -71.15 mm], [30.10 mm, -65.20 mm], [30.10 mm, -53.31 mm]])
-    c6 = polygon([[41.80 mm, -47.36 mm], [31.50 mm, -53.31 mm], [31.50 mm, -65.20 mm], [41.80 mm, -71.15 mm], [52.10 mm, -65.20 mm], [52.10 mm, -53.31 mm]])
-    c7 = polygon([[63.80 mm, -47.36 mm], [53.50 mm, -53.31 mm], [53.50 mm, -65.20 mm], [63.80 mm, -71.15 mm], [74.10 mm, -65.20 mm], [74.10 mm, -53.31 mm]])
-    c8 = polygon([[85.80 mm, -47.36 mm], [75.50 mm, -53.31 mm], [75.50 mm, -65.20 mm], [85.80 mm, -71.15 mm], [96.10 mm, -65.20 mm], [96.10 mm, -53.31 mm]])
-    c9 = polygon([[-79.20 mm, -28.31 mm], [-89.50 mm, -34.26 mm], [-89.50 mm, -46.15 mm], [-79.20 mm, -52.10 mm], [-68.90 mm, -46.15 mm], [-68.90 mm, -34.26 mm]])
-    c10 = polygon([[-57.20 mm, -28.31 mm], [-67.50 mm, -34.26 mm], [-67.50 mm, -46.15 mm], [-57.20 mm, -52.10 mm], [-46.90 mm, -46.15 mm], [-46.90 mm, -34.26 mm]])
-    c11 = polygon([[-35.20 mm, -28.31 mm], [-45.50 mm, -34.26 mm], [-45.50 mm, -46.15 mm], [-35.20 mm, -52.10 mm], [-24.90 mm, -46.15 mm], [-24.90 mm, -34.26 mm]])
-    c12 = polygon([[-13.20 mm, -28.31 mm], [-23.50 mm, -34.26 mm], [-23.50 mm, -46.15 mm], [-13.20 mm, -52.10 mm], [-2.90 mm, -46.15 mm], [-2.90 mm, -34.26 mm]])
-    c13 = polygon([[8.80 mm, -28.31 mm], [-1.50 mm, -34.26 mm], [-1.50 mm, -46.15 mm], [8.80 mm, -52.10 mm], [19.10 mm, -46.15 mm], [19.10 mm, -34.26 mm]])
-    c14 = polygon([[30.80 mm, -28.31 mm], [20.50 mm, -34.26 mm], [20.50 mm, -46.15 mm], [30.80 mm, -52.10 mm], [41.10 mm, -46.15 mm], [41.10 mm, -34.26 mm]])
-    c15 = polygon([[52.80 mm, -28.31 mm], [42.50 mm, -34.26 mm], [42.50 mm, -46.15 mm], [52.80 mm, -52.10 mm], [63.10 mm, -46.15 mm], [63.10 mm, -34.26 mm]])
-    c16 = polygon([[74.80 mm, -28.31 mm], [64.50 mm, -34.26 mm], [64.50 mm, -46.15 mm], [74.80 mm, -52.10 mm], [85.10 mm, -46.15 mm], [85.10 mm, -34.26 mm]])
-    c17 = polygon([[-90.20 mm, -9.26 mm], [-100.50 mm, -15.20 mm], [-100.50 mm, -27.10 mm], [-90.20 mm, -33.04 mm], [-79.90 mm, -27.10 mm], [-79.90 mm, -15.20 mm]])
-    c18 = polygon([[-68.20 mm, -9.26 mm], [-78.50 mm, -15.20 mm], [-78.50 mm, -27.10 mm], [-68.20 mm, -33.04 mm], [-57.90 mm, -27.10 mm], [-57.90 mm, -15.20 mm]])
-    c19 = polygon([[-46.20 mm, -9.26 mm], [-56.50 mm, -15.20 mm], [-56.50 mm, -27.10 mm], [-46.20 mm, -33.04 mm], [-35.90 mm, -27.10 mm], [-35.90 mm, -15.20 mm]])
-    c20 = polygon([[-24.20 mm, -9.26 mm], [-34.50 mm, -15.20 mm], [-34.50 mm, -27.10 mm], [-24.20 mm, -33.04 mm], [-13.90 mm, -27.10 mm], [-13.90 mm, -15.20 mm]])
-    c21 = polygon([[-2.20 mm, -9.26 mm], [-12.50 mm, -15.20 mm], [-12.50 mm, -27.10 mm], [-2.20 mm, -33.04 mm], [8.10 mm, -27.10 mm], [8.10 mm, -15.20 mm]])
-    c22 = polygon([[19.80 mm, -9.26 mm], [9.50 mm, -15.20 mm], [9.50 mm, -27.10 mm], [19.80 mm, -33.04 mm], [30.10 mm, -27.10 mm], [30.10 mm, -15.20 mm]])
-    c23 = polygon([[41.80 mm, -9.26 mm], [31.50 mm, -15.20 mm], [31.50 mm, -27.10 mm], [41.80 mm, -33.04 mm], [52.10 mm, -27.10 mm], [52.10 mm, -15.20 mm]])
-    c24 = polygon([[63.80 mm, -9.26 mm], [53.50 mm, -15.20 mm], [53.50 mm, -27.10 mm], [63.80 mm, -33.04 mm], [74.10 mm, -27.10 mm], [74.10 mm, -15.20 mm]])
-    c25 = polygon([[85.80 mm, -9.26 mm], [75.50 mm, -15.20 mm], [75.50 mm, -27.10 mm], [85.80 mm, -33.04 mm], [96.10 mm, -27.10 mm], [96.10 mm, -15.20 mm]])
-    c26 = polygon([[-79.20 mm, 9.80 mm], [-89.50 mm, 3.85 mm], [-89.50 mm, -8.04 mm], [-79.20 mm, -13.99 mm], [-68.90 mm, -8.04 mm], [-68.90 mm, 3.85 mm]])
-    c27 = polygon([[-57.20 mm, 9.80 mm], [-67.50 mm, 3.85 mm], [-67.50 mm, -8.04 mm], [-57.20 mm, -13.99 mm], [-46.90 mm, -8.04 mm], [-46.90 mm, 3.85 mm]])
-    c28 = polygon([[-35.20 mm, 9.80 mm], [-45.50 mm, 3.85 mm], [-45.50 mm, -8.04 mm], [-35.20 mm, -13.99 mm], [-24.90 mm, -8.04 mm], [-24.90 mm, 3.85 mm]])
-    c29 = polygon([[-13.20 mm, 9.80 mm], [-23.50 mm, 3.85 mm], [-23.50 mm, -8.04 mm], [-13.20 mm, -13.99 mm], [-2.90 mm, -8.04 mm], [-2.90 mm, 3.85 mm]])
-    c30 = polygon([[8.80 mm, 9.80 mm], [-1.50 mm, 3.85 mm], [-1.50 mm, -8.04 mm], [8.80 mm, -13.99 mm], [19.10 mm, -8.04 mm], [19.10 mm, 3.85 mm]])
-    c31 = polygon([[30.80 mm, 9.80 mm], [20.50 mm, 3.85 mm], [20.50 mm, -8.04 mm], [30.80 mm, -13.99 mm], [41.10 mm, -8.04 mm], [41.10 mm, 3.85 mm]])
-    c32 = polygon([[52.80 mm, 9.80 mm], [42.50 mm, 3.85 mm], [42.50 mm, -8.04 mm], [52.80 mm, -13.99 mm], [63.10 mm, -8.04 mm], [63.10 mm, 3.85 mm]])
-    c33 = polygon([[74.80 mm, 9.80 mm], [64.50 mm, 3.85 mm], [64.50 mm, -8.04 mm], [74.80 mm, -13.99 mm], [85.10 mm, -8.04 mm], [85.10 mm, 3.85 mm]])
-    c34 = polygon([[-90.20 mm, 28.85 mm], [-100.50 mm, 22.90 mm], [-100.50 mm, 11.01 mm], [-90.20 mm, 5.06 mm], [-79.90 mm, 11.01 mm], [-79.90 mm, 22.90 mm]])
-    c35 = polygon([[-68.20 mm, 28.85 mm], [-78.50 mm, 22.90 mm], [-78.50 mm, 11.01 mm], [-68.20 mm, 5.06 mm], [-57.90 mm, 11.01 mm], [-57.90 mm, 22.90 mm]])
-    c36 = polygon([[-46.20 mm, 28.85 mm], [-56.50 mm, 22.90 mm], [-56.50 mm, 11.01 mm], [-46.20 mm, 5.06 mm], [-35.90 mm, 11.01 mm], [-35.90 mm, 22.90 mm]])
-    c37 = polygon([[-24.20 mm, 28.85 mm], [-34.50 mm, 22.90 mm], [-34.50 mm, 11.01 mm], [-24.20 mm, 5.06 mm], [-13.90 mm, 11.01 mm], [-13.90 mm, 22.90 mm]])
-    c38 = polygon([[-2.20 mm, 28.85 mm], [-12.50 mm, 22.90 mm], [-12.50 mm, 11.01 mm], [-2.20 mm, 5.06 mm], [8.10 mm, 11.01 mm], [8.10 mm, 22.90 mm]])
-    c39 = polygon([[19.80 mm, 28.85 mm], [9.50 mm, 22.90 mm], [9.50 mm, 11.01 mm], [19.80 mm, 5.06 mm], [30.10 mm, 11.01 mm], [30.10 mm, 22.90 mm]])
-    c40 = polygon([[41.80 mm, 28.85 mm], [31.50 mm, 22.90 mm], [31.50 mm, 11.01 mm], [41.80 mm, 5.06 mm], [52.10 mm, 11.01 mm], [52.10 mm, 22.90 mm]])
-    c41 = polygon([[63.80 mm, 28.85 mm], [53.50 mm, 22.90 mm], [53.50 mm, 11.01 mm], [63.80 mm, 5.06 mm], [74.10 mm, 11.01 mm], [74.10 mm, 22.90 mm]])
-    c42 = polygon([[85.80 mm, 28.85 mm], [75.50 mm, 22.90 mm], [75.50 mm, 11.01 mm], [85.80 mm, 5.06 mm], [96.10 mm, 11.01 mm], [96.10 mm, 22.90 mm]])
-    c43 = polygon([[-79.20 mm, 47.90 mm], [-89.50 mm, 41.95 mm], [-89.50 mm, 30.06 mm], [-79.20 mm, 24.11 mm], [-68.90 mm, 30.06 mm], [-68.90 mm, 41.95 mm]])
-    c44 = polygon([[-57.20 mm, 47.90 mm], [-67.50 mm, 41.95 mm], [-67.50 mm, 30.06 mm], [-57.20 mm, 24.11 mm], [-46.90 mm, 30.06 mm], [-46.90 mm, 41.95 mm]])
-    c45 = polygon([[-35.20 mm, 47.90 mm], [-45.50 mm, 41.95 mm], [-45.50 mm, 30.06 mm], [-35.20 mm, 24.11 mm], [-24.90 mm, 30.06 mm], [-24.90 mm, 41.95 mm]])
-    c46 = polygon([[-13.20 mm, 47.90 mm], [-23.50 mm, 41.95 mm], [-23.50 mm, 30.06 mm], [-13.20 mm, 24.11 mm], [-2.90 mm, 30.06 mm], [-2.90 mm, 41.95 mm]])
-    c47 = polygon([[8.80 mm, 47.90 mm], [-1.50 mm, 41.95 mm], [-1.50 mm, 30.06 mm], [8.80 mm, 24.11 mm], [19.10 mm, 30.06 mm], [19.10 mm, 41.95 mm]])
-    c48 = polygon([[30.80 mm, 47.90 mm], [20.50 mm, 41.95 mm], [20.50 mm, 30.06 mm], [30.80 mm, 24.11 mm], [41.10 mm, 30.06 mm], [41.10 mm, 41.95 mm]])
-    c49 = polygon([[52.80 mm, 47.90 mm], [42.50 mm, 41.95 mm], [42.50 mm, 30.06 mm], [52.80 mm, 24.11 mm], [63.10 mm, 30.06 mm], [63.10 mm, 41.95 mm]])
-    c50 = polygon([[74.80 mm, 47.90 mm], [64.50 mm, 41.95 mm], [64.50 mm, 30.06 mm], [74.80 mm, 24.11 mm], [85.10 mm, 30.06 mm], [85.10 mm, 41.95 mm]])
-    c51 = polygon([[-90.20 mm, 66.95 mm], [-100.50 mm, 61.01 mm], [-100.50 mm, 49.11 mm], [-90.20 mm, 43.17 mm], [-79.90 mm, 49.11 mm], [-79.90 mm, 61.01 mm]])
-    c52 = polygon([[-68.20 mm, 66.95 mm], [-78.50 mm, 61.01 mm], [-78.50 mm, 49.11 mm], [-68.20 mm, 43.17 mm], [-57.90 mm, 49.11 mm], [-57.90 mm, 61.01 mm]])
-    c53 = polygon([[-46.20 mm, 66.95 mm], [-56.50 mm, 61.01 mm], [-56.50 mm, 49.11 mm], [-46.20 mm, 43.17 mm], [-35.90 mm, 49.11 mm], [-35.90 mm, 61.01 mm]])
-    c54 = polygon([[-24.20 mm, 66.95 mm], [-34.50 mm, 61.01 mm], [-34.50 mm, 49.11 mm], [-24.20 mm, 43.17 mm], [-13.90 mm, 49.11 mm], [-13.90 mm, 61.01 mm]])
-    c55 = polygon([[-2.20 mm, 66.95 mm], [-12.50 mm, 61.01 mm], [-12.50 mm, 49.11 mm], [-2.20 mm, 43.17 mm], [8.10 mm, 49.11 mm], [8.10 mm, 61.01 mm]])
-    c56 = polygon([[19.80 mm, 66.95 mm], [9.50 mm, 61.01 mm], [9.50 mm, 49.11 mm], [19.80 mm, 43.17 mm], [30.10 mm, 49.11 mm], [30.10 mm, 61.01 mm]])
-    c57 = polygon([[41.80 mm, 66.95 mm], [31.50 mm, 61.01 mm], [31.50 mm, 49.11 mm], [41.80 mm, 43.17 mm], [52.10 mm, 49.11 mm], [52.10 mm, 61.01 mm]])
-    c58 = polygon([[63.80 mm, 66.95 mm], [53.50 mm, 61.01 mm], [53.50 mm, 49.11 mm], [63.80 mm, 43.17 mm], [74.10 mm, 49.11 mm], [74.10 mm, 61.01 mm]])
-    c59 = polygon([[85.80 mm, 66.95 mm], [75.50 mm, 61.01 mm], [75.50 mm, 49.11 mm], [85.80 mm, 43.17 mm], [96.10 mm, 49.11 mm], [96.10 mm, 61.01 mm]])
+    c0 = polygon([[-90.20 mm, -57.01 mm], [-100.50 mm, -62.96 mm], [-100.50 mm, -74.85 mm], [-90.20 mm, -80.80 mm], [-79.90 mm, -74.85 mm], [-79.90 mm, -62.96 mm]])
+    c1 = polygon([[-68.20 mm, -57.01 mm], [-78.50 mm, -62.96 mm], [-78.50 mm, -74.85 mm], [-68.20 mm, -80.80 mm], [-57.90 mm, -74.85 mm], [-57.90 mm, -62.96 mm]])
+    c2 = polygon([[-46.20 mm, -57.01 mm], [-56.50 mm, -62.96 mm], [-56.50 mm, -74.85 mm], [-46.20 mm, -80.80 mm], [-35.90 mm, -74.85 mm], [-35.90 mm, -62.96 mm]])
+    c3 = polygon([[-24.20 mm, -57.01 mm], [-34.50 mm, -62.96 mm], [-34.50 mm, -74.85 mm], [-24.20 mm, -80.80 mm], [-13.90 mm, -74.85 mm], [-13.90 mm, -62.96 mm]])
+    c4 = polygon([[-2.20 mm, -57.01 mm], [-12.50 mm, -62.96 mm], [-12.50 mm, -74.85 mm], [-2.20 mm, -80.80 mm], [8.10 mm, -74.85 mm], [8.10 mm, -62.96 mm]])
+    c5 = polygon([[19.80 mm, -57.01 mm], [9.50 mm, -62.96 mm], [9.50 mm, -74.85 mm], [19.80 mm, -80.80 mm], [30.10 mm, -74.85 mm], [30.10 mm, -62.96 mm]])
+    c6 = polygon([[41.80 mm, -57.01 mm], [31.50 mm, -62.96 mm], [31.50 mm, -74.85 mm], [41.80 mm, -80.80 mm], [52.10 mm, -74.85 mm], [52.10 mm, -62.96 mm]])
+    c7 = polygon([[63.80 mm, -57.01 mm], [53.50 mm, -62.96 mm], [53.50 mm, -74.85 mm], [63.80 mm, -80.80 mm], [74.10 mm, -74.85 mm], [74.10 mm, -62.96 mm]])
+    c8 = polygon([[85.80 mm, -57.01 mm], [75.50 mm, -62.96 mm], [75.50 mm, -74.85 mm], [85.80 mm, -80.80 mm], [96.10 mm, -74.85 mm], [96.10 mm, -62.96 mm]])
+    c9 = polygon([[-79.20 mm, -37.96 mm], [-89.50 mm, -43.91 mm], [-89.50 mm, -55.80 mm], [-79.20 mm, -61.75 mm], [-68.90 mm, -55.80 mm], [-68.90 mm, -43.91 mm]])
+    c10 = polygon([[-57.20 mm, -37.96 mm], [-67.50 mm, -43.91 mm], [-67.50 mm, -55.80 mm], [-57.20 mm, -61.75 mm], [-46.90 mm, -55.80 mm], [-46.90 mm, -43.91 mm]])
+    c11 = polygon([[-35.20 mm, -37.96 mm], [-45.50 mm, -43.91 mm], [-45.50 mm, -55.80 mm], [-35.20 mm, -61.75 mm], [-24.90 mm, -55.80 mm], [-24.90 mm, -43.91 mm]])
+    c12 = polygon([[-13.20 mm, -37.96 mm], [-23.50 mm, -43.91 mm], [-23.50 mm, -55.80 mm], [-13.20 mm, -61.75 mm], [-2.90 mm, -55.80 mm], [-2.90 mm, -43.91 mm]])
+    c13 = polygon([[8.80 mm, -37.96 mm], [-1.50 mm, -43.91 mm], [-1.50 mm, -55.80 mm], [8.80 mm, -61.75 mm], [19.10 mm, -55.80 mm], [19.10 mm, -43.91 mm]])
+    c14 = polygon([[30.80 mm, -37.96 mm], [20.50 mm, -43.91 mm], [20.50 mm, -55.80 mm], [30.80 mm, -61.75 mm], [41.10 mm, -55.80 mm], [41.10 mm, -43.91 mm]])
+    c15 = polygon([[52.80 mm, -37.96 mm], [42.50 mm, -43.91 mm], [42.50 mm, -55.80 mm], [52.80 mm, -61.75 mm], [63.10 mm, -55.80 mm], [63.10 mm, -43.91 mm]])
+    c16 = polygon([[74.80 mm, -37.96 mm], [64.50 mm, -43.91 mm], [64.50 mm, -55.80 mm], [74.80 mm, -61.75 mm], [85.10 mm, -55.80 mm], [85.10 mm, -43.91 mm]])
+    c17 = polygon([[-90.20 mm, -18.91 mm], [-100.50 mm, -24.85 mm], [-100.50 mm, -36.75 mm], [-90.20 mm, -42.69 mm], [-79.90 mm, -36.75 mm], [-79.90 mm, -24.85 mm]])
+    c18 = polygon([[-68.20 mm, -18.91 mm], [-78.50 mm, -24.85 mm], [-78.50 mm, -36.75 mm], [-68.20 mm, -42.69 mm], [-57.90 mm, -36.75 mm], [-57.90 mm, -24.85 mm]])
+    c19 = polygon([[-46.20 mm, -18.91 mm], [-56.50 mm, -24.85 mm], [-56.50 mm, -36.75 mm], [-46.20 mm, -42.69 mm], [-35.90 mm, -36.75 mm], [-35.90 mm, -24.85 mm]])
+    c20 = polygon([[-24.20 mm, -18.91 mm], [-34.50 mm, -24.85 mm], [-34.50 mm, -36.75 mm], [-24.20 mm, -42.69 mm], [-13.90 mm, -36.75 mm], [-13.90 mm, -24.85 mm]])
+    c21 = polygon([[-2.20 mm, -18.91 mm], [-12.50 mm, -24.85 mm], [-12.50 mm, -36.75 mm], [-2.20 mm, -42.69 mm], [8.10 mm, -36.75 mm], [8.10 mm, -24.85 mm]])
+    c22 = polygon([[19.80 mm, -18.91 mm], [9.50 mm, -24.85 mm], [9.50 mm, -36.75 mm], [19.80 mm, -42.69 mm], [30.10 mm, -36.75 mm], [30.10 mm, -24.85 mm]])
+    c23 = polygon([[41.80 mm, -18.91 mm], [31.50 mm, -24.85 mm], [31.50 mm, -36.75 mm], [41.80 mm, -42.69 mm], [52.10 mm, -36.75 mm], [52.10 mm, -24.85 mm]])
+    c24 = polygon([[63.80 mm, -18.91 mm], [53.50 mm, -24.85 mm], [53.50 mm, -36.75 mm], [63.80 mm, -42.69 mm], [74.10 mm, -36.75 mm], [74.10 mm, -24.85 mm]])
+    c25 = polygon([[85.80 mm, -18.91 mm], [75.50 mm, -24.85 mm], [75.50 mm, -36.75 mm], [85.80 mm, -42.69 mm], [96.10 mm, -36.75 mm], [96.10 mm, -24.85 mm]])
+    c26 = polygon([[-79.20 mm, 0.15 mm], [-89.50 mm, -5.80 mm], [-89.50 mm, -17.69 mm], [-79.20 mm, -23.64 mm], [-68.90 mm, -17.69 mm], [-68.90 mm, -5.80 mm]])
+    c27 = polygon([[-57.20 mm, 0.15 mm], [-67.50 mm, -5.80 mm], [-67.50 mm, -17.69 mm], [-57.20 mm, -23.64 mm], [-46.90 mm, -17.69 mm], [-46.90 mm, -5.80 mm]])
+    c28 = polygon([[-35.20 mm, 0.15 mm], [-45.50 mm, -5.80 mm], [-45.50 mm, -17.69 mm], [-35.20 mm, -23.64 mm], [-24.90 mm, -17.69 mm], [-24.90 mm, -5.80 mm]])
+    c29 = polygon([[-13.20 mm, 0.15 mm], [-23.50 mm, -5.80 mm], [-23.50 mm, -17.69 mm], [-13.20 mm, -23.64 mm], [-2.90 mm, -17.69 mm], [-2.90 mm, -5.80 mm]])
+    c30 = polygon([[8.80 mm, 0.15 mm], [-1.50 mm, -5.80 mm], [-1.50 mm, -17.69 mm], [8.80 mm, -23.64 mm], [19.10 mm, -17.69 mm], [19.10 mm, -5.80 mm]])
+    c31 = polygon([[30.80 mm, 0.15 mm], [20.50 mm, -5.80 mm], [20.50 mm, -17.69 mm], [30.80 mm, -23.64 mm], [41.10 mm, -17.69 mm], [41.10 mm, -5.80 mm]])
+    c32 = polygon([[52.80 mm, 0.15 mm], [42.50 mm, -5.80 mm], [42.50 mm, -17.69 mm], [52.80 mm, -23.64 mm], [63.10 mm, -17.69 mm], [63.10 mm, -5.80 mm]])
+    c33 = polygon([[74.80 mm, 0.15 mm], [64.50 mm, -5.80 mm], [64.50 mm, -17.69 mm], [74.80 mm, -23.64 mm], [85.10 mm, -17.69 mm], [85.10 mm, -5.80 mm]])
+    c34 = polygon([[-90.20 mm, 19.20 mm], [-100.50 mm, 13.25 mm], [-100.50 mm, 1.36 mm], [-90.20 mm, -4.59 mm], [-79.90 mm, 1.36 mm], [-79.90 mm, 13.25 mm]])
+    c35 = polygon([[-68.20 mm, 19.20 mm], [-78.50 mm, 13.25 mm], [-78.50 mm, 1.36 mm], [-68.20 mm, -4.59 mm], [-57.90 mm, 1.36 mm], [-57.90 mm, 13.25 mm]])
+    c36 = polygon([[-46.20 mm, 19.20 mm], [-56.50 mm, 13.25 mm], [-56.50 mm, 1.36 mm], [-46.20 mm, -4.59 mm], [-35.90 mm, 1.36 mm], [-35.90 mm, 13.25 mm]])
+    c37 = polygon([[-24.20 mm, 19.20 mm], [-34.50 mm, 13.25 mm], [-34.50 mm, 1.36 mm], [-24.20 mm, -4.59 mm], [-13.90 mm, 1.36 mm], [-13.90 mm, 13.25 mm]])
+    c38 = polygon([[-2.20 mm, 19.20 mm], [-12.50 mm, 13.25 mm], [-12.50 mm, 1.36 mm], [-2.20 mm, -4.59 mm], [8.10 mm, 1.36 mm], [8.10 mm, 13.25 mm]])
+    c39 = polygon([[19.80 mm, 19.20 mm], [9.50 mm, 13.25 mm], [9.50 mm, 1.36 mm], [19.80 mm, -4.59 mm], [30.10 mm, 1.36 mm], [30.10 mm, 13.25 mm]])
+    c40 = polygon([[41.80 mm, 19.20 mm], [31.50 mm, 13.25 mm], [31.50 mm, 1.36 mm], [41.80 mm, -4.59 mm], [52.10 mm, 1.36 mm], [52.10 mm, 13.25 mm]])
+    c41 = polygon([[63.80 mm, 19.20 mm], [53.50 mm, 13.25 mm], [53.50 mm, 1.36 mm], [63.80 mm, -4.59 mm], [74.10 mm, 1.36 mm], [74.10 mm, 13.25 mm]])
+    c42 = polygon([[85.80 mm, 19.20 mm], [75.50 mm, 13.25 mm], [75.50 mm, 1.36 mm], [85.80 mm, -4.59 mm], [96.10 mm, 1.36 mm], [96.10 mm, 13.25 mm]])
+    c43 = polygon([[-79.20 mm, 38.25 mm], [-89.50 mm, 32.30 mm], [-89.50 mm, 20.41 mm], [-79.20 mm, 14.46 mm], [-68.90 mm, 20.41 mm], [-68.90 mm, 32.30 mm]])
+    c44 = polygon([[-57.20 mm, 38.25 mm], [-67.50 mm, 32.30 mm], [-67.50 mm, 20.41 mm], [-57.20 mm, 14.46 mm], [-46.90 mm, 20.41 mm], [-46.90 mm, 32.30 mm]])
+    c45 = polygon([[-35.20 mm, 38.25 mm], [-45.50 mm, 32.30 mm], [-45.50 mm, 20.41 mm], [-35.20 mm, 14.46 mm], [-24.90 mm, 20.41 mm], [-24.90 mm, 32.30 mm]])
+    c46 = polygon([[-13.20 mm, 38.25 mm], [-23.50 mm, 32.30 mm], [-23.50 mm, 20.41 mm], [-13.20 mm, 14.46 mm], [-2.90 mm, 20.41 mm], [-2.90 mm, 32.30 mm]])
+    c47 = polygon([[8.80 mm, 38.25 mm], [-1.50 mm, 32.30 mm], [-1.50 mm, 20.41 mm], [8.80 mm, 14.46 mm], [19.10 mm, 20.41 mm], [19.10 mm, 32.30 mm]])
+    c48 = polygon([[30.80 mm, 38.25 mm], [20.50 mm, 32.30 mm], [20.50 mm, 20.41 mm], [30.80 mm, 14.46 mm], [41.10 mm, 20.41 mm], [41.10 mm, 32.30 mm]])
+    c49 = polygon([[52.80 mm, 38.25 mm], [42.50 mm, 32.30 mm], [42.50 mm, 20.41 mm], [52.80 mm, 14.46 mm], [63.10 mm, 20.41 mm], [63.10 mm, 32.30 mm]])
+    c50 = polygon([[74.80 mm, 38.25 mm], [64.50 mm, 32.30 mm], [64.50 mm, 20.41 mm], [74.80 mm, 14.46 mm], [85.10 mm, 20.41 mm], [85.10 mm, 32.30 mm]])
+    c51 = polygon([[-90.20 mm, 57.30 mm], [-100.50 mm, 51.36 mm], [-100.50 mm, 39.46 mm], [-90.20 mm, 33.52 mm], [-79.90 mm, 39.46 mm], [-79.90 mm, 51.36 mm]])
+    c52 = polygon([[-68.20 mm, 57.30 mm], [-78.50 mm, 51.36 mm], [-78.50 mm, 39.46 mm], [-68.20 mm, 33.52 mm], [-57.90 mm, 39.46 mm], [-57.90 mm, 51.36 mm]])
+    c53 = polygon([[-46.20 mm, 57.30 mm], [-56.50 mm, 51.36 mm], [-56.50 mm, 39.46 mm], [-46.20 mm, 33.52 mm], [-35.90 mm, 39.46 mm], [-35.90 mm, 51.36 mm]])
+    c54 = polygon([[-24.20 mm, 57.30 mm], [-34.50 mm, 51.36 mm], [-34.50 mm, 39.46 mm], [-24.20 mm, 33.52 mm], [-13.90 mm, 39.46 mm], [-13.90 mm, 51.36 mm]])
+    c55 = polygon([[-2.20 mm, 57.30 mm], [-12.50 mm, 51.36 mm], [-12.50 mm, 39.46 mm], [-2.20 mm, 33.52 mm], [8.10 mm, 39.46 mm], [8.10 mm, 51.36 mm]])
+    c56 = polygon([[19.80 mm, 57.30 mm], [9.50 mm, 51.36 mm], [9.50 mm, 39.46 mm], [19.80 mm, 33.52 mm], [30.10 mm, 39.46 mm], [30.10 mm, 51.36 mm]])
+    c57 = polygon([[41.80 mm, 57.30 mm], [31.50 mm, 51.36 mm], [31.50 mm, 39.46 mm], [41.80 mm, 33.52 mm], [52.10 mm, 39.46 mm], [52.10 mm, 51.36 mm]])
+    c58 = polygon([[63.80 mm, 57.30 mm], [53.50 mm, 51.36 mm], [53.50 mm, 39.46 mm], [63.80 mm, 33.52 mm], [74.10 mm, 39.46 mm], [74.10 mm, 51.36 mm]])
+    c59 = polygon([[85.80 mm, 57.30 mm], [75.50 mm, 51.36 mm], [75.50 mm, 39.46 mm], [85.80 mm, 33.52 mm], [96.10 mm, 39.46 mm], [96.10 mm, 51.36 mm]])
     h0 = c0 + c1 + c2 + c3 + c4 + c5 + c6 + c7
     h1 = c8 + c9 + c10 + c11 + c12 + c13 + c14 + c15
     h2 = c16 + c17 + c18 + c19 + c20 + c21 + c22 + c23
@@ -148,7 +160,7 @@ part "Housing" {
     h5 = c40 + c41 + c42 + c43 + c44 + c45 + c46 + c47
     h6 = c48 + c49 + c50 + c51 + c52 + c53 + c54 + c55
     h7 = c56 + c57 + c58 + c59
-    raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
+    raw = (rect(tub_w - 11 mm, tub_h - 12 mm, center: [tub_cx, tub_cy], corner: 3 mm) - h0 - h1 - h2 - h3 - h4 - h5 - h6 - h7 - repeat(circle(d: 10 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) + repeat(circle(d: 10 mm) - circle(d: 7.2 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]])) + (rect(tub_w - 11 mm, tub_h - 12 mm, center: [0, tub_cy], corner: 3 mm) - rect(tub_w - 13.8 mm, tub_h - 14.8 mm, center: [0, tub_cy], corner: 1.6 mm))
     // drop slivers under 1 mm wide, which the draft would close up
     // why: the owner's rule is 1 mm inner radii on edges along the pull, so the cell corners are rounded 1 mm (close by 1 mm)
     grid = offset(offset(offset(offset(raw, -0.5 mm), 0.5 mm), 1 mm), -1 mm)
@@ -159,7 +171,8 @@ part "Housing" {
   // Four thin-walled standoffs off the back wall to the display's M3 inserts
   // why: the owner asked for a deep counterbore with a thin wall instead of a solid post needing a long screw. The head sits at the bottom of a 6.2 mm counterbore, 2 mm from the post tip, so a short screw reaches the insert.
   param floor_t = 2 mm in 1.5..3 mm "Screw seat thickness at the standoff tip"
-  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
+  // why: the deeper housing makes the standoffs about 19 mm long, so the root grows to 10.6 mm to keep a 1 mm wall at the tip after 3 deg draft
+  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 10.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
   standoffs = extrude(standoff_plan, standoff, draft: draft_a)
   frame back_face = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
   // M3 x 6 socket head (5.5 mm head) at the bottom of the counterbore: 2 mm seat plus about 4 mm into the display insert. Wall about 1.7 mm at the root and 1 mm at the tip (3 deg draft outside)
@@ -180,30 +193,30 @@ part "Housing" {
   // why: the owner asked for L-shaped harness fingers with no undercut, alternating 180 deg every instance, set low to clamp the 22 AWG wires, with a slight hook (J), with the draft angle, and triple the width (12 mm).
   // Each finger is a block drafted 3 deg toward the front (post outer face, tip and ends lean in: front core). The cavity under the foot and the gap under the lip are cut from the back through the wall with 3 deg draft (post inner face, foot underside, lip inner face: back core through a shut-off window). Back-face sketches mirror x.
   // why: the owner rotated the display 180 deg to clear the Micro-Fit, so the harness now runs along the board's bottom edge to the right side (buck and CAN plug).
-  // One horizontal run behind the board's bottom edge, on the rib cells' centres: 12 V pair stacked (lower), twisted CAN pair above it. Feet 6.4 mm off the wall.
-  sketch hf0_plan on xz(0) { block = rect(12 mm, 12.0 mm, center: [-24.200 mm, -21.450 mm], corner: 2 mm) }
+  // One horizontal run in the free band below the board (the 27 mm housing leaves no room behind it): 12 V pair stacked (lower), twisted CAN pair above it. Feet 6.4 mm off the wall. The cavities cut through the outside rib web here.
+  sketch hf0_plan on xz(0) { block = rect(12 mm, 12.0 mm, center: [-24.200 mm, -31.100 mm], corner: 2 mm) }
   hf0 = extrude(hf0_plan, 4.9 mm, draft: draft_a)
-  sketch hf0_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [24.200 mm, -21.061 mm], corner: 1 mm) }
+  sketch hf0_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [24.200 mm, -30.711 mm], corner: 1 mm) }
   hf0_cavity = cut(hf0_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch hf0_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [24.200 mm, -20.002 mm], corner: 1 mm) }
+  sketch hf0_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [24.200 mm, -29.652 mm], corner: 1 mm) }
   hf0_gap = cut(hf0_gap_plan, depth: 4.60 mm, draft: draft_a)
-  sketch hf1_plan on xz(0) { block = rect(12 mm, 12.3 mm, center: [-2.200 mm, -20.800 mm], corner: 2 mm) }
+  sketch hf1_plan on xz(0) { block = rect(12 mm, 12.3 mm, center: [-2.200 mm, -30.450 mm], corner: 2 mm) }
   hf1 = extrude(hf1_plan, 4.9 mm, draft: draft_a)
-  sketch hf1_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [2.200 mm, -21.189 mm], corner: 1 mm) }
+  sketch hf1_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [2.200 mm, -30.839 mm], corner: 1 mm) }
   hf1_cavity = cut(hf1_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch hf1_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [2.200 mm, -22.248 mm], corner: 1 mm) }
+  sketch hf1_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [2.200 mm, -31.898 mm], corner: 1 mm) }
   hf1_gap = cut(hf1_gap_plan, depth: 4.60 mm, draft: draft_a)
-  sketch hf2_plan on xz(0) { block = rect(12 mm, 12.0 mm, center: [19.800 mm, -21.450 mm], corner: 2 mm) }
+  sketch hf2_plan on xz(0) { block = rect(12 mm, 12.0 mm, center: [19.800 mm, -31.100 mm], corner: 2 mm) }
   hf2 = extrude(hf2_plan, 4.9 mm, draft: draft_a)
-  sketch hf2_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [-19.800 mm, -21.061 mm], corner: 1 mm) }
+  sketch hf2_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [-19.800 mm, -30.711 mm], corner: 1 mm) }
   hf2_cavity = cut(hf2_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch hf2_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [-19.800 mm, -20.002 mm], corner: 1 mm) }
+  sketch hf2_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [-19.800 mm, -29.652 mm], corner: 1 mm) }
   hf2_gap = cut(hf2_gap_plan, depth: 4.60 mm, draft: draft_a)
-  sketch hf3_plan on xz(0) { block = rect(12 mm, 12.3 mm, center: [41.800 mm, -20.800 mm], corner: 2 mm) }
+  sketch hf3_plan on xz(0) { block = rect(12 mm, 12.3 mm, center: [41.800 mm, -30.450 mm], corner: 2 mm) }
   hf3 = extrude(hf3_plan, 4.9 mm, draft: draft_a)
-  sketch hf3_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [-41.800 mm, -21.189 mm], corner: 1 mm) }
+  sketch hf3_cav_plan on tub.end { cavity = rect(14.200 mm, 8.988 mm, center: [-41.800 mm, -30.839 mm], corner: 1 mm) }
   hf3_cavity = cut(hf3_cav_plan, depth: 5.40 mm, draft: draft_a)
-  sketch hf3_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [-41.800 mm, -22.248 mm], corner: 1 mm) }
+  sketch hf3_gap_plan on tub.end { gap = rect(14.200 mm, 11.105 mm, center: [-41.800 mm, -31.898 mm], corner: 1 mm) }
   hf3_gap = cut(hf3_gap_plan, depth: 4.60 mm, draft: draft_a)
 
   // Mounting: 4 corner bosses for McMaster 94180A363 brass tapered heat-set inserts (M5 x 0.8, 11.13 mm long,
@@ -225,7 +238,7 @@ part "Housing" {
   ins_root = fillet(edges(ins_bosses, hollow, concave), 1 mm)
   frame pad_face = place(origin: [0, pad_top, 0], z: [0, 1, 0], x: [1, 0, 0])
   // Tapered hole: 7.06 mm at the mouth, 4 deg a side (8 deg included); d is the floor size
-  ins_holes = hole(pad_face, at: [[ins_x, -ins_z], [-ins_x, -ins_z], [ins_x, ins_z], [-ins_x, ins_z]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
+  ins_holes = hole(pad_face, at: [[ins_xr, -ins_zt], [ins_xl, -ins_zt], [ins_xr, -ins_zb], [ins_xl, -ins_zb]], d: ins_hole - 2 * ins_depth * tan(4 deg), depth: ins_depth, draft: 4 deg)
   // why: the owner asked for a 1 mm chamfer on the heat-set insert holes (lead-in for the insert)
   ins_chamfer = chamfer(edges(ins_pads.end, ins_holes), 1 mm)
 
@@ -240,7 +253,8 @@ part "Housing" {
   //   - the latch (key and receptacle latch arm) faces the back wall; the pocket clears the arm by 0.4 mm, the receptacle body by 0.3 mm and the ear barbs by 0.5 mm.
   // CHECK ON THE REAL BOARD: the model's board parts are a rough 14 mm block over the whole board, which this pocket box, the connector and the harness overlap. Confirm the board's back is clear here before printing.
   let mf_x = -44.1 mm
-  let mf_y = -6.8 mm
+  // why: the owner moved the Micro-Fit back, then asked for it forward just enough that nothing bulges past the back face: the pocket keeps a 1 mm wall to the back face
+  let mf_y = -6.7 mm
   param mf_inset = 9 mm in 3..10 mm "Micro-Fit panel height above the bottom face, less 1.36 mm (pocket depth)"
   param mf_panel = 2 mm in 1.5..2.27 mm "Micro-Fit panel thickness (flange to ear barbs is 2.27 mm)"
   let mf_seat = tub_bot + 1.36 mm + mf_inset
@@ -285,8 +299,10 @@ part "Housing" {
   // why: the owner's rule is 1 mm inner radii on edges along the pull, so each block blends into the bottom face
   zt_root = fillet(edges(zt_blocks, tub, concave), 1 mm)
   // Tie passage, from the back face (narrows toward the front), floor = bar top at the bar
+  // why: the deeper housing makes this rear-core passage about 23 mm long, so its drafted roof drops about 1.2 mm; a 1 mm deboss at the back face keeps a 1 mm wall and the roof meets the bottom face near the anchor (a wedge under 0.2 mm is left at the anchor's front)
+  let zt_deboss = 1 mm
   let zt_pass_floor = zt_bar_top - (2 mm - zt_bar_y) * tan(draft_a)
-  sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + 0.8 mm - zt_pass_floor, center: [0 mm, (tub_bot + 0.8 mm + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }
+  sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + zt_deboss - zt_pass_floor, center: [0 mm, (tub_bot + zt_deboss + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }
   zt_passes = cut(zt_pass_plan, depth: 2 mm - zt_back_y, draft: draft_a)
   // Space in front of the bar, from the front face (narrows toward the back)
   let zt_front_top = zt_bar_top + 0.4 mm + (zt_bar_y - y_front) * tan(draft_a)
@@ -296,18 +312,26 @@ part "Housing" {
   // Side windows in the +X wall, in line with the board's two USB-C ports, so a cable plugs straight in for flashing
   // why: the owner asked for cutouts on the side at UART1 and the USB-C port so it's easy to plug in and flash the board. They need a side action.
   // UART1 (modelled) at z = 4.6; the native USB-C position is an estimate until measured. Each window passes a USB-C overmould up to about 12.5 x 7.5 mm.
-  param usb2_z = 10.4 mm in -20..30 mm "Native USB-C port height, display rotated (estimate: measure on the board)"
+  // why: the owner asked to realign the window; both port heights are now scaled from Waveshare's dimension drawing (display rotated 180 deg)
+  param usb1_z = -1.65 mm in -20..30 mm "UART1 USB-C port height, display rotated (Waveshare drawing)"
+  param usb2_z = 13.5 mm in -20..30 mm "Native USB-C port height, display rotated (Waveshare drawing)"
   // why: the owner test-fitted a print: the ports sit 8 mm closer to the screen than the old windows (now 5.9 mm behind the glass front), and asked for one window with no web between the two ports.
   // The window's front edge stops at the back of the glass frame.
   let usb_y = y_glass + 5.9 mm
   let usb_y0 = y_front + frame_d
   let usb_y1 = usb_y + 5 mm
-  // why: with the display rotated 180 deg its ports face -X, so the window moved to the left wall (UART1 now at z -4.6 mm)
+  // why: with the display rotated 180 deg its ports face -X, so the window moved to the left wall (UART1 now below the native port)
   sketch usb_win_plan on yz(-70 mm) {
-    usb = rect(usb_y1 - usb_y0, 1.5 * (usb2_z + 4.6 mm + 14 mm), center: [(usb_y0 + usb_y1) / 2, (usb2_z - 4.6 mm) / 2], corner: 2 mm)
+    usb = rect(usb_y1 - usb_y0, 1.5 * (usb2_z - usb1_z + 14 mm), center: [(usb_y0 + usb_y1) / 2, (usb2_z + usb1_z) / 2], corner: 2 mm)
   }
   // why: the owner asked for the USB-C window 50% taller (29 to 43.5 mm), same centre
   usb_windows = cut(usb_win_plan, depth: 25 mm)
+  // why: the owner asked for a deboss channel so the USB-C plug goes in easily. The plug's overmould (about 6.5 mm thick, centred on the port) runs into the back of the
+  // bezel flange, so a channel is debossed into the flange's back face along the insertion path, from the wall out past the frame edge. It leaves 1 mm behind the glass.
+  param usb_relief = 1 mm in 0.5..1.4 mm "USB plug relief channel depth in the back of the bezel"
+  frame flange_back = place(origin: [0, usb_y0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  sketch usb_relief_plan on flange_back { relief = rect(25 mm, 1.5 * (usb2_z - usb1_z + 14 mm) - 4 mm, center: [tub_cx - tub_w / 2 - 9.5 mm, -(usb2_z + usb1_z) / 2], corner: 2 mm) }
+  usb_relief_cut = cut(usb_relief_plan, depth: usb_relief, draft: draft_a)
 
   // why: the owner rotated the display 180 deg in its face, so its driver board clears the Micro-Fit (the board's USB-C ports are now on the -X side)
   frame glass_seat = place(origin: [0, y_glass, 0], z: [0, -1, 0], x: [-1, 0, 0])
