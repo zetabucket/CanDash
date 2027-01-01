@@ -10,10 +10,13 @@ part "Housing" {
   // why: the owner asked for 4 corner brass M5 heat-set inserts (McMaster 94180A363) to mount the unit, and ribs so no mode falls below 20 Hz
   param wall = 2 mm in 1.6..3 mm "Wall"
   param draft_a = 3 deg in 0.5..5 deg "Draft"
-  param clear = 4 mm in 2..10 mm "Gap from the tallest board part to the back wall"
+  // why: with the board envelope at the measured 18.5 mm, the harness and its fingers (4.9 mm off the wall) run behind the board, so the gap is 6 mm
+  param clear = 6 mm in 2..10 mm "Gap from the tallest board part to the back wall"
   param fit = 0.5 mm in 0.2..1.5 mm "Gap around the glass edge"
   // why: the owner test-fitted a print and asked for the rim 0.4 mm less proud of the screen (1 to 0.6 mm)
   param rim = 0.6 mm in 0..3 mm "Rim stands proud of the glass"
+  // why: the glass pocket was test-fitted by the owner, so its depth is fixed here and no longer follows the display model
+  param pocket_d = 1.8 mm in 0.5..4 mm "Glass pocket depth below the rim (test-fitted)"
   // why: the owner asked for the bezel 5 mm wider all round, for better screen support; the outer corner radius grows with it
   param bezel = 5 mm in 0..10 mm "Extra bezel width all round"
   // why: the owner measured the print: glass pocket 0.3 mm shorter and 0.3 mm wider, with 6.5 mm corners to match the glass
@@ -45,7 +48,7 @@ part "Housing" {
   param ins_px = 155 mm in 145..170 mm "M5 insert pattern, x (whole mm)"
   param ins_pz = 89 mm in 80..100 mm "M5 insert pattern, z (whole mm)"
   param corner_r = 8 mm in 7..10 mm "Tub corner radius, concentric with the M5 inserts"
-  let frame_d = rim + display.glass_t + wall
+  let frame_d = rim + pocket_d + wall
   let tub_w = ins_px + 2 * corner_r
   let tub_bot = -(ins_pz / 2 + corner_r)
   let tub_top = -tub_bot
@@ -70,9 +73,9 @@ part "Housing" {
   hollow = shell(open: body.start, wall: wall)
   // Glass pocket, set by the glass (not the wider bezel): fill the front of the frame, then cut the pocket with the same draft
   sketch bezel_fill_plan on xz(-y_front) { fill = rect(fw - 2 * wall, fh - 2 * wall, corner: 7 mm + bezel - wall) }
-  bezel_fill = extrude(bezel_fill_plan, rim + display.glass_t, down: true)
+  bezel_fill = extrude(bezel_fill_plan, rim + pocket_d, down: true)
   sketch pocket_plan on xz(-y_front) { pocket = rect(display.glass_w + 2 * fit + pocket_dw, display.glass_h + 2 * fit + pocket_dh, corner: glass_r) }
-  glass_pocket = cut(pocket_plan, depth: rim + display.glass_t, draft: draft_a)
+  glass_pocket = cut(pocket_plan, depth: rim + pocket_d, draft: draft_a)
 
   param rib_h = 3 mm in 2..5 mm "Outside rib height"
   // Hexagonal ribs on the OUTSIDE of the back wall, so the harness lies on a smooth inner wall.
@@ -159,7 +162,8 @@ part "Housing" {
   // Four thin-walled standoffs off the back wall to the display's M3 inserts
   // why: the owner asked for a deep counterbore with a thin wall instead of a solid post needing a long screw. The head sits at the bottom of a 6.2 mm counterbore, 2 mm from the post tip, so a short screw reaches the insert.
   param floor_t = 2 mm in 1.5..3 mm "Screw seat thickness at the standoff tip"
-  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 9.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
+  // why: the deeper housing makes the standoffs about 19 mm long, so the root grows to 10.6 mm to keep a 1 mm wall at the tip after 3 deg draft
+  sketch standoff_plan on xz(0) { posts = repeat(circle(d: 10.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
   standoffs = extrude(standoff_plan, standoff, draft: draft_a)
   frame back_face = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
   // M3 x 6 socket head (5.5 mm head) at the bottom of the counterbore: 2 mm seat plus about 4 mm into the display insert. Wall about 1.7 mm at the root and 1 mm at the tip (3 deg draft outside)
@@ -285,8 +289,10 @@ part "Housing" {
   // why: the owner's rule is 1 mm inner radii on edges along the pull, so each block blends into the bottom face
   zt_root = fillet(edges(zt_blocks, tub, concave), 1 mm)
   // Tie passage, from the back face (narrows toward the front), floor = bar top at the bar
+  // why: the deeper housing makes this rear-core passage about 23 mm long, so its drafted roof drops about 1.2 mm; a 1 mm deboss at the back face keeps a 1 mm wall and the roof meets the bottom face near the anchor (a wedge under 0.2 mm is left at the anchor's front)
+  let zt_deboss = 1 mm
   let zt_pass_floor = zt_bar_top - (2 mm - zt_bar_y) * tan(draft_a)
-  sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + 0.8 mm - zt_pass_floor, center: [0 mm, (tub_bot + 0.8 mm + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }
+  sketch zt_pass_plan on tub.end { passes = repeat(rect(6 mm + 2 * (2 mm - zt_bar_y) * tan(draft_a), tub_bot + zt_deboss - zt_pass_floor, center: [0 mm, (tub_bot + zt_deboss + zt_pass_floor) / 2], corner: 1 mm), at: [[74 mm, 0 mm], [30 mm, 0 mm], [-6 mm, 0 mm], [-46 mm, 0 mm]]) }
   zt_passes = cut(zt_pass_plan, depth: 2 mm - zt_back_y, draft: draft_a)
   // Space in front of the bar, from the front face (narrows toward the back)
   let zt_front_top = zt_bar_top + 0.4 mm + (zt_bar_y - y_front) * tan(draft_a)
