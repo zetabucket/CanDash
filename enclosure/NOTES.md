@@ -12,7 +12,7 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 ## Screws
 | Where | Screw | Into |
 |---|---|---|
-| Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 14 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
+| Display to housing (4) | M3 x 6 socket head machine screw, seated at the bottom of a 6.2 mm counterbore 11.4 mm deep (long hex key, ball end not needed) | Display's own brass inserts. Thin-walled standoffs: 2 mm seat, wall about 1.7 mm at the root and 1 mm at the tip |
 | Pololu to housing (2) | M2 x 8 thread-forming (plastite-style) pan head | 1.6 mm pilots in 6 mm standoffs. Confirm the pilot for the screw you buy |
 | Unit to dash (4) | M5 x 0.8 machine screws into McMaster 94180A363 tapered brass heat-set inserts at (77.5, 44.5 mm), a 157 x 91 mm pattern, each centred on a tub corner radius (the body's outer corner is concentric with the insert, the owner's rule), installed flush with 13 mm pads that stand 1 mm proud of the outside ribs, so the unit seats on the pads, not the ribs. The inside bosses merge into the tub corners | Tapered hole 7.06 mm at the top, 8 deg included, 12 mm deep, 13 mm bosses |
 
@@ -82,12 +82,12 @@ Design rules: one pull direction (front to back) for every feature except the Mi
 - Harness: out of the top of the Micro-Fit, then one horizontal run below the board, 12 V pair stacked under the twisted CAN pair, held by 4 alternating fingers (x = -24.2, -2.2, 19.8, 41.8, z = -30.8; each cavity centred in an outside rib cell; the hex grid was shifted 9.65 mm down to line up with them). At the right end the CAN pair turns up into the CAN plug (on the board's right edge); the 12 V pair dips under the lower-right display standoff and rises beside the Pololu to its VIN/GND pins.
 - The USB-C pigtail leaves the plug downward, runs down the left side, along the bottom in front of the Micro-Fit, and up the right side to the Pololu.
 - With the measured 1.1 mm glass + LCD, the Micro-Fit, its pocket box and the USB plug overmould no longer overlap the display.
-- Still unmeasured: where the display's M3 insert faces sit (the model puts them 4 mm behind the LCD back, 5.1 mm from the glass front). The standoff length follows that guess.
+- The display's M3 insert faces are 9 mm behind the glass front (the owner's measurement), so the standoffs are 11.4 mm long. Still unmeasured: the thread depth in those inserts. The M3 x 6 screw reaches 4 mm past the seat, so check it does not bottom out.
 
 ## Not yet measured (rough, adjustable parameters in the model)
 - **Check before printing:** the driver board's real outline and connector positions after the 180 deg rotation. The model's board is a rough block scaled from a photo of the drawing.
 - Native USB-C port position on the board (param `usb2_z`), for the left side window.
-- M3 insert face height on the display (sets the standoff length). Glass + LCD (1.1 mm) and the tallest part (18.5 mm) are measured.
+- Thread depth of the display's M3 inserts (an M3 x 6 screw goes in 4 mm). Glass + LCD (1.1 mm) and the tallest part (18.5 mm) are measured.
 - Module height on the glass (the centred tub leaves about 3.5 mm above the module top).
 - Pololu mounting hole positions and pin order (estimated from the drawing outline).
 

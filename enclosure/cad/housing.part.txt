@@ -171,7 +171,7 @@ part "Housing" {
   // Four thin-walled standoffs off the back wall to the display's M3 inserts
   // why: the owner asked for a deep counterbore with a thin wall instead of a solid post needing a long screw. The head sits at the bottom of a 6.2 mm counterbore, 2 mm from the post tip, so a short screw reaches the insert.
   param floor_t = 2 mm in 1.5..3 mm "Screw seat thickness at the standoff tip"
-  // why: the deeper housing makes the standoffs about 19 mm long, so the root grows to 10.6 mm to keep a 1 mm wall at the tip after 3 deg draft
+  // why: the display insert faces are 9 mm from the glass front (measured), so the standoffs are 11.4 mm long; a 10.6 mm root keeps over 1 mm of wall at the tip after 3 deg draft
   sketch standoff_plan on xz(0) { posts = repeat(circle(d: 10.6 mm), at: [[m3_x, m3_top], [-m3_x, m3_top], [m3_x, m3_bot], [-m3_x, m3_bot]]) }
   standoffs = extrude(standoff_plan, standoff, draft: draft_a)
   frame back_face = place(origin: [0, wall, 0], z: [0, 1, 0], x: [1, 0, 0])
