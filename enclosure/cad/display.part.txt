@@ -10,7 +10,8 @@ part "Waveshare ESP32-S3-Touch-LCD-7" {
   // why: the owner measured glass + LCD at 1.1 mm total; the split between them is a guess
   param glass_t = 0.5 mm in 0.3..4 mm "Glass + touch layer thickness"
   param mod_t = 0.6 mm in 0.3..8 mm "LCD module thickness (glass back to silver back)"
-  param boss_h = 4 mm in 1..10 mm "M3 insert blocks: height above module back"
+  // why: the owner measured the M3 insert faces at 9 mm from the glass front, so 9 - 1.1 = 7.9 mm above the LCD back
+  param boss_h = 7.9 mm in 1..10 mm "M3 insert blocks: height above module back"
   // why: the owner test-fitted a print and found the housing could be 8 mm thinner, so the board stack is 8 mm shorter than first guessed
   // why: the owner measured 18.5 mm from the glass front to the tallest part (the UART JST header) and asked for uniform clearance to that height over the whole board
   param comp_h = 17.4 mm in 4..25 mm "Tallest part (UART JST header) above module back"
